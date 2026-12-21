@@ -1,0 +1,36 @@
+from .report import *
+from .tables import sheets, sections, workbook, plain
+from .printing import pdf, docx_report
+from .chart import chart
+from .site import site
+import os, json
+
+
+def generate(pub, fmt):
+    if fmt not in kinds[pub.o.kind][1].split() or pub.o.kind == "data":
+        raise ValueError("Incompatible format")
+    if pub.o.kind == "chart":
+        return chart(pub, fmt)
+    if fmt in ("md", "csv"):
+        return plain(pub, fmt)
+    return {"pdf": pdf, "docx": docx_report, "xlsx": workbook, "html": site}[fmt](pub)
+
+
+def save(p, path, fmt, data=None, lang=0):
+    dest = Path(path)
+    if (
+        dest.suffix.lower() != "." + fmt
+        or ":" in dest.name
+        or dest.resolve() in (Path(p.source).resolve(), p.path.resolve())
+    ):
+        raise ValueError("Protected file or unexpected extension.")
+    if fmt in ("json", "ged"):
+        return p.export(dest, lang)
+    if not data:
+        raise ValueError("Empty report")
+    with dest.open("xb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    if dest.read_bytes() != data:
+        raise ValueError("File verification failed")

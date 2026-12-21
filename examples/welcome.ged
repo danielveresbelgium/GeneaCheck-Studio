@@ -1,0 +1,64 @@
+0 HEAD
+1 SOUR GeneaCheck
+1 GEDC
+2 VERS 7.0
+0 @S1@ SOUR
+1 TITL Whitby parish register, volume 4
+0 @S2@ SOUR
+1 TITL York household census, 1891
+0 @A@ INDI
+1 NAME Thomas /Bennett/
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1892
+2 PLAC Whitby, Yorkshire
+2 SOUR @S1@
+1 DEAT
+2 DATE 1948
+2 PLAC York
+1 OCCU Carpenter
+1 FAMS @F@
+1 NOTE Compare the register with the census.
+0 @B@ INDI
+1 NAME Alice /Walker/
+1 SEX F
+1 BIRT
+2 DATE ABT 1858
+2 PLAC York
+1 DEAT
+2 DATE 1901
+1 FAMS @F@
+1 SOUR @S2@
+0 @C@ INDI
+1 NAME Eleanor /Bennett/
+1 NAME Nell /Bennett/
+1 BIRT
+2 DATE 26 AUG 1884
+2 PLAC Whitby
+1 FAMC @F@
+2 PEDI BIRTH
+1 SOUR @S1@
+0 @D@ INDI
+1 NAME Eleanor /Bennett/
+1 BIRT
+2 DATE 1884
+2 PLAC York
+1 SOUR @S2@
+1 NOTE Listed as a niece in the household.
+0 @E@ INDI
+1 NAME Henry /Bennett/
+1 BIRT
+2 DATE 1887
+1 DEAT
+2 DATE 1877
+1 FAMC @F@
+0 @F@ FAM
+1 HUSB @A@
+1 WIFE @B@
+1 MARR
+2 DATE 1881
+2 PLAC York
+1 CHIL @C@
+1 CHIL @E@
+1 SOUR @S1@
+0 TRLR

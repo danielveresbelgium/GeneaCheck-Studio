@@ -1,0 +1,107 @@
+0 HEAD
+1 SOUR Studio
+1 GEDC
+2 VERS 7.0
+0 @S1@ SOUR
+1 TITL Parish register of Delft
+0 @S2@ SOUR
+1 TITL Rotterdam census, 1890
+0 @M@ OBJE
+1 FILE archive/portrait.jpg
+2 FORM image/jpeg
+0 @I1@ INDI
+1 NAME Johannes /de Vries/
+1 NAME Jan /de Vries/
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1850
+2 PLAC Delft
+2 SOUR @S1@
+3 PAGE 12
+1 OCCU Carpenter
+1 NOTE Listed in the Delft register
+1 FAMC @F1@
+2 PEDI BIRTH
+1 FAMS @F2@
+1 _ARCHIVE Alpha
+0 @I2@ INDI
+1 NAME John /de Vries/
+1 SEX M
+1 BIRT
+2 DATE ABT 1851
+2 PLAC Rotterdam
+2 SOUR @S2@
+3 PAGE 24
+1 DEAT
+2 DATE 1918
+1 OCCU Carpenter
+1 NOTE Known as John in the census
+1 FAMC @F1@
+2 PEDI BIRTH
+2 NOTE Second household entry
+1 FAMS @F3@
+1 OBJE @M@
+1 _INDEX Beta
+0 @I3@ INDI
+1 NAME Pieter /de Vries/
+1 BIRT
+2 DATE 1815
+1 FAMS @F1@
+1 SOUR @S1@
+0 @I4@ INDI
+1 NAME Anna /Bakker/
+1 BIRT
+2 DATE 1820
+1 FAMS @F1@
+1 SOUR @S1@
+0 @I5@ INDI
+1 NAME Maria /Vos/
+1 BIRT
+2 DATE 1852
+1 FAMS @F2@
+1 SOUR @S1@
+0 @I6@ INDI
+1 NAME Clara /Bos/
+1 BIRT
+2 DATE 1860
+1 FAMS @F3@
+1 SOUR @S2@
+0 @I7@ INDI
+1 NAME Els /de Vries/
+1 BIRT
+2 DATE 1876
+1 FAMC @F2@
+2 PEDI BIRTH
+1 SOUR @S1@
+0 @I8@ INDI
+1 NAME Otto /de Vries/
+1 BIRT
+2 DATE 1890
+1 FAMC @F3@
+2 PEDI ADOPTED
+1 SOUR @S2@
+0 @I9@ INDI
+1 NAME Jan /de Vries/
+1 BIRT
+2 DATE 1850
+1 SOUR @S1@
+0 @F1@ FAM
+1 HUSB @I3@
+1 WIFE @I4@
+1 CHIL @I1@
+1 CHIL @I2@
+2 _ANNOTATION Child in register
+1 SOUR @S1@
+0 @F2@ FAM
+1 HUSB @I1@
+1 WIFE @I5@
+1 CHIL @I7@
+1 SOUR @S1@
+0 @F3@ FAM
+1 HUSB @I2@
+1 WIFE @I6@
+1 CHIL @I8@
+1 SOUR @S2@
+0 @X@ _CATALOG
+1 _PERSON @I2@
+0 TRLR

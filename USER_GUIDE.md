@@ -1,0 +1,112 @@
+# GeneaCheck Studio 0.7.1
+
+## AI Research Assistant
+
+1. Start a compatible inference server separately. In Settings → AI Providers choose Add. Enter the API prefix including /v1 when required. For local HTTP use 127.0.0.1 and the actual port. Use HTTPS elsewhere. Enter credentials only in the password field. Test connection reads the model list. Discover / refresh fills the editable model selector. A list is no guarantee of successful chat. Set context, output and timeout to match the server. Save changes. Set as default puts a provider first. A URL change drops its saved key unless re-entered. Use Forget key or Remove to retire it.
+2. Under Research Sources select an entry to edit or Add a new one. Record coverage, login and copying conditions. Website modes stay manual except for Open Archives at https://www.openarchieven.nl with Official API explicitly selected. In AI Research select that source and choose Search Open Archives. Only the historical name you type goes to the archive after approval. Choose an index hit to replace the draft. Check the original before reclassifying. Prepare search builds local terms. Open website uses the browser without attaching the query.
+3. Open a project. Use the AI Research menu from any workspace or the sidebar. Verify the selected person, especially with families, tasks or sources. Tick multiple goals and optionally write a question. Start with one person. Depth counts relationship steps, up to eight, with at most twelve people. Without permission, anyone lacking explicit death or burial evidence is excluded or blocked. This filter cannot recognize private information in pasted text, images, titles or notes.
+4. Supply a short authorized passage, exact source URL and locator. Choose the evidence category yourself. Include repository, record ID, register, page and document reference. Use the viewer's AI Research button for its current transcript. Scriptum Studio text exports work as UTF-8 or BOM-marked UTF-16. For a GEDCOM select a small excerpt after loading. Never submit the full file. For a scan use a vision-capable provider and attach an image. A JPEG copy is transmitted. Preserve and verify the reading against the original. No transcript is replaced.
+5. Check rights, enable remote processing only if intended and inspect the request including the named attachment. Send once starts the request. Cancel stops local waiting. The server may continue processing. Reduce evidence or increase the server budget if truncated. A nonconforming response is discarded. Save for review writes project metadata and evidence to revision history.
+6. In Discoveries compare evidence, identity, conflicts and possible namesakes. Edit, reject or investigate. Accept requires a written check beyond name agreement. For a child or partner select the existing person's GEDCOM role. For siblings specify the shared family ID. Use a family ID to extend an existing family. Otherwise a new family may be created. Direct conflicts, hypotheses, index-only leads and unsupported values cannot be imported. Use the existing editor after independent investigation for corrections.
+7. Ctrl-select accepted rows, preview all additions and warnings, then confirm. Plus lines are additions. Existing events stay intact. If a candidate may be the same person, cancel and use existing comparison tools. Imports create new source records. Check duplicates. Undo or Redo covers the batch. Verification notes and source links appear in GEDCOM. Full excerpts remain in the project and its backups. Protect and review both before sharing.
+
+## Expand a family
+
+1. Choose **People → Add Person**. Leave unknown facts blank. Try a year, “about 1850” or “1840–1855”. Separate alternative names with semicolons. Tick existing sources. Create a new source in Sources first if needed. Similar names are suggestions. Review the candidates before saving.
+2. Open **Family Tree**. Select a card for shortcuts above the chart or right-click it for all actions. Turn off **Suggestions** for a clean view. Exports omit the shortcuts. Use Fit if added relatives lie outside the current zoom.
+3. Choose **Add Parents** and visit both tabs. Each accepts a new or existing person. For only one parent use Add Father or Add Mother. Choose an existing family to fill an open role or New family for a separate relationship. Use **Link parental family** to join an existing set of parents. Check the relationship type. A parent added to a family applies to every child in it.
+4. Choose **Add Spouse** or **Add Partner**. Check the selected person’s role. Leave marriage fields empty unless documented. Enter the date or place to record a marriage. A separate family can represent another union. Record separation in its own notes field.
+5. Use **Add Child** in the tree, the saved person editor or Families. Select the intended family. New family starts with one parent. For **Add Sibling**, choose a shared family or the half-sibling option naming the one shared parent. A new family with no parents can group siblings until parents are known.
+6. In **Families → Create Family**, the first tab is the father/first partner role and the second is the mother/second partner role. Leave the second open for a single partner. For a known mother alone, start with her card and use Add Child with the mother role. Edit an existing family to change individual members.
+
+**Remove Relationship** detaches the selected person from an entire family. Review all children before detaching a parent. **Delete Person** removes the record and its own notes and citations. Review the summary and expanded details before confirming. Reassign research and document links first. Protected annotations and unresolved references can block removal. Shared records remain.
+
+Use Cancel at a warning to reconsider or enter a reason and accept to store the reason in revision history. Undo and Redo cover the whole change. Workbook offers Excel, CSV and Markdown. CSV and Markdown use one row per populated field. Check scope and privacy before sharing. Full GEDCOM and JSON contain private data.
+
+## Saving projects
+
+After opening a project, check its name and location beside the save buttons. Hover for the full path. Finish drafts with the editor's own save button. Record edits and transcription drafts show an unsaved indicator. Confirmed edits are committed automatically.
+
+**Save Project** (Ctrl+S) checks the active revision on disk and confirms success in the status bar. It adds no revision or backup. **Save Project As** (Ctrl+Shift+S) opens a new independent .gcs copy with its own history, review decisions, research and managed documents. Choose a fresh name. Missing or changed managed files can block copying even if only an older revision uses them. Keep the matching .gcs.documents folder beside each project. External links still point to the same external files. Previous .bak files stay with the original.
+
+Use **Export & Reports** for GEDCOM or publication files. Choose a format, refresh the preview, export and select a new filename. Existing files are protected. Keep the original GEDCOM and the project separately.
+
+## Your first five minutes
+1. Select **Try an example project**. The Bennett family is fictional. Each click creates a separate project under your local application data folder. For your own tree, choose **Open a GEDCOM file**, select the file and give the working project a new name ending in .gcs. Use **Open an existing project** to resume.
+2. Checks run on opening and after every confirmed edit. Select **Run checks** at any time. Overview counts people, families, sources and findings. Select a severity and choose **View findings**.
+3. In **Findings**, choose **Parent born after child** from the issue list. Select the row mentioning Thomas and Eleanor Bennett, then **Review Issue**. Compare their birth dates, places, ages and sources. A negative age means the child appears to have been born before the parent.
+4. Verify the evidence before editing. The example contains invented references and supplies no correct replacement date. Use **Validate Changes** to preview a correction. **Save Changes** records it and checks the whole tree. **Cancel** discards your draft. Finish or cancel edits before opening a different record.
+5. Choose **Export & Reports** to create a new file. Keep the original and the project.
+
+## Interpret the results
+An **Error** indicates a direct contradiction or structural problem. A **Warning** calls for investigation. **Missing Information** identifies a gap such as an absent source. **Information** includes dates that require manual interpretation. A finding describes the recorded evidence and cannot decide which historical account is true.
+
+Use search and the severity, issue, status and person filters together. People sharing the same name can be distinguished using their dates, places and relatives. Select **Open** to keep investigating, **Reviewed** to record that you checked, or **Accepted Exception** for an anomaly that has a documented explanation. Add a review note and save. These decisions do not remove an issue from the current checks. Select **Resolved** in the status filter for previous findings that rechecking has cleared. A missing or unreadable date can prevent confirmation. History and Undo allow you to inspect an earlier revision.
+
+## Edit records
+- **People** opens the person form. Use the first fields for given names and surname. Below them are alternative names, sex, dates and places, occupations, residences, other events, notes and sources. Scroll down for family links. Select an existing source to cite it. **Sources** edits existing source descriptions.
+- A year, a month and year, or a full date is enough. English examples include 1850, March 1850, 3 March 1850, about 1850, before 1850, after 1850 and 1850–1855. Keep unfamiliar historical expressions as recorded. Check the calendar manually if flagged. Never make up a day or month to fill a gap.
+- **Families** shows parents, partners and children. Type part of a name and select a result. Check the birth details before choosing. Use **Add child**, **Remove**, or choose a replacement directly. Set the child’s relationship type when known. Select **Restore missing links** to rebuild missing links for the people shown. Saving updates the family and corresponding personal links in one revision. A cycle or a link with extra information at risk can block saving.
+- **Duplicates** compares two records. Green indicates equal displayed text, amber indicates different entries and grey indicates missing information on one or both sides. A difference may just reflect two levels of detail. Edit either person or add a note and choose **Not duplicates** or **Review Later**. These two buttons save immediately. Only the separate merge wizard can combine people.
+- **Settings** switches between English and Dutch and between light and dark themes. With a project open, adjust checking limits and date uncertainty. The optional **Advanced GEDCOM Editor** exposes original lines. Reserve it for technical work. Manual link changes there bypass the guided relationship safeguards.
+
+## Storage and export
+Every confirmed edit creates a revision in the local project. Undo and Redo move one revision, including multi-person changes. A new edit after Undo replaces the redo branch. A full .bak copy is made beside the project before each change. Copy the desired backup to a fresh .gcs file before opening it. Use one window per project, keep private data secure and monitor free disk space.
+
+GEDCOM exports the complete tree in the imported version. Current errors and warnings remain visible before export, even when reviewed. Verification rereads the file and compares the recorded data and findings. It cannot certify historical accuracy. Media links remain references. Preserve the relative locations of linked files.
+
+CSV and Markdown list current findings. JSON contains the record text, current findings and checking rules. The numeric severity order starts at 0 for Error, then 1 for Warning, 2 for Missing Information and 3 for Information. Status 0 means Open, 1 means Reviewed and 2 means Accepted Exception. Keep the project for resolved items, decisions, notes and history.
+
+
+## Family Tree
+Open Family Tree. Search for a name, select a result and press Set as root. The root is green. The outlined card is selected. Use Immediate family, Ancestors, Descendants or Combined. The generations control limits vertical depth. The chart draws up to 180 people. Set a closer root to explore a crowded region. A shared ancestor appears once, with multiple links.
+
+Drag the background to pan, use the wheel to zoom and press Fit to recenter. Select the minus or plus on a card to fold or reopen its branch. Solid green denotes a recorded marriage. Dotted green denotes a partnership without an affirmative marriage event. An amber dashed branch marks a different child relationship. Inspect the family for the recorded type. Double-click to edit. Right-click or choose Actions for relationships, navigation and review. Click the alert count to investigate. A question mark means the year is unknown.
+
+## Creating and linking
+Choose People and Add Person for an unrelated entry. From a selected person choose Add parent, Add partner or Add child. Families also offers Create Family. Choose the anchor person, an existing family where appropriate or New family, and check the role. Select Link an existing person when the person is already present. A similar-name warning does not stop you from creating a different person. Check all names, dates, roles and child relationship types before saving. One Undo reverses the complete operation.
+
+## Comparing candidates
+Open Settings and Duplicate detection. Adjust the minimum score and evidence weights. Put equivalent given names on one line separated by spaces. Use separate lines for different groups, including different languages. Review candidates in Duplicates. Positive numbers show supporting evidence and negative numbers indicate conflicts. Blank facts add no points. A score of 90 is not a 90 percent probability. Common names, shared addresses and repeated citations may refer to different people. Check both family trees and original sources. Use Review Later whenever evidence is incomplete.
+
+## A controlled merge
+1. Select Start Merge. Compare both people, including the sources and family members. Stop if the identity is uncertain.
+2. Choose the person whose identity will remain. For each offered conflict choose A, B, a verified value, or both where available. Keeping both retains complete events. Use that option consistently for all differences in that event. Other recorded names remain alternatives.
+3. Validate and preview. Check any omitted values, sources, family links and outstanding findings. A citation from one entry may not support the other entry’s chosen date. Keep both events if their separate evidence must stay attached. Resolve blocked links or ambiguous custom fields before proceeding. No changes have yet been saved.
+4. Only when satisfied, check the confirmation box and choose Confirm merge. A full backup and one revision are created. Families remain separate. Look in Findings for similar families.
+
+Select the merge in History and press Merge details to inspect the saved choices and original records. Undo the merge as one operation, even after reopening. Redo restores it until you make a new edit on the earlier branch. Avoid simultaneous editing in different windows.
+
+
+## Family corrections
+Scrolling a closed selector moves the surrounding form. Open a list to browse its choices. If a family role occurs twice, open the finding or affected record and choose Review repeated link. Compare the annotations before confirming. The tool keeps one reference and combines compatible details. If relationship types conflict, it stops for individual review. A person may legitimately belong to more than one family.
+
+## Sources and citations
+1. Open Sources and choose New source. Give it a title and select a type. Record the issuing authority, repository, publication, reference, collection, register, folio, URL and access date as known. Use the search box and type filter to retrieve it.
+2. Select the source. Citation Manager lists its citations and the associated claims. Choose + Citation, type a name and select the correct person, family, name, sex or event occurrence. A birth record may support a birth event directly. Enter page, entry, notes, extracted text and citation quality as appropriate. Repeat to cite several sources for one event.
+3. Choose Open record or Edit citation on the selected row. A person or family form also opens its citations. Save other edits before switching. Linked sources cannot be deleted.
+4. Open Source checks. A broken pointer is a technical error. A missing event citation, incomplete locator, similar title or uncited record is a research lead. Check a possible duplicate title against the archive and reference.
+
+## Documents
+Choose Import document. An external link leaves the file where it is. A managed copy uses extra space and remains usable without the original. Choose an image (JPG, JPEG, PNG, TIFF, WebP), PDF, plain text or Markdown. Add a description, type, date, sources, people or families and notes. Identical content is identified by its hash. Multiple links are allowed deliberately.
+
+Select Open viewer. Drag an image to pan, use the wheel or zoom buttons, Fit page, 100%, Rotate or F11. Rotation only affects viewing. PDFs also have previous and next page controls and Fit width. Toggle Transcription panel to read side by side. Import UTF-8 or BOM-marked UTF-16 TXT or Markdown from Scriptum Studio or another program. Imported text appends to existing text. Save transcription before closing. No OCR is performed.
+
+For a missing document choose Relocate File and select an identical file. A different hash requires a new import. When moving the project, close it and copy the .gcs file and its adjacent .gcs.documents directory together, keeping their names. External paths must still be valid. Back up files separately from the database. Undo and Redo restore project data and never delete managed copies.
+
+## Research and export
+Choose Research to create a task. Link it to a person, family, event, source, citation, document or finding. Add priority, notes and relevant links. The creation date and completion date are maintained automatically. Search the list or filter by status.
+
+Use Evidence or Assess evidence to record an independent decision, reasoning, conflicting information, verification date and notes. A citation never confirms a claim automatically. Unassessed claims remain unverified. Recheck links after reorganizing events or merging people.
+
+GEDCOM contains the tree, supported source fields, citations and existing media references. Additional archive fields and entry numbers use custom tags that other applications may ignore. Documents added in the new manager, transcriptions, research assessments, tasks and revision history stay with the project. Exports are not complete project backups.
+
+
+## Export & Reports
+1. Click a People or Families heading to change order. Surname prefixes count as part of the name. Unnamed records come last by default. Search and select a subject. For a chart of expanded branches start in Family Tree. For a filtered report first filter Findings.
+2. Open Export & Reports. Choose a report and a compatible scope. Use Family history for recorded facts by generation. Unconnected people can appear separately. A citation indicates where information came from. Check the assessment before treating it as verified.
+3. Choose language, title, author, page size, orientation and content. For a large chart use tiled PDF or SVG. Use PNG for an image, Word for editing, Excel for filtering and HTML for a searchable site. Open the saved HTML in a browser with JavaScript enabled, even offline.
+4. Review Privacy. People without clear evidence of death are protected by default. Exclude them or show private labels. Review date precision, contact details, notes and document permissions. Some filters suppress all free text and media because a scan or transcription can identify people. Only enable full research text for trusted recipients. Review titles, author names and every attached image manually.
+5. Refresh preview. PDF and charts show rendered output. Other previews summarize content. Check warnings and use a new filename. Save a preset to reuse layout options and check privacy again on each run. Nothing is published automatically.
+
+Complete tree data sends all records to GEDCOM or JSON without privacy filtering. Keep these files private. Reports can include selected research details, but retain the project and document directory for recovery.

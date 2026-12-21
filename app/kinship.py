@@ -1,0 +1,130 @@
+from collections import defaultdict, Counter
+
+
+def repeats(r):
+    roles = ("CHIL", "HUSB", "WIFE") if r.tag == "FAM" else ("FAMC", "FAMS")
+    return [
+        (k, x)
+        for (k, x), count in Counter(
+            (n.tag, n.value) for n in r.kids if n.tag in roles and n.value
+        ).items()
+        if count > 1
+    ]
+
+
+def consolidate(tree, r, k, x):
+    """Explicit repair of one role, keeping the union of annotations."""
+    from .merge import fingerprint
+
+    nodes = [n for n in r.all(k) if n.value == x]
+    if len(nodes) < 2 or not tree.find(x):
+        raise ValueError("Ambiguous link.|Onduidelijke koppeling.")
+    base = nodes[0]
+    for node in nodes[1:]:
+        for child in node.kids:
+            if any(fingerprint(c) == fingerprint(child) for c in base.kids):
+                continue
+            if child.tag not in ("NOTE", "SOUR", "SNOTE", "OBJE") and base.get(
+                child.tag
+            ):
+                raise ValueError(
+                    "Different annotations require individual review.|Verschillende toelichtingen vereisen afzonderlijke controle."
+                )
+            base.kids.append(child)
+        r.kids.remove(node)
+    return tree.text()
+
+
+def layout(levels, links, tree):
+    rows = defaultdict(list)
+    families = defaultdict(lambda: [set(), {}])
+    for i, k in levels.items():
+        rows[k].append(i)
+    for a, b, child, ped, f in links:
+        parents, kids = families[f]
+        parents.add(a)
+        if child:
+            kids[b] = ped
+        else:
+            parents.add(b)
+    # Keep partner chains adjacent where possible.
+    for row in rows.values():
+        inrow = set(row)
+        seen = set()
+        neighbours = defaultdict(list)
+        for parents, _ in families.values():
+            if len(parents) == 2:
+                a, b = sorted(parents)
+                if a in inrow and b in inrow:
+                    neighbours[a].append(b)
+                    neighbours[b].append(a)
+        order = []
+        for start in sorted(row, key=lambda i: len(neighbours[i]) != 1):
+            if start in seen:
+                continue
+            order.append(start)
+            seen.add(start)
+            while True:
+                nxt = next((x for x in neighbours[order[-1]] if x not in seen), None)
+                if nxt is None:
+                    break
+                order.append(nxt)
+                seen.add(nxt)
+        row[:] = order
+    coords = {
+        i: ((j - (len(ids) - 1) / 2) * 292, k * 225)
+        for k, ids in rows.items()
+        for j, i in enumerate(ids)
+    }
+    paths = []
+    lanes = Counter()
+    for f, (parents, kids) in sorted(families.items()):
+        members = sorted((coords[i] for i in parents))
+        x, y = members[0]
+        mid = x + 111
+        start = y + 102
+        lane = lanes[y]
+        lanes[y] += 1
+        if len(members) > 1:
+            xx, yy = members[-1]
+            if yy == y and xx - x == 292:
+                points = [(x + 222, y + 51), (xx, y + 51)]
+            else:
+                h = max(y, yy) + 122 + 10 * (lane % 4)
+                points = [
+                    (x + 111, y + 102),
+                    (x + 111, h),
+                    (xx + 111, h),
+                    (xx + 111, yy + 102),
+                ]
+            u, v = points[len(points) // 2 - 1 : len(points) // 2 + 1]
+            mid = (u[0] + v[0]) / 2
+            start = u[1]
+            marriage = tree.roots[f].get("MARR")
+            documented = marriage and marriage.value.upper() != "N"
+            paths.append(
+                (
+                    "marriage" if documented else "partners",
+                    points,
+                    marriage.val("DATE") if documented else "",
+                )
+            )
+        if not kids:
+            continue
+        bus = y + 165 + 12 * (lane % 4)
+        for kid, ped in kids.items():
+            cx, cy = coords[kid]
+            cx += 111
+            route = [(mid, start), (mid, bus), (cx, bus), (cx, cy)]
+            if cy <= y:
+                side = max(q[0] for q in coords.values()) + 260 + lane * 5
+                route = [
+                    (mid, start),
+                    (mid, bus),
+                    (side, bus),
+                    (side, cy - 24),
+                    (cx, cy - 24),
+                    (cx, cy),
+                ]
+            paths.append(("child", route, ped))
+    return coords, paths

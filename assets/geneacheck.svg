@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <title>GeneaCheck Studio</title>
+  <rect x="3" y="3" width="122" height="122" rx="29" fill="#122c3b"/>
+  <g fill="#43d6b3">
+    <path d="M64 49C45 34 52 21 64 12c12 9 19 22 0 37Z"/>
+    <path d="M49 57C30 58 21 46 21 29c19 0 31 10 28 28Z"/>
+    <path d="M79 57c19 1 28-11 28-28-19 0-31 10-28 28Z"/>
+    <path d="M42 78C28 82 18 76 14 63c14-4 25 2 28 15Z"/>
+    <path d="M59 55h10v45l15 10H44l15-10Z"/>
+  </g>
+  <path d="M39 64 64 88l34-34" fill="none" stroke="#122c3b" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 64 64 88l34-34" fill="none" stroke="#f3fffb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

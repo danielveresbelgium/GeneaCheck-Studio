@@ -1,0 +1,96 @@
+# GeneaCheck Studio 0.7.1
+
+## AI-onderzoeksassistent
+
+1. Start zelf een geschikte lokale server. Kies Instellingen → AI-providers → Toevoegen. Vul de basis-URL met het juiste poortnummer en zo nodig /v1 in. Gebruik voor lokale HTTP 127.0.0.1 en elders HTTPS. Gebruik uitsluitend het sleutelveld voor geheimen. Verbinding testen vraagt de modellenlijst op. Vernieuw de lijst of typ een modelnaam. Stel context, uitvoer en wachttijd in. Sla op en kies desgewenst Als standaard. Bij een ander adres vervalt de oude sleutel. Verwijder een sleutel met Sleutel vergeten en sla op.
+2. Bewerk Onderzoeksbronnen. Noteer gebied, periode, toegang en gebruiksrechten. Websites blijven handmatig. Alleen bij Open Archives met https://www.openarchieven.nl en Official API kunt u na bevestiging één historische naam opzoeken. Kies een resultaat om het concept te vervangen. Een index is een aanwijzing. Controleer de originele akte. Zoekopdracht bereidt lokaal termen voor. Open website stuurt geen zoektermen mee.
+3. Open via het menu AI-onderzoek de selectie of kies de assistent via de zijbalk. Controleer de persoon. Kies meerdere doelen of een eigen vraag. Begin met één persoon. De diepte telt verwantschapsstappen, maximaal acht en twaalf personen. Personen zonder duidelijk overlijden of begrafenis blijven standaard buiten de aanvraag. Controleer zelf gevoelige gegevens in vrije tekst, titels, notities en beelden.
+4. Plak een toegestaan fragment en vermeld archief, URL, aktenummer, register, pagina en document. Kies het soort bewijs. Open vanuit de documentviewer de actuele transcriptie. Gebruik voor Scriptum Studio tekst in UTF-8 of UTF-16 met BOM. Beperk GEDCOM tot een fragment. Gebruik bij een beeldmodel een scan. Een JPEG-kopie gaat mee. Vergelijk elke lezing met het origineel. De transcriptie blijft behouden.
+5. Bevestig gebruiksrechten, sta externe verwerking alleen bewust toe en controleer de selectie en bijlage. Eenmaal versturen start de aanvraag. Annuleren stopt lokaal het wachten. De server kan doorgaan. Verklein bij fouten het fragment of pas het budget aan. Bewaren voor beoordeling maakt een projectversie met het bewijs.
+6. Vergelijk bij Ontdekkingen de bron, identiteit en tegenstrijdigheden. Bewerk, verwerp of onderzoek verder. Noteer bij aanvaarding bewijs naast de naam. Kies bij een kind of partner de rol van de bestaande persoon. Geef voor broer of zus het gedeelde gezinsnummer op. Laat dit bij andere relaties alleen leeg voor een nieuw gezin. Hypothesen, indexverwijzingen zonder bewijs en tegenstrijdige voorstellen blijven geblokkeerd.
+7. Selecteer met Ctrl meerdere aanvaarde voorstellen. Bekijk de toevoegingen met plustekens en controleer dubbelen. Annuleer bij twijfel. Bevestiging maakt één omkeerbare wijziging met nieuwe bronnen. Herstel en Opnieuw werken op de hele groep. Verificatienotities en bronlinks gaan mee in GEDCOM. Fragmenten blijven in project en reservekopieën. Controleer bestanden voor u ze deelt.
+
+## Een gezin uitbreiden
+
+1. Kies **Personen → Persoon toevoegen**. Laat onbekende gegevens leeg. Voorbeelden zijn 1850, ABT 1850 en 1840–1855. Scheid andere namen met puntkomma’s. Vink bestaande bronnen aan. Maak nieuwe bronnen eerst bij Bronnen. Controleer mogelijke dubbele personen voor het opslaan.
+2. Selecteer een kaart in de stamboom voor snelknoppen of klik met rechts voor alle acties. Schakel **Suggesties** uit voor een rustig beeld. De knoppen verschijnen niet in de export. Klik op Passend als nieuwe familieleden buiten beeld staan.
+3. Open **Ouders toevoegen** en controleer beide tabbladen. Maak per ouder een persoon aan of koppel een bestaande persoon. Kies voor één ouder Vader toevoegen of Moeder toevoegen. Vul een vrije rol in een bestaand gezin of kies Nieuw gezin voor een aparte relatie. Gebruik **Ouderlijk gezin koppelen** voor een bestaand ouderpaar. Controleer de kindrelatie. Een ouder geldt voor alle kinderen in dat gezin.
+4. Kies **Echtgenoot toevoegen** of **Partner toevoegen**. Controleer de rol van de gekozen persoon. Vul alleen bij een gedocumenteerd huwelijk een datum of plaats in. Maak voor een volgende verbintenis een apart gezin. Uit elkaar gaan heeft een eigen notitieveld.
+5. Gebruik **Kind toevoegen** in de stamboom, in het opgeslagen persoonsformulier of bij Gezinnen. Kies het juiste gezin of maak een gezin met één ouder. Kies voor een broer of zus het gezamenlijke gezin. Selecteer voor een halfbroer of halfzus de gedeelde ouder. Een gezin zonder bekende ouders kan broers en zussen groeperen.
+6. Bij **Gezin maken** staat de eerste partner op de vaderpositie en de tweede op de moederpositie. De tweede positie kan open blijven. Begin voor alleen een moeder bij haar kaart en kies Kind toevoegen met de moederrol. Bewerk een bestaand gezin om afzonderlijke leden te wijzigen.
+
+**Relatie verwijderen** maakt de persoon los van het hele gezin. Controleer eerst alle kinderen. **Persoon wissen** verwijdert ook eigen notities en bronvermeldingen. Lees het overzicht en de details. Wijs gekoppeld onderzoek en documenten eerst opnieuw toe. Extra aantekeningen of verwijzingen kunnen de verwijdering blokkeren. Gedeelde bronnen blijven behouden.
+
+Annuleer bij twijfel een waarschuwing of leg uw reden vast in de revisie. Ongedaan maken en opnieuw uitvoeren gelden voor de hele wijziging. Werkmap ondersteunt Excel, CSV en Markdown. De laatste twee bevatten één regel per ingevuld veld. Controleer selectie en privacy. Volledige GEDCOM- en JSON-bestanden bevatten privégegevens.
+
+## Projecten opslaan
+
+Naast de opslagknoppen staan de naam en locatie van het project. Houd de muis boven de locatie voor het volledige pad. Sla concepten eerst in het bewerkingsvenster op. Gewijzigde vermeldingen en transcripties tonen een melding zolang ze niet zijn opgeslagen. Bevestigde wijzigingen worden automatisch vastgelegd.
+
+**Project opslaan** (Ctrl+S) controleert de huidige gegevens op schijf en toont een bevestiging zonder extra geschiedenis of back-up. **Project opslaan als** (Ctrl+Shift+S) opent een zelfstandige .gcs-kopie met geschiedenis, beoordelingen, onderzoek en beheerde documenten. Kies een nieuwe naam. Ontbrekende of gewijzigde documenten kunnen het kopiëren blokkeren, ook als alleen een oudere versie ze gebruikt. Bewaar de map .gcs.documents naast het project. Externe koppelingen blijven naar dezelfde bestanden verwijzen. Eerdere .bak-bestanden blijven bij het origineel.
+
+Kies **Export en rapporten** voor GEDCOM of publicaties. Vernieuw het voorbeeld en kies een nieuwe bestandsnaam. Bestaande bestanden blijven intact.
+
+Kies Settings en daarna Nederlands om van taal te wisselen. Hier kies je ook het thema en de controlegrenzen.
+
+1. Probeer het fictieve voorbeeld of open een GEDCOM-bestand. Kies een nieuwe projectnaam met .gcs. Het origineel blijft intact.
+2. De controle start vanzelf. Kies in Overzicht een ernst en open de bevindingen. Filter op persoon, type of status.
+3. Open een melding. Vergelijk de datums, plaatsen, leeftijden en bronnen. Een negatieve leeftijd betekent dat de ouder na het kind geboren lijkt te zijn. Controleer het bewijs voordat je iets aanpast. Kies Wijzigingen controleren voor een voorvertoning en sla daarna op.
+4. Leg een beoordeling vast met een notitie. Een geaccepteerde uitzondering blijft zichtbaar. Alleen hercontrole kan een melding oplossen. Het statusfilter toont ook opgeloste meldingen.
+5. Bewerk personen via de invoervelden. Voorbeelden van datums zijn 1850, MAR 1850, 3 MAR 1850, ABT 1850 en 1850–1855. Behoud onzekere historische formuleringen. In Families kies je op naam een partner of kind. Controleer plaats en datum bij naamgenoten. Kies waar bekend een relatietype. Een opslagactie werkt beide kanten bij. Herstel maakt die hele stap ongedaan.
+6. Vergelijk mogelijke dubbelen. Groen betekent gelijk, oranje verschillend en grijs onvolledig. Geen dubbelen en Later beoordelen slaan de keuze direct op. Er wordt niemand samengevoegd.
+7. Exporteer de volledige stamboom als GEDCOM. CSV en Markdown bevatten actuele bevindingen. JSON bevat ook de records en instellingen. Kies altijd een nieuwe naam. Media blijven verwijzingen.
+
+Elke wijziging maakt een volledige .bak naast het project. Kopieer voor herstel de gewenste back-up naar een nieuwe .gcs. Houd schijfruimte in de gaten. Het project en de back-ups bevatten leesbare persoonsgegevens. De optionele geavanceerde editor laat technische wijzigingen toe buiten de begeleide relatiecontrole. Zie USER_GUIDE.md voor de uitgebreide uitleg.
+
+
+## Stamboom
+Zoek een naam en kies Als startpunt. Groen geeft het startpunt aan. De rand toont de selectie. Kies het directe gezin, voorouders, nakomelingen of de gecombineerde weergave. Beperk het aantal generaties en kies bij grote bomen een ander startpunt. Er verschijnen maximaal 180 personen tegelijk. Een gedeelde voorouder krijgt één kaart met meerdere verbindingen.
+
+Sleep om te schuiven, zoom met het wiel en kies Passend om alles te zien. Met plus en min klap je een tak open of dicht. Een doorgetrokken groene lijn betekent een geregistreerd huwelijk. Groene stippen tonen een partnerschap zonder vastgelegd huwelijk. Oranje streepjes geven een andere kindrelatie aan. Dubbelklik om te bewerken. Rechtsklik voor acties. Klik op een melding om die te onderzoeken.
+
+## Personen en gezinnen
+Maak via Personen een losse persoon aan of voeg bij een geselecteerde persoon een ouder, partner of kind toe. Via Families kun je een nieuw gezin maken. Kies een bestaand gezin wanneer dat van toepassing is. Controleer de ouderrol en het relatietype. Kies Bestaande persoon koppelen als iemand al voorkomt. De melding over een mogelijke overeenkomst blokkeert de invoer niet. Opslaan werkt beide kanten gelijktijdig bij.
+
+## Dubbelen en samenvoegen
+Stel via Instellingen de gewichten en ondergrens in. Zet voornaamvarianten per groep op één regel, met spaties ertussen. De gelijkenisscore is geen kansberekening. Ontbrekende gegevens tellen niet mee. Controleer tegenstrijdigheden, bronnen en gezinsleden. Kies Later beoordelen bij twijfel.
+
+1. Start de samenvoeging en vergelijk de personen en hun gezinnen.
+2. Kies de te behouden persoon. Kies per verschil A, B, een geverifieerde waarde of waar mogelijk beide gebeurtenissen. Kies bij meerdere verschillen binnen één gebeurtenis steeds dezelfde optie als je beide wilt bewaren.
+3. Controleer de voorvertoning, mogelijk verlies, bronnen, betrokken gezinnen en koppelingen. Een bron kan bij een andere datum horen. Bewaar zo nodig beide gebeurtenissen. Bij onduidelijke verwijzingen wordt de samenvoeging geblokkeerd.
+4. Vink na controle de bevestiging aan en bevestig de samenvoeging. Er komt een volledige back-up. Gezinnen blijven afzonderlijk bestaan. Controleer meldingen over vergelijkbare gezinnen.
+
+Selecteer de samenvoeging in Geschiedenis voor de opgeslagen keuzes en oorspronkelijke gegevens. Eén keer Herstel zet beide personen terug, ook na opnieuw openen. Opnieuw herstelt de samengevoegde toestand zolang je na Herstel geen andere wijzigingen hebt opgeslagen.
+
+
+## Gezinsrelaties
+Met het muiswiel wijzig je een gesloten keuzelijst niet meer. Open de lijst om door keuzes te bladeren. Kies bij een herhaalde relatie Dubbele koppeling bekijken. Vergelijk de toelichtingen en bevestig alleen als beide vermeldingen dezelfde rol in hetzelfde gezin betreffen. Bij strijdige informatie stopt de bewerking. Een persoon kan in verschillende gezinnen voorkomen.
+
+## Bronnen en citaties
+Kies Bronnen en Nieuwe bron. Vul titel, type, instantie, archief, publicatiegegevens, referentienummer, collectie, register, folio, URL en raadpleegdatum in. Zoek op tekst of filter op type. Selecteer een bron voor het citatieoverzicht. Kies + Citatie en zoek op naam. Selecteer de persoon, het gezin, de naam, het geslacht of de specifieke gebeurtenis. Leg pagina, aktenummer, tekst, notities en bronkwaliteit vast. Een gebeurtenis kan meerdere citaties hebben. Open de vermelding of bewerk de citatie via het overzicht. Gekoppelde bronnen zijn beschermd tegen verwijderen.
+
+Kies Broncontrole voor verbroken verwijzingen, onvolledige citaties, gebeurtenissen zonder bron, vergelijkbare titels en ontbrekende bestanden. Een onderzoeksadvies hoeft geen fout te betekenen.
+
+## Documenten
+Importeer JPG, JPEG, PNG, TIFF, WebP, PDF, TXT of Markdown. Een externe koppeling gebruikt het oorspronkelijke pad. Een beheerde kopie komt in de .gcs.documents-map naast het project. Identieke inhoud wordt herkend via een hash. Koppel het document aan bronnen, personen of gezinnen. Voeg titel, beschrijving, type, datum en onderzoeksnotities toe.
+
+Open de viewer. Sleep om te verschuiven en zoom met het wiel. Draaien verandert alleen de weergave. Gebruik F11 voor volledig scherm. Bij PDF kun je bladeren en de breedte aanpassen. Het transcriptiepaneel toont de tekst naast het document. Importeer TXT of Markdown in UTF-8 of UTF-16 met BOM, bijvoorbeeld uit Scriptum Studio. De tekst wordt toegevoegd. Kies Transcriptie opslaan.
+
+Gebruik Bestand terugvinden voor een verplaatst identiek bestand. Importeer gewijzigde bestanden apart. Verplaats en bewaar het gesloten project samen met de bijbehorende documentenmap, met behoud van beide namen. Externe koppelingen moeten bereikbaar blijven. Een databaseback-up bevat de documentbestanden niet.
+
+## Onderzoek en export
+Koppel een taak aan een persoon, gezin, gebeurtenis, bron, document, citatie of bevinding. Vul prioriteit, status, notities en links in. Aanmaak- en voltooiingsdatums worden automatisch bijgehouden. Zoek op tekst of filter op status.
+
+Leg via Bewijs je beoordeling, motivering, tegenstrijdige informatie, controledatum en notities vast. Een citatie maakt een bewering niet automatisch bevestigd. Controleer koppelingen opnieuw na samenvoegingen of wijziging van de volgorde van gebeurtenissen.
+
+GEDCOM bewaart de stamboom, bronvermeldingen, citaties en bestaande mediaverwijzingen. Andere programma’s kunnen aangepaste archiefvelden negeren. Nieuwe documentkoppelingen, transcripties, beoordelingen, taken en geschiedenis blijven in het project. Bewaar dus altijd het project én de bijbehorende map.
+
+
+## Export en rapporten
+1. Klik op een kolomkop om de volgorde te wijzigen. Voorvoegsels tellen mee bij de achternaam. Naamloze personen staan standaard achteraan. Open eerst Stamboom voor een diagram van de uitgeklapte takken of filter eerst de bevindingen.
+2. Kies Export en rapporten, een rapport en het bereik. Familiegeschiedenis ordent feiten per generatie. Losse personen kunnen apart staan. Een bronvermelding bewijst op zichzelf geen feit.
+3. Kies taal, titel, auteur, inhoud en pagina-indeling. Gebruik voor grote diagrammen PDF op meerdere vellen of SVG. Kies Word om verder te schrijven, Excel om te filteren of HTML om lokaal te bladeren. Open het HTML-bestand in een browser met JavaScript. Internet is niet nodig.
+4. Controleer Privacy. Personen zonder duidelijk bewijs van overlijden worden standaard afgeschermd. Laat ze weg of toon een privélabel. Controleer geboortedata, contactinformatie, notities en documenten. Sommige filters blokkeren alle vrije tekst en afbeeldingen omdat die namen kunnen bevatten. Geef volledige onderzoekstekst alleen vrij voor vertrouwde lezers. Controleer titel, auteur en scans zelf.
+5. Vernieuw het voorbeeld en lees de waarschuwingen. PDF en diagrammen tonen de opmaak. Andere voorbeelden vatten de inhoud samen. Kies een nieuwe bestandsnaam. Bewaar veelgebruikte instellingen en controleer de privacy telkens opnieuw.
+
+Volledige stamboomgegevens in GEDCOM en JSON bevatten ook privégegevens. Bewaar voor herstel het project en de documentenmap. Rapporten kunnen delen van het onderzoek bevatten. Er wordt niets automatisch gepubliceerd.

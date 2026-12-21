@@ -1,0 +1,9 @@
+0 HEAD
+1 GEDC
+2 VERS 7.0
+0 @I1@ INDI
+1 NAME Anne /Bos/
+1 SOUR @S1@
+0 @S1@ SOUR
+1 TITL Archief
+0 TRLR
