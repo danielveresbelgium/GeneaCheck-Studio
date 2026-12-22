@@ -72,7 +72,7 @@ class Tests(unittest.TestCase):
         p.change(step=1)
         p.change(step=1)
         self.assertTrue(p.marks)
-        self.assertEqual(len(list(self.d.glob("*.bak"))), 6)
+        self.assertEqual(len(list(self.d.glob("*.bak"))), 0)
         p.export(self.d / "out.ged")
         self.assertEqual(
             (self.d / "out.ged").read_bytes(),

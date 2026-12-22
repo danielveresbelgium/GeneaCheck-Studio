@@ -13,9 +13,9 @@ def evidence(tree, people):
         return ""
     v, why = score(*pair, tree.p.settings)
     return (
-        t("Similarity|Gelijkenis")
+        t('wizard.similarity')
         + f"  {v}/100  ·  "
-        + t("Evidence score, not a probability|Bewijsscore, geen kans")
+        + t('wizard.evidence_score_not_a_probability')
         + "\n"
         + join(t(k) + f" {s:+d}" for k, s in why)
     )
@@ -25,10 +25,10 @@ def detail(tree, n):
     rows = facts(tree, n)
     rows.append(
         {
-            "M": t("Male|Man"),
-            "F": t("Female|Vrouw"),
-            "U": t("Unknown|Onbekend"),
-            "X": t("Other|Anders"),
+            "M": t('forms.male'),
+            "F": t('forms.female'),
+            "U": t('forms.unknown'),
+            "X": t('forms.other'),
         }.get(n.val("SEX"), "")
     )
     rows.extend(event(n, k) for k in events if k not in ("BIRT", "DEAT"))
@@ -38,7 +38,7 @@ def detail(tree, n):
 
 labels = (
     factlabels
-    + ["Sex|Geslacht"]
+    + ['forms.sex']
     + [events[k] for k in events if k not in ("BIRT", "DEAT")]
     + ["Media"]
 )
@@ -49,10 +49,10 @@ def fieldTitle(k, sub=""):
         [
             t(
                 events.get(
-                    k, {"SEX": "Sex|Geslacht", "NAME": "Name|Naam"}.get(k, "Detail")
+                    k, {"SEX": 'forms.sex', "NAME": 'assistant.name'}.get(k, "Detail")
                 )
             ),
-            t({"DATE": "Date|Datum", "PLAC": "Place|Plaats"}.get(sub, "")),
+            t({"DATE": 'assistant.date', "PLAC": 'assistant.place'}.get(sub, "")),
         ]
     )
 
@@ -68,7 +68,7 @@ class Wizard(QDialog):
         self.tree = parent.tree
         self.people = people
         self.plan = Plan(self.p, *[n.id for n in people])
-        self.setWindowTitle(t("Merge people|Personen samenvoegen"))
+        self.setWindowTitle(t('wizard.merge_people'))
         self.resize(990, 760)
         self.box = QVBoxLayout(self)
         self.box.setContentsMargins(24, 16, 24, 16)
@@ -77,10 +77,10 @@ class Wizard(QDialog):
         self.box.addWidget(self.stack, 1)
         self.error = label(self.box, "", "color:#ce6840;font-weight:600")
         bar = row(self.box)
-        button(bar, "Cancel|Annuleren", self.reject)
+        button(bar, 'assistant.cancel', self.reject)
         bar.addStretch()
-        self.prev = button(bar, "Back|Terug", lambda: self.showstep(self.step - 1))
-        self.next = primary(bar, "Continue|Verder", self.advance)
+        self.prev = button(bar, 'wizard.back', lambda: self.showstep(self.step - 1))
+        self.next = primary(bar, 'wizard.continue', self.advance)
         box = self.page()
         heading(box, evidence(self.tree, people))
         grid = QGridLayout()
@@ -109,7 +109,7 @@ class Wizard(QDialog):
         grid.setColumnStretch(1, 1)
         grid.setColumnStretch(2, 1)
         box = self.page()
-        heading(box, t("Which person should remain?|Welke persoon blijft behouden?"))
+        heading(box, t('wizard.which_person_should_remain'))
         self.keep = combo(box, ["—"])
         for j, n in enumerate(people):
             self.keep.addItem(
@@ -125,7 +125,7 @@ class Wizard(QDialog):
         label(
             box,
             t(
-                "Other names are retained as alternatives. Both keeps two complete events. Verify dates and places against your sources.|Andere namen blijven als alternatief. Beide bewaart twee volledige gebeurtenissen. Controleer datums en plaatsen."
+                'wizard.other_names_are_retained_as_alternatives_both'
             ),
         )
         self.fields = {}
@@ -133,21 +133,21 @@ class Wizard(QDialog):
             k, sub = key
             g = section(box, fieldTitle(*key))
             bar = row(g)
-            c = combo(bar, ["Choose…|Kies…"])
+            c = combo(bar, ['wizard.choose'])
             for j, v in enumerate((a, b)):
                 c.addItem("AB"[j] + "   ·   " + clean(v), "AB"[j])
             if k != "SEX":
-                c.addItem(t("Preserve both|Beide bewaren"), "both")
-            c.addItem(t("Verified value|Geverifieerde waarde"), "manual")
+                c.addItem(t('wizard.preserve_both'), "both")
+            c.addItem(t('wizard.verified_value'), "manual")
             if k == "SEX":
                 w = combo(
                     bar,
-                    ["Male|Man", "Female|Vrouw", "Unknown|Onbekend", "Other|Anders"],
+                    ['forms.male', 'forms.female', 'forms.unknown', 'forms.other'],
                 )
             else:
                 w = QLineEdit()
                 w.setPlaceholderText(
-                    t("Enter verified value|Voer gecontroleerde waarde in")
+                    t('wizard.enter_verified_value')
                 )
                 bar.addWidget(w)
             w.setEnabled(False)
@@ -159,22 +159,22 @@ class Wizard(QDialog):
             label(
                 box,
                 t(
-                    "No conflicting primary fields were found.|Geen strijdige hoofdvelden gevonden."
+                    'wizard.no_conflicting_primary_fields_were_found'
                 ),
             )
         self.previewBox = self.page()
         box = self.page()
-        heading(box, t("Confirm this merge|Samenvoeging bevestigen"))
+        heading(box, t('wizard.confirm_this_merge'))
         self.summary = label(box, "")
         label(
             box,
             t(
-                "A complete backup will be made first. The operation creates one revision. Undo restores both people. The original file stays unchanged.|Er komt eerst een volledige back-up. Eén keer Herstel zet beide personen terug. Het origineel blijft intact."
+                'wizard.a_complete_backup_will_be_made_first'
             ),
         )
         self.confirm = QCheckBox(
             t(
-                "I reviewed the evidence, changes and potential losses. Merge these people.|Ik heb bewijs, wijzigingen en mogelijk verlies gecontroleerd. Voeg deze personen samen."
+                'wizard.i_reviewed_the_evidence_changes_and_potential'
             )
         )
         box.addWidget(self.confirm)
@@ -192,10 +192,10 @@ class Wizard(QDialog):
             f"{j + 1} / 4     "
             + t(
                 [
-                    "Compare|Vergelijken",
-                    "Select information|Gegevens kiezen",
-                    "Validate and preview|Controleren en bekijken",
-                    "Confirm merge|Bevestigen",
+                    'ui.compare',
+                    'wizard.select_information',
+                    'wizard.validate_and_preview_alt',
+                    'wizard.confirm_merge',
                 ][j]
             )
         )
@@ -205,10 +205,10 @@ class Wizard(QDialog):
         self.next.setText(
             t(
                 [
-                    "Continue|Verder",
-                    "Validate and preview|Controleren",
-                    "Continue|Verder",
-                    "Confirm merge|Bevestigen",
+                    'wizard.continue',
+                    'wizard.validate_and_preview',
+                    'wizard.continue',
+                    'wizard.confirm_merge',
                 ][j]
             )
         )
@@ -245,23 +245,23 @@ class Wizard(QDialog):
         summary = (
             name(tree, r)
             + "   ·   "
-            + t("Keep |Behouden ")
+            + t('wizard.keep')
             + plan.keep
-            + t("     Remove |     Verwijderen ")
+            + t('wizard.remove')
             + plan.drop
         )
         self.summary.setText(
             summary
             + f"\n{len(plan.updates)} "
-            + t("links to update|koppelingen bijgewerkt")
+            + t('wizard.links_to_update')
         )
         heading(box, summary)
         label(
             box,
-            t("Potential loss · |Mogelijk verlies · ")
+            t('wizard.potential_loss')
             + (
                 join(fieldTitle(k, s) + " " + v for k, s, v in plan.loss)
-                or t("No primary values omitted|Geen hoofdwaarden weggelaten")
+                or t('wizard.no_primary_values_omitted')
             ),
             "font-weight:600;color:#c07722",
         )
@@ -269,14 +269,14 @@ class Wizard(QDialog):
             label(
                 box,
                 t(
-                    "Citations from both records remain. Verify which sources support the chosen dates and places.|Bronnen van beide personen blijven behouden. Controleer welke de gekozen datums en plaatsen ondersteunen."
+                    'wizard.citations_from_both_records_remain_verify_which'
                 ),
             )
-        g = section(box, t("Final person|Samengevoegde persoon"))
+        g = section(box, t('wizard.final_person'))
         for k, v in zip(labels, detail(tree, r)):
             if v:
                 label(g, t(k) + "   ·   " + v)
-        g = section(box, t("Families and references|Gezinnen en koppelingen"))
+        g = section(box, t('wizard.families_and_references'))
         for x in plan.families:
             label(g, name(tree, tree.find(x)) + "   " + x)
         for x, k, a, b in plan.updates:
@@ -286,14 +286,14 @@ class Wizard(QDialog):
                 join(
                     [
                         name(tree, owner) if owner else x,
-                        t(roles.get(k, "Link|Koppeling")),
+                        t(roles.get(k, 'wizard.link')),
                         x,
                         a + " → " + b,
                     ]
                 ),
             )
         g = section(
-            box, t("Remaining findings after validation|Resterende bevindingen")
+            box, t('wizard.remaining_findings_after_validation')
         )
         for item in plan.results:
             label(
@@ -305,11 +305,11 @@ class Wizard(QDialog):
                 + describe(tree, item)[0],
             )
         if not plan.results:
-            label(g, t("No findings|Geen bevindingen"))
+            label(g, t('wizard.no_findings'))
         g = section(
             box,
             t(
-                "Preserved details · technical verification|Bewaarde details · technische controle"
+                'wizard.preserved_details_technical_verification'
             ),
         )
         raw = QPlainTextEdit(tree.p.rs[r.i].raw())
@@ -320,14 +320,14 @@ class Wizard(QDialog):
 def configure(w):
     d = QDialog(w)
     d.resize(600, 680)
-    d.setWindowTitle(t("Duplicate detection|Dubbelen zoeken"))
+    d.setWindowTitle(t('ui.duplicate_detection'))
     layout = QVBoxLayout(d)
     box = scroll(layout)
     p = w.p
     label(
         box,
         t(
-            "Higher thresholds show fewer matches. Missing details score zero. Negative evidence lowers the score.|Een hogere grens toont minder paren. Ontbrekende gegevens tellen niet mee. Strijdige gegevens verlagen de score."
+            'wizard.higher_thresholds_show_fewer_matches_missing_details'
         ),
     )
     fields = {}
@@ -339,7 +339,7 @@ def configure(w):
             box,
             t(key)
             if key != "threshold"
-            else t("Minimum similarity|Minimale gelijkenis"),
+            else t('wizard.minimum_similarity'),
         )
         bar.addStretch()
         spin = QSpinBox()
@@ -350,7 +350,7 @@ def configure(w):
     label(
         box,
         t(
-            "Given-name variants · one group per line, separated by spaces|Naamvarianten · één groep per regel, gescheiden door spaties"
+            'wizard.given_name_variants_one_group_per_line'
         ),
     )
     words = QPlainTextEdit(p.settings.get("variants", variants))
@@ -378,10 +378,10 @@ def history(w, id):
         return
     d = QDialog(w)
     d.resize(840, 660)
-    d.setWindowTitle(t("Merge history|Samenvoeggeschiedenis"))
+    d.setWindowTitle(t('wizard.merge_history'))
     box = QVBoxLayout(d)
     heading(
-        box, t("Confirmed merge|Bevestigde samenvoeging") + "   ·   " + data["time"]
+        box, t('wizard.confirmed_merge') + "   ·   " + data["time"]
     )
     label(
         box,
@@ -390,24 +390,24 @@ def history(w, id):
         + data["retained"]
         + "    ·    "
         + str(len(data["updates"]))
-        + t(" references updated| koppelingen bijgewerkt"),
+        + t('wizard.references_updated'),
     )
     label(box, join([parse(s)[0].label() for s in data["originals"]], " + "))
     label(
         box,
-        t("Families affected|Betrokken gezinnen") + "   ·   " + join(data["families"]),
+        t('wizard.families_affected') + "   ·   " + join(data["families"]),
     )
     for k, (mode, value) in data["choices"].items():
         label(box, fieldTitle(*k.split(".")) + "   ·   " + clean(value))
     label(
         box,
-        t("Remaining findings|Resterende meldingen")
+        t('wizard.remaining_findings')
         + "   ·   "
         + str(len(data["findings"])),
     )
-    heading(box, t("Recovery details|Herstelgegevens"))
+    heading(box, t('wizard.recovery_details'))
     raw = QPlainTextEdit(json.dumps(data, ensure_ascii=False, indent=2))
     raw.setReadOnly(True)
     box.addWidget(raw)
-    button(box, "Close|Sluiten", d.accept)
+    button(box, 'assistant.close', d.accept)
     d.exec()

@@ -1,5 +1,6 @@
 """Revision-local research data and lossless GEDCOM source changes."""
 
+from .i18n import legacy, reference
 from .tree import Tree
 from .network import insert
 from pathlib import Path
@@ -9,54 +10,54 @@ from collections import defaultdict
 from datetime import date
 
 types = [
-    "Birth certificate|Geboorteakte",
-    "Baptism record|Doopakte",
-    "Marriage certificate|Huwelijksakte",
-    "Death certificate|Overlijdensakte",
-    "Burial record|Begraafakte",
-    "Census record|Volkstelling",
-    "Population register|Bevolkingsregister",
-    "Parish register|Parochieregister",
-    "Notarial record|Notariële akte",
-    "Newspaper|Krant",
-    "Book|Boek",
+    legacy('archive.birth_certificate'),
+    legacy('archive.baptism_record'),
+    legacy('archive.marriage_certificate'),
+    legacy('archive.death_certificate'),
+    legacy('archive.burial_record'),
+    legacy('archive.census_record'),
+    legacy('archive.population_register'),
+    legacy('archive.parish_register'),
+    legacy('archive.notarial_record'),
+    legacy('archive.newspaper'),
+    legacy('archive.book'),
     "Website",
-    "Personal correspondence|Persoonlijke correspondentie",
-    "Other historical document|Ander historisch document",
+    legacy('archive.personal_correspondence'),
+    legacy('archive.other_historical_document'),
 ]
 source_fields = {
-    "TITL": "Source title|Brontitel",
-    "AUTH": "Author or issuing authority|Auteur of instantie",
-    "REPO": "Repository or archive|Bewaarplaats of archief",
-    "PUBL": "Publication details|Publicatiegegevens",
-    "_PUBDATE": "Publication date|Publicatiedatum",
-    "REFN": "Reference number|Referentienummer",
-    "_COLLECTION": "Collection|Collectie",
+    "TITL": 'archive.source_title',
+    "AUTH": 'archive.author_or_issuing_authority',
+    "REPO": 'archive.repository_or_archive',
+    "PUBL": 'archive.publication_details',
+    "_PUBDATE": 'archive.publication_date',
+    "REFN": 'archive.reference_number',
+    "_COLLECTION": 'archive.collection',
     "_REGISTER": "Register",
-    "_PAGE": "Page or folio|Pagina of folio",
+    "_PAGE": 'archive.page_or_folio',
     "_URL": "URL",
-    "_ACCESS": "Access date|Raadpleegdatum",
-    "TEXT": "Source text|Brontekst",
-    "NOTE": "Notes|Notities",
+    "_ACCESS": 'archive.access_date',
+    "TEXT": 'archive.source_text',
+    "NOTE": 'archive.notes',
 }
 cite_fields = {
-    "PAGE": "Page or folio|Pagina of folio",
-    "_ENTRY": "Entry reference|Aktenummer",
-    "NOTE": "Citation notes|Citatiegegevens",
-    "TEXT": "Extracted text|Overgenomen tekst",
+    "PAGE": 'archive.page_or_folio',
+    "_ENTRY": 'archive.entry_reference',
+    "NOTE": 'archive.citation_notes',
+    "TEXT": 'archive.extracted_text',
 }
 assessments = [
-    "Unverified|Niet geverifieerd",
-    "Under Investigation|In onderzoek",
-    "Supported|Ondersteund",
-    "Confirmed|Bevestigd",
-    "Conflicting Evidence|Strijdig bewijs",
+    'archive.unverified',
+    'archive.under_investigation',
+    'archive.supported',
+    'archive.confirmed',
+    'archive.conflicting_evidence',
 ]
 statuses = [
-    "To Do|Te doen",
-    "In Progress|Bezig",
-    "Waiting for Information|Wacht op informatie",
-    "Completed|Voltooid",
+    'archive.to_do',
+    'archive.in_progress',
+    'archive.waiting_for_information',
+    'archive.completed',
 ]
 extensions = {
     ".jpg",
@@ -83,7 +84,7 @@ def today():
 def workspace(marks):
     w = deepcopy(marks.get("_research", {}))
     if w.get("schema", 0) > 1:
-        raise ValueError("Newer project format.|Nieuwer projectformaat.")
+        raise ValueError(reference('archive.newer_project_format'))
     for k in ("documents", "tasks", "evidence"):
         w.setdefault(k, {})
     w["schema"] = 1
@@ -123,7 +124,7 @@ def put(n, k, v):
         or any(c.kids for c in prior.kids if c.tag in ("CONT", "CONC"))
     ):
         raise ValueError(
-            "Linked or annotated text must be edited separately.|Gekoppelde of geannoteerde tekst apart bewerken."
+            reference('archive.linked_or_annotated_text_must_be_edited')
         )
     if not prior:
         prior = n.add(k)
@@ -150,9 +151,9 @@ def save_source(p, x, values):
     tree = Tree(p)
     r = tree.find(x) if x else insert(tree, "SOUR")
     if not r or r.tag != "SOUR":
-        raise ValueError("Ambiguous source.|Onduidelijke bron.")
+        raise ValueError(reference('archive.ambiguous_source'))
     if not values.get("TITL", r.val("TITL")).strip():
-        raise ValueError("Enter a source title.|Vul een brontitel in.")
+        raise ValueError(reference('archive.enter_a_source_title'))
     old = source_values(tree, r)
     for k, v in values.items():
         if old.get(k) == v:
@@ -160,12 +161,12 @@ def save_source(p, x, values):
         if k == "REPO":
             if not v and r.get(k) and r.get(k).kids:
                 raise ValueError(
-                    "The archive link has annotations.|De archiefkoppeling bevat toelichtingen."
+                    reference('archive.the_archive_link_has_annotations')
                 )
             if v:
                 hits = [z for z in tree.kind("REPO") if z.val("NAME") == v]
                 if len(hits) > 1:
-                    raise ValueError("Ambiguous archive.|Onduidelijk archief.")
+                    raise ValueError(reference('archive.ambiguous_archive'))
                 repo = hits[0] if hits else insert(tree, "REPO")
                 if not hits:
                     repo.add("NAME", v)
@@ -210,7 +211,7 @@ def delete_source(p, x):
     tree = Tree(p)
     r = tree.find(x)
     if not r or r.tag != "SOUR":
-        raise ValueError("Invalid source.|Ongeldige bron.")
+        raise ValueError(reference('archive.invalid_source'))
     w = workspace(p.marks)
     if any(
         x in n.value for owner in tree.roots if owner != r for n in owner.walk()
@@ -220,7 +221,7 @@ def delete_source(p, x):
         for item in w[k].values()
     ):
         raise ValueError(
-            "This source is still linked. No changes were made.|Deze bron is nog gekoppeld. Niets gewijzigd."
+            reference('archive.this_source_is_still_linked_no_changes')
         )
     tree.roots.remove(r)
     p.change("Remove source · " + r.val("TITL"), tree.text())
@@ -240,10 +241,10 @@ def save_citation(p, source, addr, values, existing=False):
     tree = Tree(p)
     dest = location(tree, addr)
     if not dest or not tree.find(source) or tree.find(source).tag != "SOUR":
-        raise ValueError("Select a source and record.|Kies een bron en vermelding.")
+        raise ValueError(reference('archive.select_a_source_and_record'))
     if existing:
         if dest.tag != "SOUR" or dest.value != source:
-            raise ValueError("Citation changed.|Citatie gewijzigd.")
+            raise ValueError(reference('archive.citation_changed'))
         n = dest
     else:
         n = dest.add("SOUR", source)
@@ -268,7 +269,7 @@ def document_path(p, item):
     path = Path(item["path"])
     if item.get("managed"):
         if path.is_absolute() or ".." in path.parts:
-            raise ValueError("Invalid relative path.")
+            raise ValueError(reference('message.invalid_relative_path'))
         return p.path.parent / path
     return path
 
@@ -280,27 +281,27 @@ def save_document(p, key, values, file=None, managed=False):
     if file:
         path = Path(file).resolve(strict=True)
         if path.suffix.lower() not in extensions:
-            raise ValueError("Unsupported file.|Niet ondersteund bestand.")
+            raise ValueError(reference('archive.unsupported_file'))
         sha = digest(path)
         values["filename"] = path.name
         if not new and sha != workspace(p.marks)["documents"][key]["sha"]:
             raise ValueError(
-                "File contents differ. Import it as a new document.|Bestandsinhoud verschilt. Importeer als nieuw document."
+                reference('archive.file_contents_differ_import_it_as_a')
             )
         if managed:
             folder = p.path.parent / (p.path.name + ".documents")
             folder.mkdir(exist_ok=True)
             if folder.resolve().parent != p.path.parent.resolve():
-                raise ValueError("Unsafe directory.")
+                raise ValueError(reference('message.unsafe_directory'))
             target = folder / (uid() + path.suffix.lower())
             with path.open("rb") as src, target.open("xb") as dest:
                 shutil.copyfileobj(src, dest)
             if digest(target) != sha:
-                raise ValueError("Copy verification failed.|Kopiecontrole mislukt.")
+                raise ValueError(reference('archive.copy_verification_failed'))
             path = target.relative_to(p.path.parent)
         values.update(path=str(path), sha=sha, managed=managed)
     elif new:
-        raise ValueError("Select a file.|Kies een bestand.")
+        raise ValueError(reference('archive.select_a_file'))
     return update(p, "documents", key, values, "Document · " + values.get("title", ""))
 
 
@@ -320,31 +321,31 @@ def research_checks(p, tree, events):
                 if not file.is_absolute():
                     file = Path(p.source).parent / file
                 if not file.is_file():
-                    yield 1, "Missing media file|Ontbrekend mediabestand", r.id, n.value
+                    yield 1, reference('archive.missing_media_file'), r.id, n.value
             if n.tag == "SOUR" and n != r and r.tag != "HEAD":
                 ref = tree.find(n.value)
                 if not n.value or (
                     n.value.startswith("@") and (not ref or ref.tag != "SOUR")
                 ):
-                    yield 0, "Broken source link|Defecte bronkoppeling", r.id, key
+                    yield 0, reference('archive.broken_source_link'), r.id, key
                 if ref:
                     used.add(n.value)
                 if not n.val("PAGE") and not n.val("_ENTRY") and not n.get("DATA"):
-                    yield 2, "Incomplete citation|Onvolledige citatie", r.id, key
+                    yield 2, reference('archive.incomplete_citation'), r.id, key
             if r.tag in ("INDI", "FAM") and n.tag in events and not n.get("SOUR"):
-                yield 2, "Event without citation|Gebeurtenis zonder citatie", r.id, key
+                yield 2, reference('archive.event_without_citation'), r.id, key
     for r in tree.kind("SOUR"):
         title = " ".join(r.val("TITL").casefold().split())
         if title and title in titles:
-            yield 1, "Similar source title|Vergelijkbare brontitel", r.id, title
+            yield 1, reference('archive.similar_source_title'), r.id, title
         titles[title] = r.id
         if r.id not in used and not any(
             r.id in d.get("links", []) for d in w["documents"].values()
         ):
-            yield 3, "Uncited source|Ongebruikte bron", r.id, ""
+            yield 3, reference('archive.uncited_source'), r.id, ""
     for k, d in w["documents"].items():
         if not document_path(p, d).is_file():
-            yield 1, "Missing document|Ontbrekend document", k, d["title"]
+            yield 1, reference('archive.missing_document'), k, d["title"]
     for k, e in w["evidence"].items():
         if e.get("status") == 4 or e.get("conflict"):
-            yield 1, "Conflicting evidence|Strijdig bewijs", k, e.get("title", "")
+            yield 1, reference('archive.conflicting_evidence_alt'), k, e.get("title", "")

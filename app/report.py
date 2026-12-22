@@ -1,5 +1,6 @@
 """Read-only, localized projection used by every publication format."""
 
+from .i18n import reference
 from dataclasses import dataclass, field
 from collections import defaultdict, deque
 from datetime import date
@@ -22,36 +23,37 @@ from .archive import (
 from .matching import profiles, score
 
 kinds = {
-    "data": ("Complete tree data|Volledige stamboomgegevens", "ged json"),
-    "chart": ("Family tree chart|Stamboomdiagram", "pdf png svg"),
-    "person": ("Individual report|Persoonsrapport", "pdf docx"),
-    "family": ("Family group report|Gezinsblad", "pdf docx"),
-    "ancestors": ("Ancestor report|Voorouders", "pdf docx"),
-    "descendants": ("Descendant report|Nakomelingen", "pdf docx"),
-    "history": ("Family history|Familiegeschiedenis", "pdf docx"),
-    "validation": ("Validation report|Validatierapport", "pdf docx csv md"),
-    "duplicates": ("Duplicate review|Dubbelonderzoek", "pdf docx csv md"),
-    "sources": ("Source catalogue|Bronnencatalogus", "pdf docx"),
-    "documents": ("Document catalogue|Documentencatalogus", "pdf docx"),
-    "research": ("Research report|Onderzoeksrapport", "pdf docx"),
-    "workbook": ("Workbook|Werkmap", "xlsx csv md"),
-    "website": ("Interactive website|Interactieve website", "html"),
+    "data": ('report.complete_tree_data', "ged json"),
+    "chart": ('report.family_tree_chart', "pdf png svg"),
+    "person": ('report.individual_report', "pdf docx"),
+    "family": ('report.family_group_report', "pdf docx"),
+    "ancestors": ('report.ancestor_report', "pdf docx"),
+    "descendants": ('report.descendant_report', "pdf docx"),
+    "history": ('report.family_history', "pdf docx"),
+    "validation": ('report.validation_report', "pdf docx csv md"),
+    "duplicates": ('report.duplicate_review', "pdf docx csv md"),
+    "sources": ('report.source_catalogue', "pdf docx"),
+    "documents": ('report.document_catalogue', "pdf docx"),
+    "research": ('report.research_report', "pdf docx"),
+    "workbook": ('report.workbook', "xlsx csv md"),
+    "website": ('report.interactive_website', "html"),
 }
 scopes = {
-    "all": "Complete project|Volledig project",
-    "person": "Selected person|Gekozen persoon",
-    "family": "Selected family|Gekozen gezin",
-    "ancestors": "Ancestors|Voorouders",
-    "descendants": "Descendants|Nakomelingen",
-    "combined": "Connected tree|Verbonden stamboom",
-    "selected": "Selected records|Geselecteerde vermeldingen",
-    "filtered": "Current filtered findings|Huidige gefilterde bevindingen",
-    "visible": "Current tree view|Huidige boomweergave",
+    "all": 'report.complete_project',
+    "person": 'report.selected_person',
+    "family": 'report.selected_family',
+    "ancestors": 'assistant.ancestors',
+    "descendants": 'graph.descendants',
+    "combined": 'report.connected_tree',
+    "selected": 'report.selected_records',
+    "filtered": 'report.current_filtered_findings',
+    "visible": 'report.current_tree_view',
 }
 
 
 def translate(s, nl):
-    return s.split("|")[int(nl)] if "|" in s else s
+    from . import i18n
+    return i18n.translate(s, nl if isinstance(nl,str) else "nl" if nl else "en")
 
 
 def combine(*s):
@@ -89,7 +91,7 @@ class Options:
     archived: list = field(default_factory=list)
     visible: object = None
     generations: int = 4
-    nl: bool = False
+    nl: bool | str = False
     title: str = ""
     author: str = ""
     cover: bool = False
@@ -165,11 +167,11 @@ class Publication:
             allowed = set(o.selected)
         elif o.scope == "visible":
             if not o.visible:
-                raise ValueError(T("Open Family Tree first.|Open eerst Stamboom."))
+                raise ValueError(T('report.open_family_tree_first'))
             self.levels, self.paths = o.visible
             allowed = set(self.levels)
         elif o.root < 0:
-            raise ValueError(T("Select a record.|Kies een vermelding."))
+            raise ValueError(T('report.select_a_record'))
         elif o.scope in ("person", "family"):
             allowed = {o.root}
         else:
@@ -223,8 +225,8 @@ class Publication:
         else:
             self.pattern = None
         if self.pattern:
-            self.title = self.pattern.sub(T("Private|Privé"), self.title)
-            self.author = self.pattern.sub(T("Private|Privé"), self.author)
+            self.title = self.pattern.sub(T('report.private'), self.title)
+            self.author = self.pattern.sub(T('report.private'), self.author)
         self.sourceids = set()
         for r in everyone:
             if r.i not in allowed:
@@ -233,9 +235,9 @@ class Publication:
             if masked and (o.living == "exclude" or (protected(r) and not o.private)):
                 continue
             label = (
-                T("Private person|Privépersoon")
+                T('report.private_person')
                 if masked
-                else self.clean(fullname(r) or T("Unnamed person|Naamloos persoon"))
+                else self.clean(fullname(r) or T('presentation.unnamed_person'))
             )
             item = self.entry(label)
             self.people[r.i] = item
@@ -245,10 +247,10 @@ class Publication:
                 )
                 item["sex"] = T(
                     {
-                        "M": "Male|Man",
-                        "F": "Female|Vrouw",
-                        "U": "Unknown|Onbekend",
-                        "X": "Other|Anders",
+                        "M": 'forms.male',
+                        "F": 'forms.female',
+                        "U": 'forms.unknown',
+                        "X": 'forms.other',
                     }.get(r.val("SEX"), "")
                 )
                 self.fill(r, item)
@@ -262,7 +264,7 @@ class Publication:
             partners = [n.i for k, n in shown if k != "CHIL"]
             children = [n.i for k, n in shown if k == "CHIL"]
             label = " & ".join(self.people[i]["name"] for i in partners) or T(
-                "Family|Gezin"
+                'assistant.family'
             ) + " " + str(len(self.families) + 1)
             item = self.entry(label)
             self.families[f.i] = item
@@ -282,8 +284,8 @@ class Publication:
                         ),
                         "",
                     )
-                    role = T("Child|Kind") + (
-                        " (" + T(pedigrees.get(code, "Other|Anders")) + ")"
+                    role = T('discoveries.child') + (
+                        " (" + T(pedigrees.get(code, 'forms.other')) + ")"
                         if code
                         else ""
                     )
@@ -303,7 +305,7 @@ class Publication:
                     continue
                 repo = tree.find(r.val("REPO"))
                 self.sources[r.i] = [
-                    self.safe(r.val("TITL")) or T("Source|Bron"),
+                    self.safe(r.val("TITL")) or T('discoveries.source'),
                     self.safe(r.val("AUTH")),
                     self.safe(repo.val("NAME") if repo else ""),
                     self.safe(r.val("REFN")),
@@ -344,7 +346,7 @@ class Publication:
                     if i in body
                     else self.sources[i][0]
                     if i in self.sources
-                    else T("File|Bestand")
+                    else T('library.file')
                 )
                 status = T(states[p.marks.get(key, 0)])
                 if kind == "Possible duplicate":
@@ -361,9 +363,9 @@ class Publication:
                             self.people[other.i]["name"],
                             str(value) + "/100",
                             combine(*(T(k) + f" {s:+}" for k, s in why)),
-                            T("Not duplicates|Geen dubbelen")
+                            T('forms.not_duplicates')
                             if decision == "different"
-                            else T("Deferred|Uitgesteld")
+                            else T('report.deferred')
                             if decision
                             else status,
                         ]
@@ -478,7 +480,7 @@ class Publication:
             self.docs.append(
                 [
                     self.safe(d.get("title", "")),
-                    self.safe(d.get("type", "")),
+                    self.safe(next((T(type_id) for type_id in types if type_id.split("|")[0]==d.get("type")),d.get("type",""))),
                     self.safe(d.get("date", "")),
                     self.safe(d.get("description", "")),
                     self.safe(d.get("transcript", "")) if o.transcripts else "",
@@ -505,7 +507,7 @@ class Publication:
                         ):
                             self.warning.append(
                                 T(
-                                    "Skipped non-local or external media|Extern medium overgeslagen"
+                                    'report.skipped_non_local_or_external_media'
                                 )
                             )
                             continue
@@ -535,13 +537,13 @@ class Publication:
         if o.kind == "research" and not self.allow_notes:
             self.warning.append(
                 T(
-                    "Research text is blocked. Review the Privacy tab.|Onderzoekstekst is geblokkeerd. Controleer Privacy."
+                    'report.research_text_is_blocked_review_the_privacy'
                 )
             )
         if o.kind == "documents" and not self.docs:
             self.warning.append(
                 T(
-                    "No approved documents. Review the Privacy tab.|Geen vrijgegeven documenten. Controleer Privacy."
+                    'report.no_approved_documents_review_the_privacy_tab'
                 )
             )
         if self.restricted_assets and (
@@ -549,7 +551,7 @@ class Publication:
         ):
             self.warning.append(
                 T(
-                    "Privacy settings suppress free text and media.|Privacyinstellingen verbergen vrije tekst en media."
+                    'report.privacy_settings_suppress_free_text_and_media'
                 )
             )
 
@@ -567,7 +569,7 @@ class Publication:
     def safe(self, s):
         s = self.clean(s)
         if self.pattern:
-            s = self.pattern.sub(self.t("Private|Privé"), s)
+            s = self.pattern.sub(self.t('report.private'), s)
         elif self.sensitive and self.redact:
             return ""
         if self.o.years:
@@ -626,11 +628,11 @@ class Publication:
                         else ref.value
                         if not ref.value.startswith("@")
                         else ""
-                    ) or T("Unidentified source|Onbekende bron")
+                    ) or T('report.unidentified_source')
                     claim = T(
                         events.get(
                             n.tag,
-                            {"NAME": "Name|Naam", "SEX": "Sex|Geslacht"}.get(
+                            {"NAME": 'assistant.name', "SEX": 'forms.sex'}.get(
                                 n.tag, "Record"
                             ),
                         )
@@ -647,7 +649,7 @@ class Publication:
             from PIL import Image, ImageOps
 
             if expected and digest(path) != expected:
-                raise ValueError("changed")
+                raise ValueError(reference('message.changed'))
             if path.suffix.lower() == ".pdf":
                 import pypdfium2 as pdf
 
@@ -660,7 +662,7 @@ class Publication:
                 doc.close()
                 self.warning.append(
                     self.t(
-                        "PDF documents use the first page.|PDF-documenten tonen de eerste pagina."
+                        'report.pdf_documents_use_the_first_page'
                     )
                 )
             else:
@@ -674,7 +676,7 @@ class Publication:
         except Exception:
             self.warning.append(
                 self.t(
-                    "An image was missing, changed or unreadable.|Een afbeelding ontbreekt, is gewijzigd of onleesbaar."
+                    'report.an_image_was_missing_changed_or_unreadable'
                 )
             )
             return ""
@@ -709,8 +711,8 @@ class Publication:
         T = self.t
         return combine(
             T(scopes[self.o.scope]),
-            f"{len(self.people)} " + T("people|personen"),
-            f"{len(self.families)} " + T("families|gezinnen"),
-            f"{len(self.hidden)} " + T("protected|afgeschermd"),
-            f"{len(self.docs)} " + T("documents|documenten"),
+            f"{len(self.people)} " + T('report.people'),
+            f"{len(self.families)} " + T('report.families'),
+            f"{len(self.hidden)} " + T('report.protected'),
+            f"{len(self.docs)} " + T('report.documents'),
         )

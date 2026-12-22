@@ -1,1 +1,1 @@
-# GeneaCheck Studio
+VERSION = "0.8.0"

@@ -38,7 +38,7 @@ def fonts():
 
 def disclaimer(T):
     return T(
-        "Events are reported as recorded. A citation identifies a source. Only an explicit assessment indicates verification.|Gebeurtenissen zijn overgenomen uit de stamboom. Een bronvermelding geeft de herkomst aan. Alleen een uitdrukkelijke beoordeling geeft de verificatiestatus weer."
+        'printing.events_are_reported_as_recorded_a_citation'
     )
 
 
@@ -85,9 +85,9 @@ def pdf(pub):
         c.setFont("GC", 9)
         c.setFillColor(HexColor(ink))
         c.drawRightString(w - m, h - m - 11, T(kinds[o.kind][0]))
-        c.drawString(m, m + 4, T("Genealogy report|Genealogisch rapport"))
+        c.drawString(m, m + 4, T('printing.genealogy_report'))
         if o.numbering:
-            c.drawRightString(w - m, m + 4, T("Page |Pagina ") + str(d.page))
+            c.drawRightString(w - m, m + 4, T('printing.page') + str(d.page))
         c.restoreState()
 
     class Document(BaseDocTemplate):
@@ -135,10 +135,10 @@ def pdf(pub):
     if toc:
         listing = TableOfContents()
         listing.levelStyles = [style("contents", "GC", o.font, ink)]
-        flow.extend([para(T("Contents|Inhoud"), group), listing, PageBreak()])
+        flow.extend([para(T('printing.contents'), group), listing, PageBreak()])
     if not parts:
         flow.append(
-            para(T("No entries in this selection.|Geen gegevens in deze selectie."))
+            para(T('printing.no_entries_in_this_selection'))
         )
     for kind, name, rows, images in parts:
         entry = para(name, group if kind == "heading" else head)
@@ -155,7 +155,7 @@ def pdf(pub):
             flow.append(
                 para(
                     T(
-                        "No additional details released.|Geen verdere gegevens vrijgegeven."
+                        'printing.no_additional_details_released'
                     ),
                     small,
                 )
@@ -208,7 +208,7 @@ def docx_report(pub):
     if o.numbering:
         foot = sec.footer.paragraphs[0]
         foot.alignment = 2
-        foot.add_run(T("Page |Pagina "))
+        foot.add_run(T('printing.page'))
         f = OxmlElement("w:fldSimple")
         f.set(qn("w:instr"), "PAGE")
         foot._p.append(f)
@@ -220,14 +220,14 @@ def docx_report(pub):
         d.add_page_break()
     parts = list(sections(pub))
     if o.toc and len(parts) >= 8:
-        d.add_heading(T("Contents|Inhoud"), 1)
+        d.add_heading(T('printing.contents'), 1)
         chapters = [x[1] for x in parts if x[0] == "heading"] or [x[1] for x in parts]
         for s in chapters:
             d.add_paragraph(s, style="List Number")
         d.add_page_break()
     if not parts:
         d.add_paragraph(
-            T("No entries in this selection.|Geen gegevens in deze selectie.")
+            T('printing.no_entries_in_this_selection')
         )
     for kind, name, rows, images in parts:
         d.add_heading(name, 1 if kind == "heading" else 2)

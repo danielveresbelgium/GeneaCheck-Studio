@@ -1,3 +1,4 @@
+from .i18n import reference
 from .forms import *
 from .library import select
 from .publish import *
@@ -66,17 +67,17 @@ class ExportDialog(QDialog):
         self.w = parent
         self.p = parent.p
         self.tree = Tree(self.p)
-        self.setWindowTitle(t("Export & Reports|Export en rapporten"))
+        self.setWindowTitle(t('export_ui.export_reports'))
         self.resize(1210, 815)
         box = QVBoxLayout(self)
         box.setContentsMargins(21, 14, 21, 16)
         top = row(box)
         heading(top, self.windowTitle())
         top.addStretch()
-        self.presets = combo(top, ["Presets|Voorinstellingen"])
+        self.presets = combo(top, ['export_ui.presets'])
         self.presets.addItems(sorted(self.saved()))
         self.presets.activated.connect(self.restore)
-        button(top, "Save preset|Instellingen bewaren", self.store)
+        button(top, 'export_ui.save_preset', self.store)
         panes = row(box)
         left = QWidget()
         left.setMinimumWidth(440)
@@ -85,10 +86,10 @@ class ExportDialog(QDialog):
         sidebar = QVBoxLayout(left)
         sidebar.setContentsMargins(0, 0, 10, 0)
         self.kind = boxChoice(
-            sidebar, "Report|Rapport", {k: v[0] for k, v in kinds.items()}
+            sidebar, 'export_ui.report', {k: v[0] for k, v in kinds.items()}
         )
-        self.fmt = boxChoice(sidebar, "File format|Bestandsindeling", {})
-        self.scope = boxChoice(sidebar, "Scope|Bereik", {})
+        self.fmt = boxChoice(sidebar, 'export_ui.file_format', {})
+        self.scope = boxChoice(sidebar, 'export_ui.scope', {})
         self.tabs = QTabWidget()
         sidebar.addWidget(self.tabs, 1)
 
@@ -97,8 +98,8 @@ class ExportDialog(QDialog):
             self.tabs.addTab(w, t(s))
             return scroll(QVBoxLayout(w))
 
-        base = tab("Content|Inhoud")
-        settings = tab("Layout|Opmaak")
+        base = tab('export_ui.content')
+        settings = tab('export_ui.layout')
         privacy = tab("Privacy")
         self.pairs = {}
         for tag in ("INDI", "FAM"):
@@ -117,49 +118,54 @@ class ExportDialog(QDialog):
         self.gen = QSpinBox()
         self.gen.setRange(1, 100)
         self.gen.setValue(4)
-        self.gen.setPrefix(t("Generations   |Generaties   "))
+        self.gen.setPrefix(t('export_ui.generations'))
         base.addWidget(self.gen)
-        self.lang = combo(base, ["English", "Nederlands"])
-        self.lang.setCurrentIndex(int(widgets.nl))
+        from . import i18n
+        self.languages = ["en","nl"] + [k for k in i18n.catalogs if k not in ("en","nl")]
+        self.languages = [k for k in self.languages if k in i18n.catalogs]
+        self.lang = QComboBox()
+        base.addWidget(self.lang)
+        self.lang.addItems([i18n.catalogs[k]["_meta"]["name"] for k in self.languages])
+        self.lang.setCurrentIndex(self.languages.index(i18n.current))
         self.title = QLineEdit()
         self.title.setPlaceholderText(
-            t("Report title (optional)|Rapporttitel (optioneel)")
+            t('export_ui.report_title_optional')
         )
         base.addWidget(self.title)
         self.author = QLineEdit()
-        self.author.setPlaceholderText(t("Researcher or author|Onderzoeker of auteur"))
+        self.author.setPlaceholderText(t('export_ui.researcher_or_author'))
         base.addWidget(self.author)
         self.flags = {}
         for key, s, on in [
-            ("citations", "Source citations|Bronvermeldingen", True),
-            ("findings", "Findings and alerts|Bevindingen en meldingen", True),
-            ("photos", "Photographs from local media|Foto’s uit lokale media", False),
-            ("documents", "Historical document images|Historische documenten", False),
-            ("transcripts", "Transcriptions|Transcripties", False),
+            ("citations", 'export_ui.source_citations', True),
+            ("findings", 'export_ui.findings_and_alerts', True),
+            ("photos", 'export_ui.photographs_from_local_media', False),
+            ("documents", 'export_ui.historical_document_images', False),
+            ("transcripts", 'export_ui.transcriptions', False),
         ]:
             self.flags[key] = checkbox(base, s, on)
         self.paper = combo(
-            pairrow(settings, t("Paper|Papier")),
+            pairrow(settings, t('export_ui.paper')),
             ["A4", "A3", "A2", "A1", "A0", "Letter"],
         )
         self.margin = QSpinBox()
         self.margin.setRange(10, 40)
         self.margin.setValue(18)
         self.margin.setSuffix(" mm")
-        pairrow(settings, t("Margins|Marges")).addWidget(self.margin)
+        pairrow(settings, t('export_ui.margins')).addWidget(self.margin)
         self.fontsize = QSpinBox()
         self.fontsize.setRange(9, 16)
         self.fontsize.setValue(11)
         self.fontsize.setSuffix(" pt")
-        pairrow(settings, t("Font size|Lettergrootte")).addWidget(self.fontsize)
+        pairrow(settings, t('export_ui.font_size')).addWidget(self.fontsize)
         for key, s, on in [
-            ("landscape", "Landscape|Liggend", False),
-            ("cover", "Cover page|Voorblad", False),
-            ("toc", "Contents for long reports|Inhoud voor lange rapporten", True),
-            ("numbering", "Page numbers|Paginanummers", True),
-            ("marriages", "Marriage year on chart|Huwelijksjaar op diagram", True),
-            ("dark", "Dark chart background|Donkere achtergrond", False),
-            ("tiled", "Tile chart across PDF pages|Verdeel over PDF-pagina’s", False),
+            ("landscape", 'export_ui.landscape', False),
+            ("cover", 'export_ui.cover_page', False),
+            ("toc", 'export_ui.contents_for_long_reports', True),
+            ("numbering", 'export_ui.page_numbers', True),
+            ("marriages", 'export_ui.marriage_year_on_chart', True),
+            ("dark", 'export_ui.dark_chart_background', False),
+            ("tiled", 'export_ui.tile_chart_across_pdf_pages', False),
         ]:
             self.flags[key] = checkbox(settings, s, on)
         self.scale = QSpinBox()
@@ -168,28 +174,28 @@ class ExportDialog(QDialog):
         pairrow(settings, "PNG ×").addWidget(self.scale)
         self.living = boxChoice(
             privacy,
-            "Living or uncertain|Levend of onzeker",
+            'export_ui.living_or_uncertain',
             {
-                "mask": "Replace with Private|Afschermen",
-                "exclude": "Exclude|Uitsluiten",
-                "include": "Include names|Namen opnemen",
+                "mask": 'export_ui.replace_with_private',
+                "exclude": 'export_ui.exclude',
+                "include": 'export_ui.include_names',
             },
         )
         for key, s, on in [
-            ("years", "Show birth years only|Alleen geboortejaren", True),
+            ("years", 'export_ui.show_birth_years_only', True),
             (
                 "notes",
-                "Include notes and research text|Notities en onderzoek opnemen",
+                'export_ui.include_notes_and_research_text',
                 False,
             ),
             (
                 "contacts",
-                "Allow contact details in text|Contactgegevens toestaan",
+                'export_ui.allow_contact_details_in_text',
                 False,
             ),
             (
                 "private",
-                "Include restricted data and all files|Privégegevens en alle bestanden opnemen",
+                'export_ui.include_restricted_data_and_all_files',
                 False,
             ),
         ]:
@@ -197,21 +203,21 @@ class ExportDialog(QDialog):
         label(
             privacy,
             t(
-                "Free text and media require names, full dates, notes and contact permission. Review every file before sharing.|Vrije tekst en media vereisen namen, volledige datums, notities en contacttoestemming. Controleer elk bestand."
+                'export_ui.free_text_and_media_require_names_full'
             ),
         )
         button(
             privacy,
-            "Review potentially living people|Mogelijk levende personen bekijken",
+            'export_ui.review_potentially_living_people',
             self.review,
         )
         label(
             privacy,
-            t("Documents approved individually|Afzonderlijk goedgekeurde documenten"),
+            t('export_ui.documents_approved_individually'),
         )
         button(
             privacy,
-            "Enable full research text…|Alle onderzoekstekst toestaan…",
+            'export_ui.enable_full_research_text',
             self.fullText,
         )
         self.allowed = selection_list(
@@ -241,7 +247,7 @@ class ExportDialog(QDialog):
         right = QVBoxLayout()
         panes.addLayout(right, 1)
         controls = row(right)
-        heading(controls, t("Report preview|Voorbeeld"))
+        heading(controls, t('export_ui.report_preview'))
         controls.addStretch()
         self.back = button(controls, "‹", lambda: self.showpage(-1))
         self.counter = label(controls, "")
@@ -259,11 +265,11 @@ class ExportDialog(QDialog):
         self.summary = label(right, "")
         self.risk = label(box, "", "color:#b56622;font-weight:600")
         bar = row(box)
-        button(bar, "Cancel|Annuleren", self.reject)
+        button(bar, 'assistant.cancel', self.reject)
         bar.addStretch()
-        button(bar, "Refresh preview|Voorbeeld vernieuwen", self.preview)
+        button(bar, 'export_ui.refresh_preview', self.preview)
         self.writeButton = primary(
-            bar, "Export to new file|Nieuw bestand maken", self.write
+            bar, 'export_ui.export_to_new_file', self.write
         )
         self.kind.currentIndexChanged.connect(self.configure)
         self.scope.currentIndexChanged.connect(self.scopeChanged)
@@ -297,7 +303,7 @@ class ExportDialog(QDialog):
                 self,
                 "GeneaCheck",
                 t(
-                    "Allow names, birth dates, notes and contact details? Restricted records and documents still need separate approval.|Namen, geboortedatums, notities en contactgegevens toestaan? Privégegevens en documenten vereisen aparte toestemming."
+                    'export_ui.allow_names_birth_dates_notes_and_contact'
                 ),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
@@ -314,7 +320,7 @@ class ExportDialog(QDialog):
 
     def store(self):
         title, ok = QInputDialog.getText(
-            self, "GeneaCheck", t("Preset name|Naam instelling")
+            self, "GeneaCheck", t('export_ui.preset_name')
         )
         if ok and title.strip():
             prefs = self.saved()
@@ -362,7 +368,7 @@ class ExportDialog(QDialog):
         label(
             box,
             t(
-                "No clear evidence of death, or a restricted record. Check these people before allowing names.|Geen duidelijk bewijs van overlijden of afgeschermd. Controleer deze personen."
+                'export_ui.no_clear_evidence_of_death_or_a'
             ),
         )
         a = QListWidget()
@@ -371,7 +377,7 @@ class ExportDialog(QDialog):
             n = self.tree.roots[i]
             if uncertain(n) or protected(n):
                 a.addItem(s)
-        button(box, "Close|Sluiten", d.accept)
+        button(box, 'assistant.close', d.accept)
         d.exec()
 
     def configure(self, *_):
@@ -421,21 +427,21 @@ class ExportDialog(QDialog):
         k = self.kind.currentData()
         self.msg.setPlainText(
             t(
-                "Choose content, layout and privacy settings. Select Refresh preview before exporting.|Kies inhoud, opmaak en privacy. Kies Voorbeeld vernieuwen voor export."
+                'export_ui.choose_content_layout_and_privacy_settings_select'
             )
         )
         self.summary.setText(
             t(
-                "Raw data includes all original details, including living people. No privacy filters apply.|Volledige gegevens inclusief levende personen. Geen privacyfilters."
+                'export_ui.raw_data_includes_all_original_details_including'
             )
             if k == "data"
             else t(
-                "Review the Privacy tab. People without clear evidence of death are protected by default.|Controleer Privacy. Personen zonder duidelijk bewijs van overlijden zijn standaard afgeschermd."
+                'export_ui.review_the_privacy_tab_people_without_clear'
             )
         )
         self.risk.setText(
             t(
-                "Exports omit revision history and project-only metadata. Keep the project and document folder.|Export mist geschiedenis en projectspecifieke gegevens. Bewaar project en documentenmap."
+                'export_ui.exports_omit_revision_history_and_project_only'
             )
         )
 
@@ -444,7 +450,7 @@ class ExportDialog(QDialog):
         o = Options(
             kind=self.kind.currentData(),
             scope=self.scope.currentData(),
-            nl=bool(self.lang.currentIndex()),
+            nl=self.languages[self.lang.currentIndex()],
             title=self.title.text(),
             author=self.author.text(),
             generations=self.gen.value(),
@@ -462,7 +468,7 @@ class ExportDialog(QDialog):
             **{k: c.isChecked() for k, c in self.flags.items()},
         )
         if o.scope == "selected" and not o.selected:
-            raise ValueError(t("Select records first.|Kies eerst vermeldingen."))
+            raise ValueError(t('export_ui.select_records_first'))
         return o
 
     def preview(self):
@@ -474,11 +480,11 @@ class ExportDialog(QDialog):
             if o.kind == "data":
                 self.msg.setPlainText(
                     t(
-                        "Unfiltered export of all records. The GEDCOM version stays unchanged. JSON includes record text, findings and rules. Neither contains the project history or document files.|Ongefilterde export van alle vermeldingen. De GEDCOM-versie blijft gelijk. JSON bevat ook controles en regels. Geen projectgeschiedenis of bestanden."
+                        'export_ui.unfiltered_export_of_all_records_the_gedcom'
                     )
                     + "\n\n"
                     + str(len(self.p.rs))
-                    + t(" records| vermeldingen")
+                    + t('export_ui.records')
                     + "\n"
                     + "\n".join(
                         f"{t(s)}   {sum(v[0] == j for v in self.p.results)}"
@@ -493,15 +499,15 @@ class ExportDialog(QDialog):
                 self.summary.setText(
                     pub.summary()
                     + "\n"
-                    + t("Living or uncertain|Levend of onzeker")
+                    + t('export_ui.living_or_uncertain')
                     + f"   {len(pub.uncertain)}   ·   "
                     + self.living.currentText()
                     + "   ·   "
-                    + t("Notes|Notities")
+                    + t('archive.notes')
                     + " "
                     + ("✓" if pub.allow_notes else "—")
                     + "   ·   "
-                    + t("Contacts allowed|Contact toegestaan")
+                    + t('export_ui.contacts_allowed')
                     + " "
                     + ("✓" if o.contacts else "—")
                 )
@@ -536,7 +542,7 @@ class ExportDialog(QDialog):
                             for _, name, rows, images in sections(pub)
                         ]
                     self.msg.setPlainText(
-                        t("Content preview|Inhoudsvoorbeeld")
+                        t('export_ui.content_preview')
                         + "\n\n"
                         + pub.title
                         + "\n\n"
@@ -548,7 +554,7 @@ class ExportDialog(QDialog):
                             pub.warning
                             + [
                                 t(
-                                    "Reports omit raw tags, project history and original media files. Review before sharing.|Rapporten missen ruwe tags, geschiedenis en originele mediabestanden. Controleer voor delen."
+                                    'export_ui.reports_omit_raw_tags_project_history_and'
                                 )
                             ]
                         )
@@ -557,12 +563,12 @@ class ExportDialog(QDialog):
             self.ready = True
             self.writeButton.setEnabled(True)
         except Exception as exc:
-            self.msg.setPlainText(str(exc))
+            self.msg.setPlainText(t(str(exc)))
             self.stack.setCurrentIndex(0)
 
     def display(self, pix):
         if pix.isNull():
-            raise ValueError("Preview unavailable")
+            raise ValueError(reference('message.preview_unavailable'))
         self.stack.setCurrentIndex(1)
         self.scene.clear()
         self.scene.addPixmap(pix)
@@ -597,7 +603,7 @@ class ExportDialog(QDialog):
                     self,
                     "GeneaCheck",
                     t(
-                        "This file may contain private information. Create the local export?|Dit bestand kan privégegevens bevatten. Lokaal exporteren?"
+                        'export_ui.this_file_may_contain_private_information_create'
                     ),
                     QMessageBox.Yes | QMessageBox.No,
                     QMessageBox.No,
@@ -617,20 +623,20 @@ class ExportDialog(QDialog):
             if not path.lower().endswith(ext):
                 path += ext
             try:
-                save(self.p, path, self.format, self.data, int(self.o.nl))
+                save(self.p, path, self.format, self.data, self.o.nl)
             except FileExistsError:
                 QMessageBox.warning(self, "GeneaCheck", t(
-                    "File already exists. Choose a new export name.|Bestand bestaat al. Kies een nieuwe naam."
+                    'export_ui.file_already_exists_choose_a_new_export'
                 ))
                 return
             except Exception as exc:
                 QMessageBox.warning(self, "GeneaCheck", t(
-                    "Export failed. Check the destination and file name.|Export mislukt. Controleer de map en bestandsnaam."
-                ) + " " + str(exc))
+                    'export_ui.export_failed_check_the_destination_and_file'
+                ) + " " + t(str(exc)))
                 return
             QMessageBox.information(
                 self,
                 "GeneaCheck",
-                t("Local export verified.|Lokale export gecontroleerd."),
+                t('export_ui.local_export_verified'),
             )
             self.accept()

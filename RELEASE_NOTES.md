@@ -1,22 +1,11 @@
-# GeneaCheck Studio 0.7.2
+# GeneaCheck Studio 0.8.0
 
-- People, families and selectors use surname-first names. Search either order. The tree menu adds sibling navigation and research for the selected person.
-- The workspace and dialog now share a sortable review table, evidence details and separate research outcomes and review decisions.
-- Delete individual results, entire saved requests, rejected results or all results. Undo restores results. Imported records and provenance stay intact.
-- Family context resolves both directions of GEDCOM links and marks withheld relatives. Source selection no longer fills record titles, URLs or access dates. Review remains mandatory.
+Create a project with Ctrl+N, add the first person and use the interactive tree immediately. GEDCOM import remains available.
 
-## Install
+English and Dutch are external UTF-8 language packs. Install another pack beside them and restart. See TRANSLATING.md for contribution instructions.
 
-Download **GeneaCheck-Studio-0.7.2-Windows-x64.zip**. Compare its PowerShell Get-FileHash SHA-256 result with the published checksum. Extract the whole ZIP, then start **GeneaCheck/GeneaCheck.exe**. Keep the _internal directory beside the executable. No Python installation is required. Existing versions can remain installed separately. Make an independent backup before working with valuable projects.
+Edits and Undo/Redo use SQLite revisions. Scheduled backups default to daily while a project is open, retaining ten per project. Settings includes manual copies, critical-operation protection, a backup manager and restoration into a new project. Recovery sets include managed documents from all revisions. Previously linked external files still require their originals.
 
-The source ZIP and GitHub source archives are for developers. The five .tar.xz files contain corresponding Qt library sources. Windows users only need the Windows ZIP.
+Extract the entire Windows x64 ZIP to a writable folder and launch GeneaCheck.exe in GeneaCheck. Keep _internal and locales alongside it. Compare the ZIP with SHA256SUMS.txt before use. The executable is unsigned. Keep independent copies on another device. Legacy .bak files may need their original document folders.
 
-## Verification
-
-135 automated tests passed using fictional projects. Coverage includes GEDCOM import and export, project history, family editing, document output, provider configuration, mock research, controlled import and sidebar layout. A local llama.cpp chat with Qwen3.8-27B returned a traceable synthetic proposal. No live archive search was used to verify this release. See the English and Dutch guides for workflows.
-
-## Limitations
-
-The executable is unsigned. Tested on Windows 11 x64. No clean-machine certification. AI is optional and requires a separately configured provider. Tool calling and streaming remain disabled. Only Open Archives offers an opt-in name query here. Other sites are manual. Respect source restrictions and verify original records. Every AI import requires review and confirmation. Some research terminology remains in English. See README.md for privacy, source access and compatibility details.
-
-Released under GPL-3.0-only. Third-party components retain their own licences.
+GPL-3.0-only. Source is available from the v0.8.0 tag and the source ZIP.

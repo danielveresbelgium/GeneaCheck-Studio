@@ -3,63 +3,63 @@ from .check import span
 import re
 
 severity = [
-    "Error|Fout",
-    "Warning|Waarschuwing",
-    "Missing Information|Ontbrekende informatie",
-    "Information|Informatie",
+    'presentation.error',
+    'presentation.warning',
+    'presentation.missing_information',
+    'presentation.information',
 ]
 states = [
     "Open",
-    "Reviewed|Gecontroleerd",
-    "Accepted Exception|Aanvaarde uitzondering",
-    "Resolved|Opgelost",
+    'presentation.reviewed',
+    'presentation.accepted_exception',
+    'presentation.resolved',
 ]
 pages = [
-    "Overview|Overzicht",
-    "People|Personen",
-    "Families",
-    "Findings|Bevindingen",
-    "Duplicates|Dubbelen",
-    "Sources|Bronnen",
-    "History|Geschiedenis",
-    "Settings|Instellingen",
+    'nav.overview',
+    'nav.people',
+    'nav.families',
+    'nav.findings',
+    'nav.duplicates',
+    'nav.sources',
+    'nav.history',
+    'nav.settings',
 ]
-pages.append("Family Tree|Stamboom")
+pages.append('nav.family_tree')
 events = dict(
-    BIRT="Birth|Geboorte",
-    BAPM="Baptism|Doop",
-    CHR="Christening|Christelijke doop",
-    DEAT="Death|Overlijden",
-    BURI="Burial|Begrafenis",
-    MARR="Marriage|Huwelijk",
-    DIV="Divorce|Scheiding",
-    OCCU="Occupation|Beroep",
-    RESI="Residence|Woonplaats",
-    EVEN="Other event|Andere gebeurtenis",
-    EMIG="Emigration|Emigratie",
-    IMMI="Immigration|Immigratie",
-    ADOP="Adoption|Adoptie",
-    CENS="Census|Volkstelling",
-    ENGA="Engagement|Verloving",
-    MARS="Marriage settlement|Huwelijksvoorwaarden",
-    MARB="Marriage banns|Ondertrouw",
-    ANUL="Annulment|Nietigverklaring",
-    CREM="Cremation|Crematie",
-    GRAD="Graduation|Afstuderen",
-    NATU="Naturalization|Naturalisatie",
+    BIRT='assistant.birth',
+    BAPM='assistant.baptism',
+    CHR='presentation.christening',
+    DEAT='assistant.death',
+    BURI='assistant.burial',
+    MARR='assistant.marriage',
+    DIV='presentation.divorce',
+    OCCU='discoveries.occupation',
+    RESI='graph.residence',
+    EVEN='presentation.other_event',
+    EMIG='presentation.emigration',
+    IMMI='presentation.immigration',
+    ADOP='presentation.adoption',
+    CENS='presentation.census',
+    ENGA='presentation.engagement',
+    MARS='presentation.marriage_settlement',
+    MARB='presentation.marriage_banns',
+    ANUL='presentation.annulment',
+    CREM='presentation.cremation',
+    GRAD='presentation.graduation',
+    NATU='presentation.naturalization',
 )
 roles = {
-    "HUSB": "Father / partner|Vader / partner",
-    "WIFE": "Mother / partner|Moeder / partner",
-    "CHIL": "Child|Kind",
+    "HUSB": 'assistant.father_partner',
+    "WIFE": 'assistant.mother_partner',
+    "CHIL": 'discoveries.child',
 }
 pedigrees = {
-    "": "Unspecified|Onbekend",
-    "BIRTH": "Biological|Biologisch",
-    "ADOPTED": "Adopted|Geadopteerd",
-    "FOSTER": "Foster|Pleegkind",
-    "SEALING": "Sealing|Verzegeling",
-    "OTHER": "Other|Anders",
+    "": 'presentation.unspecified',
+    "BIRTH": 'presentation.biological',
+    "ADOPTED": 'presentation.adopted',
+    "FOSTER": 'presentation.foster',
+    "SEALING": 'presentation.sealing',
+    "OTHER": 'forms.other',
 }
 
 
@@ -69,11 +69,11 @@ def join(items, sep=" · "):
 
 def name(tree, r):
     if not r:
-        return t("Unknown person|Onbekende persoon")
+        return t('presentation.unknown_person')
     if r.tag == "INDI":
         from .ordering import display
         return display(r.get("NAME")) or t(
-            "Unnamed person|Naamloos persoon"
+            'presentation.unnamed_person'
         )
     if r.tag == "FAM":
         return join(
@@ -83,12 +83,12 @@ def name(tree, r):
                 if n.tag in ("HUSB", "WIFE")
             ],
             " & ",
-        ) or t("Family without named partners|Gezin zonder bekende partners")
+        ) or t('presentation.family_without_named_partners')
     return (
         r.val("TITL")
         or r.val("NAME")
         or r.value
-        or t("Family tree information|Stamboominformatie")
+        or t('presentation.family_tree_information')
     )
 
 
@@ -125,7 +125,7 @@ def sources(tree, r, tag="SOUR"):
         if tag == "NOTE" and ref:
             val = ref.value
         if val.startswith("@"):
-            val = t("Unlinked item|Niet gekoppeld")
+            val = t('presentation.unlinked_item')
         out.append(
             join(
                 [val, n.val("PAGE")]
@@ -165,59 +165,59 @@ def facts(tree, r):
 
 
 factlabels = [
-    "Name|Naam",
-    "Alternative names|Andere namen",
-    "Birth & place|Geboorte en plaats",
-    "Death & place|Overlijden en plaats",
-    "Father|Vader",
-    "Mother|Moeder",
+    'assistant.name',
+    'presentation.alternative_names',
+    'presentation.birth_place',
+    'presentation.death_place',
+    'discoveries.father',
+    'discoveries.mother',
     "Partners",
-    "Children|Kinderen",
-    "Sources|Bronnen",
-    "Notes|Notities",
+    'assistant.children',
+    'nav.sources',
+    'archive.notes',
 ]
 explanations = {
-    "Repeated family link": "The same person and role are linked more than once. Review both entries before combining annotations.|Dezelfde persoon en rol zijn meermaals gekoppeld. Controleer de toelichtingen voor samenvoeging.",
-    "Similar families": "Two families have the same partners. Check dates and children separately.|Twee gezinnen hebben dezelfde partners. Controleer datums en kinderen.",
-    "Parent born later": "The recorded parent was born after the child. Check the relationship and both birth dates.|De ouder is later geboren dan het kind. Controleer de relatie en geboortedatums.",
-    "Young parent": "The parent appears younger than the minimum age in Settings.|De ouder lijkt jonger dan de ingestelde minimumleeftijd.",
-    "Maternal age": "The mother appears older than the limit at childbirth.|De moeder lijkt ouder dan de grens bij de geboorte.",
-    "Birth after parental death": "The child was born after the recorded death, beyond the allowed interval.|Het kind is na het overlijden buiten de ingestelde termijn geboren.",
-    "Born after death": "The birth comes after the recorded death. Compare both entries with the original sources.|De geboorte ligt na het overlijden. Vergelijk beide datums met de bronnen.",
-    "Burial before death": "The burial predates the recorded death. Check both events.|De begrafenis valt voor het overlijden. Controleer beide gebeurtenissen.",
-    "High age": "The recorded lifespan exceeds the age limit in Settings.|De levensduur overschrijdt de ingestelde grens.",
-    "Marriage before birth": "A partner appears to have married before birth. Check the partner and marriage date.|Een partner lijkt voor de geboorte getrouwd. Controleer de partner en huwelijksdatum.",
-    "Marriage after death": "A partner appears to have died before the marriage. Check for a historical exception.|Een partner lijkt voor het huwelijk overleden. Onderzoek de omstandigheden.",
-    "Young spouse": "A partner is younger than the marriage age in Settings.|Een partner is jonger dan de ingestelde huwelijksleeftijd.",
-    "Divorce before marriage": "The recorded divorce is earlier than the wedding.|De scheiding valt voor het huwelijk.",
-    "Possible duplicate": "These names and available birth dates are compatible. Compare the families and sources.|Namen en bekende geboortedatums komen overeen. Vergelijk gezinnen en bronnen.",
-    "No citation": "There is no source linked to this entry. Check what supports the information.|Er is geen bron gekoppeld. Zoek bewijs voor deze gegevens.",
-    "Missing name": "There is no recorded name. Check the sources for a name.|De naam ontbreekt. Controleer de bronnen.",
-    "Conflicting dates": "Separate entries for the same event have incompatible dates.|Er zijn tegenstrijdige datums voor dezelfde gebeurtenis.",
-    "Conflicting roles": "A person appears twice or more than one person has the same partner role.|Een persoon of partnerrol komt dubbel voor.",
-    "Ancestry cycle": "The chain of parents leads back to the same person. Check each generation.|De ouderreeks komt terug bij dezelfde persoon. Controleer elke generatie.",
-    "Missing reciprocal link": "The relationship is listed on one side only. Check the family members.|De relatie staat slechts aan één kant. Controleer de gezinsleden.",
-    "Duplicate ID": "Several entries share one reference. Related information may point to the wrong person.|Meerdere vermeldingen delen een verwijzing. Controleer de koppelingen.",
-    "Invalid or ambiguous reference": "A link has no unique destination of the expected kind. Check the linked information.|Een koppeling heeft geen uniek doel van het juiste type.",
-    "Empty reference": "A link was left empty. Check whether information is missing.|Een koppeling is leeg. Controleer de informatie.",
-    "Expected pointer": "A relationship is missing a valid link. Check who belongs in this family.|De relatie heeft geen geldige koppeling. Controleer de gezinsleden.",
-    "Check date or calendar manually": "This date could not be compared reliably. Check its wording and calendar.|Controleer schrijfwijze en kalender. Deze datum kon niet betrouwbaar worden vergeleken.",
-    "Structure": "The file contains an incorrectly arranged line. Check the original export.|Het bestand bevat een verkeerd geplaatste regel. Controleer de oorspronkelijke export.",
-    "Missing HEAD": "The file has no opening information. Check the original export.|Begininformatie ontbreekt. Controleer de export.",
-    "Missing TRLR": "The file may be incomplete because its closing line is missing.|De afsluiting ontbreekt. Het bestand is mogelijk onvolledig.",
-    "Missing ID": "This entry has no unique reference for linking other entries.|Deze vermelding mist een eigen verwijzing.",
-    "Check version": "The file version is missing or unsupported. Check the original export.|De bestandsversie ontbreekt of wordt niet ondersteund.",
+    "Repeated family link": 'presentation.the_same_person_and_role_are_linked',
+    "Similar families": 'presentation.two_families_have_the_same_partners_check',
+    "Parent born later": 'presentation.the_recorded_parent_was_born_after_the',
+    "Young parent": 'presentation.the_parent_appears_younger_than_the_minimum',
+    "Maternal age": 'presentation.the_mother_appears_older_than_the_limit',
+    "Birth after parental death": 'presentation.the_child_was_born_after_the_recorded',
+    "Born after death": 'presentation.the_birth_comes_after_the_recorded_death',
+    "Burial before death": 'presentation.the_burial_predates_the_recorded_death_check',
+    "High age": 'presentation.the_recorded_lifespan_exceeds_the_age_limit',
+    "Marriage before birth": 'presentation.a_partner_appears_to_have_married_before',
+    "Marriage after death": 'presentation.a_partner_appears_to_have_died_before',
+    "Young spouse": 'presentation.a_partner_is_younger_than_the_marriage',
+    "Divorce before marriage": 'presentation.the_recorded_divorce_is_earlier_than_the',
+    "Possible duplicate": 'presentation.these_names_and_available_birth_dates_are',
+    "No citation": 'presentation.there_is_no_source_linked_to_this',
+    "Missing name": 'presentation.there_is_no_recorded_name_check_the',
+    "Conflicting dates": 'presentation.separate_entries_for_the_same_event_have',
+    "Conflicting roles": 'presentation.a_person_appears_twice_or_more_than',
+    "Ancestry cycle": 'presentation.the_chain_of_parents_leads_back_to',
+    "Missing reciprocal link": 'presentation.the_relationship_is_listed_on_one_side',
+    "Duplicate ID": 'presentation.several_entries_share_one_reference_related_information',
+    "Invalid or ambiguous reference": 'presentation.a_link_has_no_unique_destination_of',
+    "Empty reference": 'presentation.a_link_was_left_empty_check_whether',
+    "Expected pointer": 'presentation.a_relationship_is_missing_a_valid_link',
+    "Check date or calendar manually": 'presentation.this_date_could_not_be_compared_reliably',
+    "Structure": 'presentation.the_file_contains_an_incorrectly_arranged_line',
+    "Missing HEAD": 'presentation.the_file_has_no_opening_information_check',
+    "Missing TRLR": 'presentation.the_file_may_be_incomplete_because_its',
+    "Missing ID": 'presentation.this_entry_has_no_unique_reference_for',
+    "Check version": 'presentation.the_file_version_is_missing_or_unsupported',
 }
 titles = {
-    "Parent born later": "Parent born after child|Ouder geboren na kind",
-    "Missing HEAD": "Missing file header|Begin ontbreekt",
-    "Missing TRLR": "Missing file ending|Afsluiting ontbreekt",
-    "Missing ID": "Unidentified entry|Onbekende vermelding",
-    "Duplicate ID": "Shared reference|Dubbele verwijzing",
-    "Expected pointer": "Broken family link|Defecte gezinskoppeling",
-    "Structure": "File layout issue|Bestandsindeling",
-    "No citation": "Missing source|Bron ontbreekt",
-    "Missing reciprocal link": "One-sided family link|Eenzijdige gezinskoppeling",
+    "Parent born later": 'presentation.parent_born_after_child',
+    "Missing HEAD": 'presentation.missing_file_header',
+    "Missing TRLR": 'presentation.missing_file_ending',
+    "Missing ID": 'presentation.unidentified_entry',
+    "Duplicate ID": 'presentation.shared_reference',
+    "Expected pointer": 'presentation.broken_family_link',
+    "Structure": 'presentation.file_layout_issue',
+    "No citation": 'presentation.missing_source',
+    "Missing reciprocal link": 'presentation.one_sided_family_link',
 }
 
 
@@ -270,10 +270,10 @@ def describe(tree, item):
                 high = round((y[1] - x[0]).days / 365.2425, 1)
                 text += (
                     " "
-                    + t("Estimated parental age|Geschatte ouderleeftijd")
+                    + t('presentation.estimated_parental_age')
                     + f" ≈ {low:g}"
                     + (f" … {high:g}" if high != low else "")
-                    + t(" years.| jaar.")
+                    + t('presentation.years')
                 )
     elif kind == "Check date or calendar manually":
         text += " " + detail.split("DATE ")[-1]

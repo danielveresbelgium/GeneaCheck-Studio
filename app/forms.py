@@ -48,11 +48,11 @@ def picker(layout, choices, current):
     c = QComboBox()
     c.setEditable(True)
     c.setInsertPolicy(QComboBox.NoInsert)
-    c.addItem(t("Select a person…|Kies iemand…"), "")
+    c.addItem(t('forms.select_a_person'), "")
     for key, text in choices:
         c.addItem(text, key)
     if current and c.findData(current) < 0:
-        c.addItem(t("Unlinked entry|Onbekende koppeling"), current)
+        c.addItem(t('forms.unlinked_entry'), current)
     c.setCurrentIndex(max(0, c.findData(current)))
     # Keep display labels concise while matching either name order.
     for i in range(1, c.count()):
@@ -77,7 +77,7 @@ def picker(layout, choices, current):
 
 def chosen(c):
     if c.currentText() != c.itemText(c.currentIndex()) or c.currentIndex() < 0:
-        raise ValueError("Select a search result first.|Kies eerst een zoekresultaat.")
+        raise ValueError('forms.select_a_search_result_first')
     return c.currentData()
 
 
@@ -117,7 +117,7 @@ class Form(QDialog):
         bar.addStretch()
         button(
             bar,
-            "Advanced GEDCOM Editor|Geavanceerde GEDCOM-editor",
+            'forms.advanced_gedcom_editor',
             lambda: self.go(i, True),
         )
         if not item and r.tag in ("INDI", "FAM"):
@@ -130,7 +130,7 @@ class Form(QDialog):
                     or getattr(self, "repair", None)
                     and self.repair.isChecked()
                 ):
-                    self.notice(t("Save edits first.|Sla wijzigingen eerst op."))
+                    self.notice(t('forms.save_edits_first'))
                     return
                 if action(
                     self,
@@ -140,19 +140,19 @@ class Form(QDialog):
                 ):
                     self.accept()
 
-            button(bar, "Add Child|Kind toevoegen", child)
+            button(bar, 'forms.add_child_alt', child)
         self.body = body = scroll(layout)
         from .kinship import repeats
 
         for role, ref in repeats(r):
             label(
                 body,
-                t("Repeated relationship · |Dubbele relatie · ")
+                t('forms.repeated_relationship')
                 + name(tree, tree.find(ref)),
             )
             button(
                 body,
-                "Review repeated link|Dubbele koppeling bekijken",
+                'forms.review_repeated_link',
                 lambda role=role, ref=ref: self.resolveRepeat(role, ref),
             )
 
@@ -163,13 +163,13 @@ class Form(QDialog):
         elif r.tag == "FAM":
             self.family(body, r)
         else:
-            g = section(body, t("Source details|Brongegevens"))
+            g = section(body, t('forms.source_details'))
             for tag, key in [
-                ("TITL", "Title|Titel"),
-                ("AUTH", "Author|Auteur"),
-                ("PUBL", "Publication|Publicatie"),
-                ("TEXT", "Text|Tekst"),
-                ("NOTE", "Notes|Notities"),
+                ("TITL", 'forms.title'),
+                ("AUTH", 'forms.author'),
+                ("PUBL", 'forms.publication'),
+                ("TEXT", 'forms.text'),
+                ("NOTE", 'archive.notes'),
             ]:
                 self.simple(g, r, tag, t(key))
         self.baseline = [
@@ -179,13 +179,13 @@ class Form(QDialog):
         self.feedback = label(layout, "")
         self.feedback.hide()
         bar = row(layout)
-        button(bar, "Cancel|Annuleren", self.reject)
+        button(bar, 'assistant.cancel', self.reject)
         bar.addStretch()
         button(
-            bar, "Validate Changes|Wijzigingen controleren", lambda: self.apply(False)
+            bar, 'forms.validate_changes', lambda: self.apply(False)
         )
         primary(
-            bar, "Save Changes|Wijzigingen opslaan", lambda: self.apply(True)
+            bar, 'forms.save_changes', lambda: self.apply(True)
         ).setDefault(True)
         for w in self.findChildren(QLineEdit):
             w.textChanged.connect(self.changed)
@@ -196,7 +196,7 @@ class Form(QDialog):
         if not self.dirty:
             self.setWindowTitle(
                 self.windowTitle()
-                + t(" — Unsaved changes| — Niet-opgeslagen wijzigingen")
+                + t('forms.unsaved_changes')
             )
         self.dirty = True
 
@@ -204,7 +204,7 @@ class Form(QDialog):
         if self.dirty:
             self.notice(
                 t(
-                    "Save or cancel your changes before opening another editor.|Sla wijzigingen eerst op of annuleer ze."
+                    'forms.save_or_cancel_your_changes_before_opening'
                 )
             )
             return
@@ -251,7 +251,7 @@ class Form(QDialog):
             if k in ("EVEN", "OCCU", "RESI"):
                 n = n or r.add(k)
                 if k == "EVEN":
-                    self.simple(g, n, "TYPE", t("Event name|Gebeurtenis"))
+                    self.simple(g, n, "TYPE", t('forms.event_name'))
                 v = n.value
                 w = self.field(pairrow(g, t(events[k])), v)
                 self.actions.append(lambda n=n, w=w: setattr(n, "value", w.text()))
@@ -259,19 +259,19 @@ class Form(QDialog):
                     self.nav.append((r, n))
             bar = pairrow(
                 g,
-                t("Date and place|Datum en plaats")
+                t('forms.date_and_place')
                 if k in ("EVEN", "OCCU", "RESI")
                 else t(events[k]),
             )
-            for tag, hint in [("DATE", "Date|Datum"), ("PLAC", "Place|Plaats")]:
+            for tag, hint in [("DATE", 'assistant.date'), ("PLAC", 'assistant.place')]:
                 val = n.val(tag) if n else ""
                 w = self.field(bar, val, t(hint))
                 w.setToolTip(
                     t(
-                        "Examples: 1850, March 1850, 3 March 1850, about 1850, 1850–1855. Keep historical wording if uncertain.|Bijvoorbeeld 1850, MAR 1850, 3 MAR 1850, ABT 1850 of 1850–1855."
+                        'forms.examples_1850_march_1850_3_march_1850'
                     )
                     if tag == "DATE"
-                    else t("Town, region, country|Plaats, regio, land")
+                    else t('forms.town_region_country')
                 )
                 self.fields.setdefault((r.i, k, tag), w)
 
@@ -287,7 +287,7 @@ class Form(QDialog):
     def resolveRepeat(self, k, x):
         if self.dirty:
             self.notice(
-                t("Save or cancel other edits first.|Sla andere wijzigingen eerst op.")
+                t('forms.save_or_cancel_other_edits_first')
             )
             return
         from .kinship import consolidate
@@ -300,20 +300,20 @@ class Form(QDialog):
             + " · "
             + (
                 join([child.value for child in n.walk() if child != n])
-                or t("No annotation|Geen toelichting")
+                or t('forms.no_annotation')
             )
             for i, n in enumerate(members)
         )
         if (
             QMessageBox.question(
                 self,
-                t("Review links|Koppelingen controleren"),
+                t('forms.review_links'),
                 name(tree, tree.find(x))
                 + "\n"
                 + details
                 + "\n"
                 + t(
-                    "Keep one link and combine compatible annotations?|Eén koppeling behouden en toelichtingen combineren?"
+                    'forms.keep_one_link_and_combine_compatible_annotations'
                 ),
             )
             != QMessageBox.Yes
@@ -321,7 +321,7 @@ class Form(QDialog):
             return
         try:
             self.p.change(
-                t("Combine repeated links|Dubbele koppelingen combineren"),
+                t('forms.combine_repeated_links'),
                 consolidate(tree, r, k, x),
             )
             self.accept()
@@ -330,7 +330,7 @@ class Form(QDialog):
 
     def openCitation(self, source, addr, existing):
         if self.dirty:
-            self.notice(t("Save your edits first.|Sla wijzigingen eerst op."))
+            self.notice(t('forms.save_your_edits_first'))
             return
         from .library import Cite
 
@@ -338,15 +338,15 @@ class Form(QDialog):
             self.accept()
 
     def details(self, g, r):
-        self.simple(g, r, "NOTE", t("Notes|Notities"))
-        label(g, t("Sources|Bronnen") + " · " + (sources(self.tree, r) or "—"))
+        self.simple(g, r, "NOTE", t('archive.notes'))
+        label(g, t('nav.sources') + " · " + (sources(self.tree, r) or "—"))
         refs = [s for s in self.tree.kind("SOUR") if self.tree.find(s.id)]
         if refs:
             from .archive import addresses
 
             button(
                 g,
-                "+ Cite a record or event|+ Bron bij vermelding of gebeurtenis",
+                'forms.cite_a_record_or_event',
                 lambda: self.openCitation("", r.id, False),
             )
             for key, n in addresses(r):
@@ -357,10 +357,10 @@ class Form(QDialog):
                         lambda n=n, key=key: self.openCitation(n.value, key, True),
                     )
                     btn.setText(
-                        t("Open citation · |Citatie openen · ")
+                        t('forms.open_citation')
                         + name(self.tree, self.tree.find(n.value))
                     )
-            c = combo(pairrow(g, t("Add source|Bron toevoegen")), ["—"])
+            c = combo(pairrow(g, t('forms.add_source')), ["—"])
             for s in refs:
                 c.addItem(name(self.tree, s), s.id)
 
@@ -377,7 +377,7 @@ class Form(QDialog):
         label(
             g,
             t(
-                "Date and place · Enter a year, a date, “about 1850” or “1850–1855”.|Datum en plaats · Vul een jaar, datum, “ABT 1850” of “1850–1855” in."
+                'forms.date_and_place_enter_a_year_a'
             ),
         )
         for k in keys:
@@ -387,12 +387,12 @@ class Form(QDialog):
                 self.eventfields(g, r, k, False)
 
     def person(self, body, r):
-        g = section(body, t("Personal information|Persoonsgegevens"))
+        g = section(body, t('forms.personal_information'))
         parts = r.val("NAME").split("/", 2)
         a = parts[0].strip()
         b = parts[1] if len(parts) > 1 else ""
-        first = self.field(pairrow(g, t("Given names|Voornamen")), a)
-        last = self.field(pairrow(g, t("Surname|Achternaam")), b)
+        first = self.field(pairrow(g, t('forms.given_names')), a)
+        last = self.field(pairrow(g, t('forms.surname')), b)
         self.given = first
         self.surname = last
 
@@ -414,9 +414,9 @@ class Form(QDialog):
         for n in r.all("NAME")[1:] + [None]:
             v = n.value.replace("/", "") if n else ""
             w = self.field(
-                pairrow(g, t("Alternative name|Andere naam")),
+                pairrow(g, t('discoveries.alternative_name')),
                 v,
-                t("Add another name|Andere naam toevoegen"),
+                t('forms.add_another_name'),
             )
 
             def alt(n=n, w=w, v=v):
@@ -430,8 +430,8 @@ class Form(QDialog):
 
             self.actions.append(alt)
         sex = combo(
-            pairrow(g, t("Sex|Geslacht")),
-            ["—", "Male|Man", "Female|Vrouw", "Unknown|Onbekend", "Other|Anders"],
+            pairrow(g, t('forms.sex')),
+            ["—", 'forms.male', 'forms.female', 'forms.unknown', 'forms.other'],
         )
         codes = ["", "M", "F", "U", "X"]
         if r.val("SEX") not in codes:
@@ -445,12 +445,12 @@ class Form(QDialog):
                 else None
             )
         )
-        g = section(body, t("Life events|Levensgebeurtenissen"))
+        g = section(body, t('forms.life_events'))
         self.events(g, r, ["BIRT", "BAPM", "DEAT", "BURI", "OCCU", "RESI", "EVEN"])
         self.details(
-            section(body, t("Additional information|Aanvullende informatie")), r
+            section(body, t('forms.additional_information')), r
         )
-        g = section(body, t("Family relationships|Gezinsrelaties"))
+        g = section(body, t('forms.family_relationships'))
         for k, v in zip(factlabels[4:8], relatives(self.tree, r)):
             label(g, t(k) + " · " + (v or "—"))
         for f in self.tree.kind("FAM"):
@@ -458,21 +458,21 @@ class Form(QDialog):
                 n.value == f.id for n in r.kids if n.tag in ("FAMC", "FAMS")
             ):
                 b = button(g, "", lambda f=f: self.go(f.i))
-                b.setText(t("Edit family|Gezin bewerken") + " · " + name(self.tree, f))
+                b.setText(t('forms.edit_family') + " · " + name(self.tree, f))
 
     def family(self, body, r):
         g = section(
-            body, t("Parents, partners and children|Ouders, partners en kinderen")
+            body, t('forms.parents_partners_and_children')
         )
         label(
             g,
             t(
-                "Search by name. Saving updates both sides of each relationship together.|Zoek op naam. Opslaan werkt beide kanten van elke relatie bij."
+                'forms.search_by_name_saving_updates_both_sides'
             ),
         )
         self.repair = QCheckBox(
             t(
-                "Restore missing links for listed members|Herstel ontbrekende koppelingen voor getoonde leden"
+                'forms.restore_missing_links_for_listed_members'
             )
         )
         g.addWidget(self.repair)
@@ -486,18 +486,18 @@ class Form(QDialog):
         g.addLayout(self.childarea)
         button(
             g,
-            "+ Add child|+ Kind toevoegen",
+            'forms.add_child',
             lambda: self.link(self.childarea, "CHIL", ""),
         )
         self.events(
             section(
-                body, t("Marriage and other events|Huwelijk en andere gebeurtenissen")
+                body, t('forms.marriage_and_other_events')
             ),
             r,
             ["MARR", "DIV", "EVEN"],
         )
         self.details(
-            section(body, t("Additional information|Aanvullende informatie")), r
+            section(body, t('forms.additional_information')), r
         )
 
     def link(self, g, k, x):
@@ -532,7 +532,7 @@ class Form(QDialog):
                 )
             )
             c.currentIndexChanged.connect(lambda: ped.setCurrentIndex(0))
-        button(bar, "Remove|Verwijderen", lambda: c.setCurrentIndex(0))
+        button(bar, 'assistant.remove', lambda: c.setCurrentIndex(0))
         self.links.append((k, c, ped, x, code if ped else ""))
 
     def issue(self, body, item):
@@ -543,11 +543,11 @@ class Form(QDialog):
         label(
             body,
             t(
-                "The entries conflict. Verify the original evidence before changing them.|De gegevens botsen. Controleer eerst de bronnen."
+                'forms.the_entries_conflict_verify_the_original_evidence'
             )
             if level == 0
             else t(
-                "Investigate the evidence. Historical circumstances may explain this finding.|Onderzoek de bronnen. Historische omstandigheden kunnen dit verklaren."
+                'forms.investigate_the_evidence_historical_circumstances_may_explain'
             ),
         )
         self.decision(body, key)
@@ -561,7 +561,7 @@ class Form(QDialog):
             g = section(
                 body,
                 t(
-                    "Compare births · date and place|Vergelijk geboorten · datum en plaats"
+                    'forms.compare_births_date_and_place'
                 ),
             )
             for x in focus:
@@ -570,7 +570,7 @@ class Form(QDialog):
                     g,
                     name(self.tree, n)
                     + "   ·   "
-                    + (sources(self.tree, n) or t("No source|Geen bron")),
+                    + (sources(self.tree, n) or t('forms.no_source')),
                 )
                 self.eventfields(g, n, "BIRT")
         for n in group:
@@ -594,29 +594,29 @@ class Form(QDialog):
                 for k in events:
                     if k not in ("BIRT", "DEAT", "BURI", "BAPM", "MARR", "DIV"):
                         self.eventfields(g, n, k, False)
-                label(g, t("Sources|Bronnen") + " · " + (sources(self.tree, n) or "—"))
+                label(g, t('nav.sources') + " · " + (sources(self.tree, n) or "—"))
                 label(g, sources(self.tree, n, "NOTE"))
                 button(
                     g,
-                    "Open full person|Persoon openen"
+                    'forms.open_full_person'
                     if n.tag == "INDI"
-                    else "Open full family|Gezin openen",
+                    else 'forms.open_full_family',
                     lambda n=n: self.go(n.i),
                 )
 
     def decision(self, body, key):
-        g = section(body, t("Review decision|Beoordeling"))
+        g = section(body, t('forms.review_decision'))
         label(
             g,
             t(
-                "Open keeps it on your list. Reviewed records a check. Accepted Exception keeps a documented anomaly. Only a new check can mark it Resolved.|Open blijft op de lijst. Gecontroleerd legt controle vast. Aanvaarde uitzondering behoudt de afwijking. Alleen hercontrole kan een melding oplossen."
+                'forms.open_keeps_it_on_your_list_reviewed'
             ),
         )
         bar = row(g)
         self.status = combo(bar, states[:3])
         self.status.setCurrentIndex(self.p.marks.get(key, 0))
         self.note = self.field(
-            bar, self.p.marks.get("note:" + key, ""), t("Review note|Toelichting")
+            bar, self.p.marks.get("note:" + key, ""), t('forms.review_note')
         )
 
     def draft(self):
@@ -675,12 +675,12 @@ class Form(QDialog):
                 if self.item:
                     same = any(r[1:4] == self.item[1:4] for r in results)
                     result = (
-                        "Still detected|Nog aanwezig"
+                        'forms.still_detected'
                         if same
-                        else "No longer detected|Niet meer gevonden"
+                        else 'forms.no_longer_detected'
                     )
                     if not same and not measurable(self.item, parse(s)):
-                        result = "Dates missing or unreadable. Resolution cannot be confirmed.|Datums ontbreken of zijn onleesbaar. Oplossing niet bevestigd."
+                        result = 'forms.dates_missing_or_unreadable_resolution_cannot_be'
                     summary = t(result) + "   ·   " + summary
                 self.notice(summary)
                 return
@@ -721,11 +721,11 @@ class Comparison(Form):
         group = related(self.tree, item)
         if len(group) != 2 or any(n.tag != "INDI" for n in group):
             return super().issue(body, item)
-        heading(body, t("Compare two people|Twee personen vergelijken"))
+        heading(body, t('forms.compare_two_people'))
         label(
             body,
             t(
-                "Green = match     •     Amber = different     •     Gray = missing     ·     Merging requires confirmation.|Groen = gelijk     •     Oranje = anders     •     Grijs = ontbreekt     ·     Bevestiging vereist."
+                'forms.green_match_amber_different_gray_missing_merging'
             ),
         )
         from .wizard import evidence, detail, labels
@@ -735,10 +735,10 @@ class Comparison(Form):
         for j, n in enumerate(group):
             button(
                 bar,
-                "AB"[j] + t(" · View in Family Tree| · Bekijk in stamboom"),
+                "AB"[j] + t('forms.view_in_family_tree'),
                 lambda n=n: self.locate(n),
             )
-        primary(bar, "Start Merge|Samenvoegen starten", lambda: self.merge(group))
+        primary(bar, 'forms.start_merge', lambda: self.merge(group))
         grid = QGridLayout()
         body.addLayout(grid)
         a, b = [detail(self.tree, n) for n in group]
@@ -760,19 +760,19 @@ class Comparison(Form):
                 )
                 grid.addWidget(w, j, col)
         for j, n in enumerate(group, 1):
-            b = QPushButton(t("Edit Person |Persoon bewerken ") + "AB"[j - 1])
+            b = QPushButton(t('forms.edit_person') + "AB"[j - 1])
             b.clicked.connect(lambda _, n=n: self.go(n.i))
             grid.addWidget(b, len(a), j)
             grid.setColumnStretch(j, 1)
         self.decision(body, item[-1])
         bar = row(body)
-        button(bar, "Not duplicates|Geen dubbelen", lambda: self.decide(1))
-        button(bar, "Review Later|Later beoordelen", lambda: self.decide(0))
+        button(bar, 'forms.not_duplicates', lambda: self.decide(1))
+        button(bar, 'forms.review_later', lambda: self.decide(0))
 
     def locate(self, n):
         w = self.parent()
         if self.dirty:
-            self.notice(t("Save your decision first.|Sla eerst je beoordeling op."))
+            self.notice(t('forms.save_your_decision_first'))
             return
         self.reject()
         w.focusID = n.id
@@ -785,7 +785,7 @@ class Comparison(Form):
         from .wizard import Wizard
 
         if self.dirty:
-            self.notice(t("Save your decision first.|Sla eerst je beoordeling op."))
+            self.notice(t('forms.save_your_decision_first'))
             return
         try:
             if Wizard(self, group).exec():

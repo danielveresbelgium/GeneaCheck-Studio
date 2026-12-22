@@ -1,3 +1,4 @@
+from .i18n import reference
 import codecs
 import re
 from dataclasses import dataclass
@@ -20,7 +21,8 @@ def decode(data):
         b"UTF-8": "utf8",
     }.get(charset)
     if not codec or b"\0" in data:
-        raise ValueError(f"Encoding {charset} / BOM?")
+        from .widgets import t
+        raise ValueError(t("project.invalid_encoding").format(charset=str(charset)))
     return data.decode(codec), codec, b""
 
 
@@ -80,7 +82,7 @@ def parse(s):
             records.append(Record())
         records[-1].append(line)
     if not records:
-        raise ValueError("Empty / leeg")
+        raise ValueError(reference('core.empty'))
     return records
 
 
@@ -90,7 +92,7 @@ def version(s):
 
 def replace(records, i, s):
     if len(parse(s)) != 1:
-        raise ValueError("1 record")
+        raise ValueError(reference('message.1_record'))
     if i + 1 < len(records) and not s.endswith(("\n", "\r")):
         s += records[i][-1].end or "\r\n"
     return "".join(s if j == i else r.raw() for j, r in enumerate(records))

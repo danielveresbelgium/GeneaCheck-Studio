@@ -9,25 +9,25 @@ import re
 
 def tree_actions(menu):
     groups = [
-        [(2, "Set as root|Als startpunt")],
-        [(0, "View person|Persoon bekijken"), (1, "Edit person|Persoon bewerken")],
+        [(2, 'graph.set_as_root')],
+        [(0, 'graph.view_person'), (1, 'graph.edit_person_alt')],
         [
-            (3, "View parents|Ouders bekijken"),
-            (4, "View partners|Partners bekijken"),
-            (5, "View children|Kinderen bekijken"),
-            ("siblings", "View siblings|Broers en zussen bekijken"),
+            (3, 'graph.view_parents'),
+            (4, 'graph.view_partners'),
+            (5, 'graph.view_children'),
+            ("siblings", 'graph.view_siblings'),
         ],
         [(k, titles[k]) for k in ("father", "mother", "parents")]
         + [
-            ("partner", "Add spouse / partner|Echtgenoot of partner toevoegen"),
+            ("partner", 'graph.add_spouse_partner'),
             ("child", titles["child"]),
             ("sibling", titles["sibling"]),
         ],
         [
             ("link", titles["link"]),
             ("join", titles["join"]),
-            ("research", "AI Research|AI-onderzoek"),
-            (9, "Review findings|Bevindingen bekijken"),
+            ("research", 'nav.ai_research'),
+            (9, 'graph.review_findings'),
         ],
         [("remove", titles["remove"]), ("delete", titles["delete"])],
     ]
@@ -64,9 +64,9 @@ def choices(tree):
                     event(n, "DEAT"),
                     *(
                         t(
-                            "Parents · |Ouders · "
+                            'graph.parents'
                             if r.tag == "FAMC"
-                            else "Family · |Gezin · "
+                            else 'graph.family'
                         )
                         + name(tree, tree.find(r.value))
                         for r in n.kids
@@ -98,20 +98,20 @@ def selectPerson(box, tree, x=""):
 from .expansion import propose, validate, detach, erase, members, require, roles
 
 titles = {
-    "": "Add Person|Persoon toevoegen",
-    "family": "Create Family|Gezin maken",
-    "father": "Add Father|Vader toevoegen",
-    "mother": "Add Mother|Moeder toevoegen",
-    "parent": "Add Parent|Ouder toevoegen",
-    "parents": "Add Parents|Ouders toevoegen",
-    "child": "Add Child|Kind toevoegen",
-    "sibling": "Add Sibling|Broer of zus toevoegen",
-    "spouse": "Add Spouse|Echtgenoot toevoegen",
-    "partner": "Add Partner|Partner toevoegen",
-    "join": "Link parental family|Ouderlijk gezin koppelen",
-    "link": "Link Existing Person|Bestaande persoon koppelen",
-    "remove": "Remove Relationship|Relatie verwijderen",
-    "delete": "Delete Person|Persoon wissen",
+    "": 'graph.add_person',
+    "family": 'graph.create_family',
+    "father": 'graph.add_father',
+    "mother": 'graph.add_mother',
+    "parent": 'graph.add_parent',
+    "parents": 'graph.add_parents',
+    "child": 'forms.add_child_alt',
+    "sibling": 'graph.add_sibling',
+    "spouse": 'graph.add_spouse',
+    "partner": 'graph.add_partner',
+    "join": 'graph.link_parental_family',
+    "link": 'graph.link_existing_person',
+    "remove": 'graph.remove_relationship',
+    "delete": 'graph.delete_person',
 }
 
 
@@ -138,10 +138,10 @@ class Member(QWidget):
         self.mode = combo(
             modebar,
             [
-                "Create New Person|Nieuwe persoon maken",
-                "Link Existing Person|Bestaande persoon koppelen",
+                'graph.create_new_person',
+                'graph.link_existing_person',
             ]
-            + (["Leave open|Open laten"] if optional else []),
+            + (['graph.leave_open'] if optional else []),
         )
         self.mode.setVisible(allow)
         self.existing = selectPerson(layout, tree)
@@ -154,27 +154,27 @@ class Member(QWidget):
         self.data = fields(
             form,
             [
-                ("first", "Given names|Voornamen"),
-                ("last", "Surname|Achternaam"),
-                ("alt", "Alternative names (;)|Andere namen (;)"),
+                ("first", 'forms.given_names'),
+                ("last", 'forms.surname'),
+                ("alt", 'graph.alternative_names'),
             ],
         )
         self.sex = combo(
-            pairrow(form, t("Sex|Geslacht")),
-            ["—", "Male|Man", "Female|Vrouw", "Unknown|Onbekend"],
+            pairrow(form, t('forms.sex')),
+            ["—", 'forms.male', 'forms.female', 'forms.unknown'],
         )
         grid = QGridLayout()
         form.addLayout(grid)
-        for i, k in enumerate(["", "Date|Datum", "Place|Plaats"]):
+        for i, k in enumerate(["", 'assistant.date', 'assistant.place']):
             grid.addWidget(QLabel(t(k)), 0, i)
         for i, (key, k) in enumerate(
             zip(
                 ["BIRT", "BAPM", "DEAT", "BURI"],
                 [
-                    "Birth|Geboorte",
-                    "Baptism|Doop",
-                    "Death|Overlijden",
-                    "Burial|Begrafenis",
+                    'assistant.birth',
+                    'assistant.baptism',
+                    'assistant.death',
+                    'assistant.burial',
                 ],
             ),
             1,
@@ -185,15 +185,15 @@ class Member(QWidget):
                 self.data[key + suffix] = w
                 grid.addWidget(w, i, j)
         self.data["BIRT"].setPlaceholderText(
-            t("1850, about 1850, 1840–1855|1850, ABT 1850, 1840–1855")
+            t('graph.1850_about_1850_1840_1855')
         )
         self.data.update(
             fields(
                 form,
                 [
-                    ("OCCU", "Occupation|Beroep"),
-                    ("RESI", "Residence|Woonplaats"),
-                    ("NOTE", "Notes|Notities"),
+                    ("OCCU", 'discoveries.occupation'),
+                    ("RESI", 'graph.residence'),
+                    ("NOTE", 'archive.notes'),
                 ],
             )
         )
@@ -203,7 +203,7 @@ class Member(QWidget):
             label(
                 form,
                 t(
-                    "Sources · select any that apply|Bronnen · selecteer relevante bronnen"
+                    'graph.sources_select_any_that_apply'
                 ),
             )
             listing = QListWidget()
@@ -255,7 +255,7 @@ class Member(QWidget):
                     if len(matches) == 3:
                         break
         self.warning.setText(
-            t("Possible existing match · |Mogelijk al aanwezig · ") + join(matches)
+            t('graph.possible_existing_match') + join(matches)
             if matches
             else ""
         )
@@ -275,7 +275,7 @@ def review(w, p, s, title, warnings, marks=None):
             msg
             + "\n"
             + t(
-                "Review and save? Optional explanation|Controleren en opslaan? Optionele toelichting"
+                'graph.review_and_save_optional_explanation'
             ),
         )
         if not ok:
@@ -305,8 +305,8 @@ class Creation(QDialog):
         self.base = self.fam = self.ped = self.slot = None
         self.events = {}
         if relation and relation != "family":
-            self.base = selectPerson(pairrow(box, t("For|Voor")), tree, anchor)
-            self.fam = combo(pairrow(box, t("Family|Gezin")), [])
+            self.base = selectPerson(pairrow(box, t('graph.for')), tree, anchor)
+            self.fam = combo(pairrow(box, t('assistant.family')), [])
             self.fam.setSizeAdjustPolicy(
                 QComboBox.AdjustToMinimumContentsLengthWithIcon
             )
@@ -314,16 +314,16 @@ class Creation(QDialog):
             rolebar = pairrow(
                 box,
                 t(
-                    "New parent role|Rol nieuwe ouder"
+                    'graph.new_parent_role'
                     if relation == "parent"
-                    else "Selected person’s role|Rol gekozen persoon"
+                    else 'graph.selected_person_s_role'
                 ),
             )
             self.slot = combo(
                 rolebar,
                 [
-                    "Father / partner|Vader / partner",
-                    "Mother / partner|Moeder / partner",
+                    'assistant.father_partner',
+                    'assistant.mother_partner',
                 ],
             )
 
@@ -332,7 +332,7 @@ class Creation(QDialog):
                 rolebar.itemAt(0).widget().hide()
             if relation not in ("partner", "spouse"):
                 self.ped = combo(
-                    pairrow(box, t("Child relationship|Kindrelatie")),
+                    pairrow(box, t('graph.child_relationship')),
                     list(pedigrees.values()),
                 )
             self.base.currentIndexChanged.connect(self.families)
@@ -342,7 +342,7 @@ class Creation(QDialog):
                 f = tree.find(fid)
                 self.fam.addItem(name(tree, f) + " " + fid, fid)
                 self.base.setPlaceholderText(
-                    t("No recorded parents|Geen ouders vastgelegd")
+                    t('graph.no_recorded_parents')
                 )
             if fid:
                 self.fam.setCurrentIndex(self.fam.findData(fid))
@@ -352,28 +352,28 @@ class Creation(QDialog):
             group = section(
                 box,
                 t(
-                    "Optional events · leave blank if undocumented|Optioneel · leeg laten indien onbekend"
+                    'graph.optional_events_leave_blank_if_undocumented'
                 ),
             )
             self.events = fields(
                 group,
                 [
-                    ("MARR", "Marriage date|Huwelijksdatum"),
-                    ("MARRplace", "Marriage place|Huwelijksplaats"),
-                    ("DIV", "Divorce date|Echtscheidingsdatum"),
-                    ("DIVplace", "Divorce place|Plaats van scheiding"),
-                    ("sep", "Separation notes|Uit elkaar · notities"),
+                    ("MARR", 'graph.marriage_date'),
+                    ("MARRplace", 'graph.marriage_place'),
+                    ("DIV", 'graph.divorce_date'),
+                    ("DIVplace", 'graph.divorce_place'),
+                    ("sep", 'graph.separation_notes'),
                 ],
             )
         self.parts = []
         if relation != "join":
             labels = {
-                "parents": ["Father|Vader", "Mother|Moeder"],
+                "parents": ['discoveries.father', 'discoveries.mother'],
                 "family": [
-                    "First partner|Eerste partner",
-                    "Second partner|Tweede partner",
+                    'graph.first_partner',
+                    'graph.second_partner',
                 ],
-            }.get(relation, ["Person|Persoon"])
+            }.get(relation, ['discoveries.person'])
             if len(labels) > 1:
                 tabs = QTabWidget()
                 box.addWidget(tabs)
@@ -401,9 +401,9 @@ class Creation(QDialog):
         box.addStretch()
         self.feedback = label(layout, "")
         bar = row(layout)
-        button(bar, "Cancel|Annuleren", self.reject)
+        button(bar, 'assistant.cancel', self.reject)
         bar.addStretch()
-        self.submit = primary(bar, "Save Changes|Wijzigingen opslaan", self.save)
+        self.submit = primary(bar, 'forms.save_changes', self.save)
 
     def role(self, *_):
         n = self.tree.find(self.base.currentData())
@@ -419,7 +419,7 @@ class Creation(QDialog):
         if self.ped:
             self.ped.setToolTip(
                 t(
-                    "A relationship applies to the whole family. Existing annotations are kept.|De relatie geldt voor het hele gezin. Bestaande aantekeningen blijven behouden."
+                    'graph.a_relationship_applies_to_the_whole_family'
                 )
             )
         if f and self.rel in ("partner", "spouse", "child"):
@@ -427,7 +427,7 @@ class Creation(QDialog):
 
     def families(self, *_):
         self.fam.clear()
-        self.fam.setPlaceholderText(t("Choose a family…|Kies een gezin…"))
+        self.fam.setPlaceholderText(t('graph.choose_a_family'))
         x = self.base.currentData()
         side = self.rel not in ("child", "partner", "spouse")
         related = [
@@ -439,7 +439,7 @@ class Creation(QDialog):
         if self.rel == "join":
             options = [f for f in ordered(self.tree, "FAM") if f not in related]
         else:
-            self.fam.addItem(t("New family|Nieuw gezin"), "")
+            self.fam.addItem(t('assistant.new_family'), "")
         for f in options:
             self.fam.addItem(join([name(self.tree, f), event(f, "MARR"), f.id]), f.id)
         if self.rel == "sibling":
@@ -448,7 +448,7 @@ class Creation(QDialog):
                 if n.id in parents:
                     self.fam.addItem(
                         t(
-                            "Half-sibling · shared parent |Halfbroer of -zus · gedeelde ouder "
+                            'graph.half_sibling_shared_parent'
                         )
                         + name(self.tree, n)
                         + " "
@@ -457,7 +457,7 @@ class Creation(QDialog):
                     )
         self.info.setText(
             t(
-                "Existing families · choose carefully. Adding a parent affects every child in that family.|Bestaande gezinnen · een nieuwe ouder geldt voor alle kinderen in dat gezin."
+                'graph.existing_families_choose_carefully_adding_a_parent'
             )
             + " "
             + ", ".join(name(self.tree, f) for f in related)
@@ -468,7 +468,7 @@ class Creation(QDialog):
             self.info.setText(
                 self.info.text()
                 + t(
-                    " For half-siblings, use a separate family with the shared parent.| Gebruik voor halfbroers en -zussen een apart gezin met de gedeelde ouder."
+                    'graph.for_half_siblings_use_a_separate_family'
                 )
             )
         self.fam.setCurrentIndex(0)
@@ -489,7 +489,7 @@ class Creation(QDialog):
                         self,
                         self.windowTitle(),
                         t(
-                            "One parent form is empty. Create an unnamed person?|Een ouderformulier is leeg. Naamloze persoon maken?"
+                            'graph.one_parent_form_is_empty_create_an'
                         ),
                         QMessageBox.Yes | QMessageBox.Cancel,
                         QMessageBox.Cancel,
@@ -548,7 +548,7 @@ def action(w, x, rel, fid=""):
                 w,
                 title,
                 t(
-                    "Remove this person from which family? Everyone stays in the project.|Uit welk gezin verwijderen? Iedereen blijft in het project."
+                    'graph.remove_this_person_from_which_family_everyone'
                 )
                 + "\n"
                 + name(tree, n),
@@ -585,16 +585,16 @@ def action(w, x, rel, fid=""):
                 name(tree, n)
                 + "\n"
                 + t(
-                    "Delete this person, their facts, notes, citations and family links from the project? Shared records remain. Review details for families, sources, documents, research and references.|Persoon, feiten, notities, citaten en gezinskoppelingen wissen? Gedeelde gegevens blijven. Bekijk details voor gezinnen, bronnen, documenten, onderzoek en verwijzingen."
+                    'graph.delete_this_person_their_facts_notes_citations'
                 ),
                 QMessageBox.Yes | QMessageBox.Cancel,
                 w,
             )
             summary = []
             for key, tag in [
-                ("Sources|Bronnen", "SOUR"),
-                ("Notes|Notities", "NOTE"),
-                ("Documents|Documenten", "OBJE"),
+                ('nav.sources', "SOUR"),
+                ('archive.notes', "NOTE"),
+                ('nav.documents', "OBJE"),
             ]:
                 summary.append(
                     t(key) + " · " + str(sum(a.tag == tag for a in n.walk()))
@@ -605,9 +605,9 @@ def action(w, x, rel, fid=""):
                 if any(v == x for _, v, _ in members(f))
             )
             for key, labeltext in [
-                ("tasks", "Tasks|Taken"),
-                ("documents", "Project documents|Projectdocumenten"),
-                ("evidence", "Evidence|Bewijs"),
+                ("tasks", 'graph.tasks'),
+                ("documents", 'graph.project_documents'),
+                ("evidence", 'assistant.evidence'),
             ]:
                 summary.extend(
                     t(labeltext) + " · " + str(a.get("title", a.get("caption", key)))
@@ -623,7 +623,7 @@ def action(w, x, rel, fid=""):
             options = ["father", "mother", "partner", "child", "sibling", "join"]
             labels = [t(titles[k]) for k in options]
             choice, ok = QInputDialog.getItem(
-                w, title, t("Relationship|Relatie"), labels, 0, False
+                w, title, t('graph.relationship'), labels, 0, False
             )
             if not ok:
                 return False
@@ -684,7 +684,7 @@ class Graph:
             label(
                 box,
                 t(
-                    "Create a person in People first.|Maak eerst een persoon bij Personen."
+                    'graph.create_a_person_in_people_first'
                 ),
             )
             return
@@ -694,21 +694,21 @@ class Graph:
         self.search = selectPerson(bar, self.tree, n.id)
         self.search.setToolTip(
             t(
-                "Type part of a name, select a person, then set the root.|Zoek een naam en kies het startpunt."
+                'graph.type_part_of_a_name_select_a'
             )
         )
-        button(bar, "Set as root|Als startpunt", self.searchRoot)
+        button(bar, 'graph.set_as_root', self.searchRoot)
         self.mode = combo(
             bar,
             [
-                "Immediate family|Direct gezin",
-                "Ancestors|Voorouders",
-                "Descendants|Nakomelingen",
-                "Combined|Gecombineerd",
+                'assistant.immediate_family',
+                'assistant.ancestors',
+                'graph.descendants',
+                'graph.combined',
             ],
         )
         self.mode.setCurrentIndex(3)
-        label(bar, t("Generations|Generaties"))
+        label(bar, t('graph.generations'))
         self.depth = QSpinBox()
         self.depth.setRange(1, 12)
         self.depth.setValue(3)
@@ -717,16 +717,16 @@ class Graph:
         self.selected = label(controls, "")
         self.selected.setWordWrap(False)
         controls.addStretch()
-        button(controls, "Edit person|Bewerken", lambda: self.edit(self.current))
+        button(controls, 'graph.edit_person', lambda: self.edit(self.current))
         button(
             controls,
-            "Actions ▾|Acties ▾",
+            'graph.actions',
             lambda: self.menu(self.current, QCursor.pos()),
         )
         button(controls, "−", lambda: self.view.zoom(0.82))
         button(controls, "+", lambda: self.view.zoom(1.22))
-        button(controls, "Fit|Passend", lambda: self.view.fit())
-        self.showHints = QCheckBox(t("Suggestions|Suggesties"))
+        button(controls, 'graph.fit', lambda: self.view.fit())
+        self.showHints = QCheckBox(t('graph.suggestions'))
         controls.addWidget(self.showHints)
         self.suggestions = QWidget()
         self.suggestions.hide()
@@ -761,7 +761,7 @@ class Graph:
         try:
             self.setRoot(self.tree.find(chosen(self.search)).i)
         except (ValueError, AttributeError):
-            self.hint.setText(t("Select a search result.|Kies een zoekresultaat."))
+            self.hint.setText(t('graph.select_a_search_result'))
 
     def setRoot(self, i, mode=None):
         self.w.focusID = self.tree.roots[i].id
@@ -791,7 +791,7 @@ class Graph:
                 QPen(QColor("#15b29a" if i == j else "#7c9aa8"), 4 if i == j else 1)
             )
         self.selected.setText(
-            t("Selected · |Geselecteerd · ") + name(self.tree, self.tree.roots[i])
+            t('graph.selected') + name(self.tree, self.tree.roots[i])
         )
 
     def draw(self, *_):
@@ -820,9 +820,9 @@ class Graph:
                 pen.setStyle(Qt.DotLine)
             line = self.scene.addPath(path, pen)
             line.setToolTip(
-                t(pedigrees.get(desc, "Other|Anders"))
+                t(pedigrees.get(desc, 'forms.other'))
                 if kind == "child"
-                else t("Marriage|Huwelijk") + " " + desc
+                else t('assistant.marriage') + " " + desc
                 if kind == "marriage"
                 else t("Partners")
             )
@@ -855,12 +855,12 @@ class Graph:
                 name(self.tree, n)
                 + "\n"
                 + t(
-                    "Double-click to edit · Right-click for actions|Dubbelklik om te bewerken · Rechtsklik voor acties"
+                    'graph.double_click_to_edit_right_click_for'
                 )
             )
             text(name(self.tree, n), 12, 10, "white" if dark else "#19384b", 17)
             text(
-                years(n) + ("    " + t("ROOT|START") if i == self.root else ""),
+                years(n) + ("    " + t('graph.root') if i == self.root else ""),
                 12,
                 39,
                 "#c7e9ef" if dark else "#507287",
@@ -877,13 +877,13 @@ class Graph:
                             for count, word in [
                                 (
                                     errors,
-                                    "error|fout" if errors == 1 else "errors|fouten",
+                                    'graph.error' if errors == 1 else 'graph.errors',
                                 ),
                                 (
                                     len(alerts) - errors,
-                                    "warning|signaal"
+                                    'graph.warning'
                                     if len(alerts) - errors == 1
-                                    else "warnings|signalen",
+                                    else 'graph.warnings',
                                 ),
                             ]
                             if count
@@ -905,13 +905,13 @@ class Graph:
         self.hint.setText(
             (
                 t(
-                    "Limit reached · change root for more. |Limiet bereikt · kies een ander startpunt. "
+                    'graph.limit_reached_change_root_for_more'
                 )
                 if self.network.truncated
                 else ""
             )
             + t(
-                "Drag to pan · ± folds a branch · Solid green: marriage · Dotted: partnership · Amber: other child links|Sleep om te schuiven · ± klapt een tak in · Groen: huwelijk · Stippen: partners · Oranje: andere kindrelaties"
+                'graph.drag_to_pan_folds_a_branch_solid'
             )
         )
         self.scene.setSceneRect(
@@ -934,7 +934,7 @@ class Graph:
             opts = [str(k + 1) + " · " + title(r) for k, r in enumerate(items)]
             opt, ok = QInputDialog.getItem(
                 self.w,
-                t("Review|Beoordelen"),
+                t('graph.review'),
                 name(self.tree, self.tree.roots[i]),
                 opts,
                 0,
@@ -965,18 +965,18 @@ class Graph:
 
             peers = Families(self.tree).siblings(n)
             labels = {
-                "sibling": "Sibling|Broer of zus",
-                "full sibling": "Full sibling|Volle broer of zus",
-                "half sibling": "Half-sibling|Halfbroer of halfzus",
+                "sibling": 'discoveries.sibling',
+                "full sibling": 'discoveries.full_sibling',
+                "half sibling": 'discoveries.half_sibling',
             }
             if not peers:
                 return QMessageBox.information(
                     self.w,
-                    t("Siblings|Broers en zussen"),
-                    t("No known siblings.|Geen bekende broers of zussen."),
+                    t('assistant.siblings'),
+                    t('graph.no_known_siblings'),
                 )
             dlg = QDialog(self.w)
-            dlg.setWindowTitle(t("View siblings|Broers en zussen bekijken"))
+            dlg.setWindowTitle(t('graph.view_siblings'))
             box = QVBoxLayout(dlg)
             items = QListWidget()
             box.addWidget(items)
@@ -989,7 +989,7 @@ class Graph:
             )
             items.setCurrentRow(0)
             items.itemDoubleClicked.connect(lambda *_: dlg.accept())
-            button(box, "Set as root|Als startpunt", dlg.accept)
+            button(box, 'graph.set_as_root', dlg.accept)
             dlg.resize(550, 340)
             if dlg.exec() and items.currentRow() >= 0:
                 self.setRoot(people[items.currentRow()].i)

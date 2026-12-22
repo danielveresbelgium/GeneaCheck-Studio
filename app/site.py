@@ -1,3 +1,4 @@
+import re
 from .report import *
 import json
 
@@ -14,24 +15,24 @@ def site(pub):
         "text": [
             T(s)
             for s in [
-                "Home|Start",
-                "People|Personen",
-                "Families|Gezinnen",
-                "Sources|Bronnen",
-                "Documents|Documenten",
-                "Search the index|Zoek in de index",
-                "Parents|Ouders",
+                'site.home',
+                'nav.people',
+                'nav.families',
+                'nav.sources',
+                'nav.documents',
+                'site.search_the_index',
+                'assistant.parents',
                 "Partners",
-                "Children|Kinderen",
-                "Life events|Levensgebeurtenissen",
-                "Family tree|Stamboom",
-                "Research notes|Onderzoeksnotities",
-                "Browse people|Bekijk personen",
-                "Recorded information. Check original sources before drawing conclusions.|Geregistreerde gegevens. Controleer de oorspronkelijke bronnen voordat u conclusies trekt.",
-                "Family archive|Familiearchief",
-                "Family members|Gezinsleden",
-                "No entries|Geen gegevens",
-                "Additional names|Andere namen",
+                'assistant.children',
+                'forms.life_events',
+                'site.family_tree',
+                'library.research_notes',
+                'site.browse_people',
+                'site.recorded_information_check_original_sources_before_drawing',
+                'site.family_archive',
+                'site.family_members',
+                'site.no_entries',
+                'site.additional_names',
             ]
         ],
     }
@@ -68,7 +69,7 @@ else if(route==='documents'){el('h1',main,t[4]);for(let [n,ty,dt,desc,tr,b] of d
 else if(/^[pf]\\d+$/.test(route))view(Number(route.slice(1)),route[0]==='f');
 else{let h=el('section',main,null,'hero');el('small',h,t[14]);el('h1',h,d.title);el('p',h,t[13]);action(h,t[12],'people');let grid=el('div',main,null,'grid');[d.people,d.families,d.sources].forEach((a,i)=>{if(a.length)action(grid,a.length+'  '+t[i+1],routes[i+1])});let s=panel(t[1]);let b=el('div',s,null,'grid');d.people.slice(0,6).forEach(([i])=>card(b,i))}scrollTo(0,0)}
 addEventListener('hashchange',render);render()
-</script></html>""".replace("LANG", "nl" if pub.o.nl else "en").replace(
+</script></html>""".replace("LANG", pub.o.nl if isinstance(pub.o.nl,str) and re.fullmatch("[a-z0-9-]+",pub.o.nl) else "nl" if pub.o.nl else "en").replace(
             "PAYLOAD", payload
         )
     ).encode()

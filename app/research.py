@@ -1,5 +1,6 @@
 """Evidence-bound proposals. No provider or retrieval access in the importer."""
 
+from .i18n import reference
 from .tree import Tree
 from .network import insert
 from .expansion import propose, differences, person
@@ -50,7 +51,7 @@ def context(p, target, depth=0, living=False, notes=False, limit=12):
             e.value == "Y" or e.val("DATE") or e.val("PLAC")
             for e in n.all("DEAT") + n.all("BURI")
         ):
-            require(i != root.i, "Possibly living • explicit permission required")
+            require(i != root.i, reference('message.possibly_living_explicit_permission_required'))
             continue
         if d < depth:
             queue.extend(
@@ -185,12 +186,12 @@ def payload(cfg, data, image=""):
     )
     content = text
     if image:
-        require(cfg["vision"], "Enable vision first")
+        require(cfg["vision"], reference('message.enable_vision_first'))
         content = [
             dict(type="text", text=text),
             dict(type="image_url", image_url=dict(url=image)),
         ]
-    require(cfg["model"], "Choose a model")
+    require(cfg["model"], reference('message.choose_a_model'))
     return dict(
         model=cfg["model"],
         max_tokens=cfg["tokens"],
@@ -210,7 +211,7 @@ def validate(x, e):
         and all(type(v) == str and len(v) <= 3000 for v in x.values())
     )
     require(x["kind"] in kinds and not re.search(r"(?i)https?:|www\.|://", str(x)))
-    require(x["quote"] in e["text"], "Untraceable excerpt")
+    require(x["quote"] in e["text"], reference('message.untraceable_excerpt'))
     for k in ("value", "date", "place"):
         require(not re.search(r"[\x00-\x1f@]", x[k]) and len(x[k]) <= 200)
     return x
@@ -285,11 +286,7 @@ def grade(row):
             return "Insufficient Evidence"
     elif x["value"] or not (x["date"].strip() or x["place"].strip()):
         return "Insufficient Evidence"
-    return (
-        "Supported by "
-        + ("Primary" if e["class"] == classes[0] else "Secondary")
-        + " Evidence"
-    )
+    return reference("ai.primary" if e["class"] == classes[0] else "ai.secondary")
 
 
 def review(p, rows):
@@ -348,6 +345,7 @@ def preview(p, indices):
     seen = set()
     updated = list(rows)
     text = p.s
+    from .widgets import t
     warnings = []
     for idx in indices:
         row = rows[idx]
@@ -360,7 +358,7 @@ def preview(p, indices):
         x, e, target = row["claim"], row["evidence"], row["target"]
         k, v = x["kind"], x["value"].strip()
         key = (target, k, v, x["date"], x["place"], e["reference"], e["name"])
-        require(key not in seen, "Duplicate proposal")
+        require(key not in seen, reference('message.duplicate_proposal'))
         seen.add(key)
         stage = SimpleNamespace(rs=parse(text), settings=p.settings)
         tree = Tree(stage)
@@ -371,7 +369,7 @@ def preview(p, indices):
             not duplicate(tree, Families(tree), row),
             "Relationship or fact already recorded",
         )
-        require(n.val("NAME") == row["anchor"], "Person changed • review again")
+        require(n.val("NAME") == row["anchor"], reference('message.person_changed_review_again'))
         if k in kinds[:6]:
             require(
                 v and not x["date"] and not x["place"],
@@ -379,13 +377,13 @@ def preview(p, indices):
             )
             hits = candidates(tree, v)
             if hits:
-                warnings.append("Possible duplicate • " + str(hits))
+                warnings.append(t("ai.duplicate") + str(hits))
             slot = row.get("slot", "")
             if k in ("child", "spouse"):
                 require(slot in ("HUSB", "WIFE"), "Choose existing person role")
             family = row.get("family", "")
             if k == "sibling":
-                require(family, "Choose shared family")
+                require(family, reference('message.choose_shared_family'))
             if family:
                 require(
                     family.startswith("@") and family.endswith("@"),
@@ -395,7 +393,7 @@ def preview(p, indices):
                 family = ""
             if k in ("father", "mother") and n.all("FAMC") and not family:
                 warnings.append(
-                    "Additional parent family • "
+                    t("ai.parent_family")
                     + str([a.value for a in n.all("FAMC")])
                 )
             if k in ("child", "spouse") and family:
@@ -431,9 +429,9 @@ def preview(p, indices):
                     "Duplicate event",
                 )
                 warnings.append(
-                    "Additional "
+                    t("ai.extra")
                     + k
-                    + " • existing "
+                    + t("ai.existing")
                     + a.val("DATE")
                     + " "
                     + a.val("PLAC")
@@ -462,10 +460,10 @@ def preview(p, indices):
         text = tree.text()
         updated[idx] = row | {"status": "Imported", "source": src.id}
     text, issues = differences(p, text)
-    warnings.extend(str(r[2:4]) for r in issues)
+    warnings.extend(t(r[2])+" · "+r[3] for r in issues)
     diff = "\n".join(
         difflib.unified_diff(
-            p.s.splitlines(), text.splitlines(), "Current", "Proposed", lineterm=""
+            p.s.splitlines(), text.splitlines(), t("ai.current"), t("ai.proposed"), lineterm=""
         )
     )
     return text, updated, warnings, diff
@@ -486,6 +484,7 @@ def commit(p, indices, plan, approved=False, resolve=False):
         s=plan[0],
         marks=p.marks | {"_discoveries": plan[1]},
         verify=verify,
+            critical="import",
     )
 
 
@@ -525,6 +524,7 @@ def delete_results(p, indices, revision):
     ]
     p.change(
         "Delete research results",
+            critical="delete",
         marks=p.marks
         | {
             "_discoveries": [x for i, x in enumerate(rows) if i not in indices],

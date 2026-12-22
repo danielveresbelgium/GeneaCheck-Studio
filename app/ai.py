@@ -1,5 +1,6 @@
 """Per-user configuration and one-shot, cancellable chat transport."""
 
+from .i18n import reference
 import ctypes as c
 import json
 from base64 import b64encode, b64decode
@@ -25,7 +26,7 @@ def protect(value, decrypt=False):
         else c.windll.crypt32.CryptProtectData
     )
     if not fn(c.byref(src), None, None, None, None, 1, c.byref(dst)):
-        raise ValueError("Windows credential protection failed")
+        raise ValueError(reference('message.windows_credential_protection_failed'))
     try:
         raw = c.string_at(dst.ptr, dst.size)
         return raw.decode() if decrypt else b64encode(raw).decode()
@@ -49,7 +50,7 @@ def local(url):
         or QUrl(url).host() != u.hostname
     ):
         raise ValueError(
-            "Use HTTPS or numeric loopback HTTP without credentials or query"
+            reference('message.use_https_or_numeric_loopback_http_without')
         )
     return loop
 
@@ -57,7 +58,7 @@ def local(url):
 def models(response):
     ids = [m["id"] for m in response["data"]]
     if not all(type(x) == str and x for x in ids):
-        raise ValueError("Invalid model list")
+        raise ValueError(reference('message.invalid_model_list'))
     return ids
 
 
@@ -77,7 +78,7 @@ def request(parent, cfg, body=None, timeout_ms=None, *, archive_query=None):
         from urllib.parse import urlencode
 
         if key or body is not None or url != OpenArchives.endpoint:
-            raise ValueError("Invalid archive route")
+            raise ValueError(reference('message.invalid_archive_route'))
         req.setUrl(
             QUrl(
                 url
@@ -86,12 +87,13 @@ def request(parent, cfg, body=None, timeout_ms=None, *, archive_query=None):
             )
         )
         req.setRawHeader(
-            b"User-Agent", b"GeneaCheck-Studio/0.7.2 (Windows desktop; person search)"
+            b"User-Agent", b"GeneaCheck-Studio/0.8.0 (Windows desktop; person search)"
         )
     if key:
         req.setRawHeader(b"Authorization", b"Bearer " + key.encode("ascii"))
     req.setRawHeader(b"Content-Type", b"application/json")
-    progress = QProgressDialog("Contacting " + url, "Cancel / Annuleren", 0, 0, parent)
+    from .widgets import t
+    progress = QProgressDialog(t("ai.contacting").format(url=url), t("Cancel"), 0, 0, parent)
     progress.setWindowModality(progress.windowModality().__class__.ApplicationModal)
     progress.setMinimumDuration(0)
     progress.show()
@@ -124,10 +126,10 @@ def request(parent, cfg, body=None, timeout_ms=None, *, archive_query=None):
     if reason:
         raise ValueError(reason[0])
     if status != 200 or reply.error().value:
-        raise ValueError("Provider unavailable • HTTP " + str(status))
+        raise ValueError(t("ai.http_error").format(status=status))
     raw = bytes(reply.readAll())
     if key and key.encode() in raw:
-        raise ValueError("Unsafe response")
+        raise ValueError(reference('message.unsafe_response'))
     return json.loads(raw)
 
 
@@ -137,7 +139,7 @@ def config(group, default=None, save=None):
         s.setValue(group, json.dumps(save))
         s.sync()
         if s.status() != QSettings.NoError:
-            raise ValueError("Settings unavailable")
+            raise ValueError(reference('message.settings_unavailable'))
     return json.loads(s.value(group, json.dumps(default or [])))
 
 
@@ -165,7 +167,7 @@ defaults = [
 class ManualSource:
     def __init__(self, data):
         if not data.get("enabled"):
-            raise ValueError("Disabled")
+            raise ValueError(reference('management.disabled'))
         self.data = data
 
     def open(self):
@@ -175,7 +177,7 @@ class ManualSource:
         return QDesktopServices.openUrl(QUrl(self.data["url"]))
 
     def retrieve(self, *args):
-        raise PermissionError("No approved adapter")
+        raise PermissionError(reference('message.no_approved_adapter'))
 
 
 class OpenArchives(ManualSource):
@@ -194,13 +196,13 @@ class OpenArchives(ManualSource):
         import time
 
         if not self.available(self.data):
-            raise PermissionError("No approved adapter")
+            raise PermissionError(reference('message.no_approved_adapter'))
         if not 2 <= len(query) <= 100 or not all(
             c.isalpha() or c in " .'-’" for c in query
         ):
-            raise ValueError("Enter a name only")
+            raise ValueError(reference('message.enter_a_name_only'))
         if time.monotonic() - OpenArchives.last < 1:
-            raise ValueError("Wait one second")
+            raise ValueError(reference('message.wait_one_second'))
         OpenArchives.last = time.monotonic()
         data = request(parent, dict(url=self.endpoint, timeout=20), archive_query=query)
         out = []

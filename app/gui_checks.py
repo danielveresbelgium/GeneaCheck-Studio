@@ -106,7 +106,7 @@ def exercise(window, directory):
                 d.kind.setCurrentIndex(d.kind.findData(kind))
                 d.fmt.setCurrentText(fmt.upper())
                 next(b for b in d.findChildren(QPushButton)
-                     if b.text() == t("Refresh preview|Voorbeeld vernieuwen")).click()
+                     if b.text() == t("Refresh preview")).click()
                 assert d.ready, (fmt, d.msg.toPlainText())
                 dest = directory / ("Report-" + fmt)
                 file = dest.with_suffix("." + fmt)

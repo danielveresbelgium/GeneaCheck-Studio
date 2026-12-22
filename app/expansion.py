@@ -1,3 +1,4 @@
+from .i18n import reference
 from collections import Counter
 import re
 from .tree import Tree, date_input
@@ -15,7 +16,7 @@ def members(f):
 def require(ok):
     if not ok:
         raise ValueError(
-            "Check your selection and existing family links.|Controleer uw keuze en bestaande gezinskoppelingen."
+            reference('expansion.check_your_selection_and_existing_family_links')
         )
 
 
@@ -126,7 +127,7 @@ def propose(p, rel, anchor="", family="", people=(), slot="HUSB", ped="", events
             a in partners and b in partners for a, b in tr.edges()
         ):
             raise ValueError(
-                "A parent and child cannot be partners here.|Ouder en kind kunnen hier geen partners zijn."
+                reference('expansion.a_parent_and_child_cannot_be_partners')
             )
     if events:
         for k in ("MARR", "DIV"):
@@ -188,7 +189,7 @@ def erase(p, x):
     n = person(tree, x)
     if x in str(p.research):
         raise ValueError(
-            "Reassign research and document links first.|Wijs onderzoek en documenten eerst opnieuw toe."
+            reference('expansion.reassign_research_and_document_links_first')
         )
     for f in tree.kind("FAM"):
         if any(v == x for _, v, _ in members(f)):

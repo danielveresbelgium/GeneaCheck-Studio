@@ -143,7 +143,7 @@ class Redesign(unittest.TestCase):
         d.apply(True)
         self.assertFalse(self.person("@C@").val("FAMC"))
         self.assertEqual(self.person("@F@").val("CHIL"), "@E@")
-        self.assertEqual(len(list(self.dir.glob("*.bak"))), 4)
+        self.assertEqual(len(list(self.dir.glob("*.bak"))), 0)
 
     def test_multiple_and_adopted(self):
         p = self.p
@@ -234,9 +234,8 @@ class Redesign(unittest.TestCase):
         d.fields[(self.person("@A@").i, "BIRT", "DATE")].setText("1850–1852")
         d.apply(True)
         self.assertEqual(p.s, before.replace("12 MAR 1892", "BET 1850 AND 1852"))
-        backup = Project(sorted(self.dir.glob("*.bak"))[-1])
-        self.addCleanup(backup.db.close)
-        self.assertEqual(backup.s, before)
+        p.change(step=-1)
+        self.assertEqual(p.s, before)
 
     def test_old_fixtures(self):
         for s in ["errors", "family", "seven", "legacy"]:

@@ -1,4 +1,16 @@
-# GeneaCheck Studio 0.7.2 architecture
+# GeneaCheck Studio 0.8.0 architecture
+
+## Project lifecycle and recovery
+
+Project.new reserves the .gcs file exclusively. A UTF-8 GEDCOM 7 header and trailer initialize meta.original. Revision marks carry _project metadata. Imported files use the original byte-preserving path. Editors are modal. New Project verifies the current revision before switching databases.
+
+Project.change still verifies the revision under BEGIN IMMEDIATE and rolls back on failed verification. Undo/Redo move meta.head. Merge, discovery import and research deletion signal one critical operation. Record removals and changes affecting at least 20 identified records trigger protection too. Migration and restoration ignore the optional switch. There is no schema migration in 0.8.0.
+
+The active window checks the schedule shortly after opening and every minute. A per-project Qt lock and a second due check guard concurrent schedules. Worker tasks open separate SQLite connections. The UI remains paintable while input is held for consistency. Project.save_as uses SQLite backup, integrity_check and SHA-256 checks on managed media across revisions. Staged sets appear by rename. Only scheduled sets age out after a verified successor. Restore validates the digest and SQLite integrity, protects the current project and copies into a fresh path. External references remain links.
+
+## Language packs
+
+app/i18n.py discovers JSON beside the executable and validates against a packaged English reference. Qt settings retain the language code and backup preferences. app/legacy.json freezes identifiers embedded in validation hashes and settings. The widgets and publication projections share the same catalog lookup. See TRANSLATING.md.
 
 ## Family context and review
 
@@ -29,7 +41,7 @@ app/expansion.py projects the current revision into a detached Tree. network.ins
 Deletion first plans family detachment and refuses protected references. It does not garbage-collect source or media records. Workbook text formats flatten the filtered Publication tables. app/expansion_checks.py runs synthetic modal workflows in both unittest and packaged smoke mode.
 
 ## Storage boundary
-The 0.1 SQLite schema remains unchanged. Existing revision JSON holds the new matching preferences and merge evidence. app/project.py opens an existing project or reads a new source into meta.original. Each revision holds complete text, review metadata and limits. Project.change validates encoding and version, runs the checks, creates a SQLite backup, checks for a stale revision inside BEGIN IMMEDIATE and writes a single revision. Undo and Redo move the head. Exports create files exclusively and reread the bytes.
+The 0.1 SQLite schema remains unchanged. Existing revision JSON holds the new matching preferences and merge evidence. app/project.py opens an existing project or reads a new source into meta.original. Each revision holds complete text, review metadata and limits. Project.change validates encoding and version, runs the checks, applies the critical-operation policy, checks for a stale revision inside BEGIN IMMEDIATE and writes a single revision. Undo and Redo move the head. Exports create files exclusively and reread the bytes.
 
 ## Editing boundary
 app/core.py parses the original line bodies and endings. app/tree.py builds an ordered view of each record. Unchanged nodes serialize from their original text. app/forms.py restores the initial draft before applying field bindings for each preview or save. The family form applies relationship changes to an isolated projection. The family ID scopes reciprocal changes. Removing annotated links is blocked when extra information would be discarded. Newly introduced parent-child edges are checked for a return path before serialization. The advanced editor remains in app/widgets.py.
@@ -57,7 +69,7 @@ The marks dictionary stores a merge entry keyed by revision with original record
 app/kinship.py groups graph edges by family, positions partners on generation rows, and calculates the relationship midpoint and child branch paths. A recorded MARR other than an explicit N selects a solid line. Shared parenthood alone gives a dotted connector. The QComboBox subclass in app/widgets.py ignores wheel input while its popup is closed. Repeated roles are reported by app/check.py. Tree.family rejects a rewrite of ambiguous repeated roles. Explicit repair combines compatible annotation subtrees and blocks irreconcilable details.
 
 ## Revision and document storage
-No destructive SQL migration is required. app/archive.py materializes schema 1 of the _research object inside revision marks. It supplies empty documents, tasks and evidence collections in memory for earlier projects. Opening an older project performs no migration write. The first research change writes the new data in a backed-up revision. Earlier revisions remain readable. The application rejects newer research schema versions. Document paths are either absolute links or relative to the project parent. Exclusive copies use generated filenames and SHA-256 verification. Undo restores metadata. It deliberately retains copied bytes for history and redo. SQLite backups do not include external files.
+No destructive SQL migration is required. app/archive.py materializes schema 1 of the _research object inside revision marks. It supplies empty documents, tasks and evidence collections in memory for earlier projects. Opening an older project performs no migration write. The first research change writes the new data in a revision. Earlier revisions remain readable. The application rejects newer research schema versions. Document paths are either absolute links or relative to the project parent. Exclusive copies use generated filenames and SHA-256 verification. Undo restores metadata. It deliberately retains copied bytes for history and redo. SQLite backups do not include external files.
 
 Source records use SOUR, TITL, AUTH, REPO, PUBL, REFN, TEXT and NOTE. Named repositories use separate REPO records. Additional source fields use _TYPE, _PUBDATE, _COLLECTION, _REGISTER, _PAGE, _URL and _ACCESS. Citation structures use SOUR, PAGE, NOTE, DATA/TEXT, QUAY and the custom _ENTRY. Source checks are an on-demand list in Sources. app/library.py handles forms and navigation. app/viewer.py uses local Qt image codecs and PDFium with one rendered page at a time. It does not execute transcription services.
 

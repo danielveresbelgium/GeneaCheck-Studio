@@ -1,3 +1,4 @@
+from .i18n import reference
 from .printing import *
 from .kinship import layout
 from reportlab.pdfgen import canvas
@@ -14,7 +15,7 @@ def chart(pub, fmt):
     if not levels:
         raise ValueError(
             T(
-                "No people visible. Review the scope and privacy settings.|Geen personen zichtbaar. Controleer bereik en privacy."
+                reference('chart.no_people_visible_review_the_scope_and')
             )
         )
     links = [
@@ -114,7 +115,7 @@ def chart(pub, fmt):
         ):
             raise ValueError(
                 T(
-                    "Name too long for chart. Choose a text report.|Naam te lang voor kaart. Kies een tekstrapport."
+                    reference('chart.name_too_long_for_chart_choose_a')
                 )
             )
         for j, s in enumerate(lines):
@@ -129,14 +130,14 @@ def chart(pub, fmt):
             text(
                 x + 14,
                 y + 88,
-                str(len(pub.net.alerts[i])) + T(" alerts| meldingen"),
+                str(len(pub.net.alerts[i])) + T('chart.alerts'),
                 11,
                 "#eb995d" if dark else "#9a4921",
             )
     title = combine(pub.title, pub.author)
     size = min(21, (width - 65) / max(1, pdfmetrics.stringWidth(title, "GCB", 1)))
     if size < 8:
-        raise ValueError(T("Shorten the chart title.|Kort de titel in."))
+        raise ValueError(T(reference('chart.shorten_the_chart_title')))
     text(32, 34, title, size, ink, True)
     width = int(ceil(width))
     height = int(ceil(height))
@@ -173,7 +174,7 @@ def chart(pub, fmt):
         if w * h > 90000000 or max(w, h) > 32000:
             raise ValueError(
                 T(
-                    "PNG too large. Reduce the scale or use SVG.|PNG te groot. Verklein of kies SVG."
+                    reference('chart.png_too_large_reduce_the_scale_or')
                 )
             )
         image = QImage(w, h, QImage.Format_RGB32)
@@ -195,7 +196,7 @@ def chart(pub, fmt):
     elif scale < 0.46:
         pub.warning.append(
             T(
-                "Small chart labels. Choose tiled pages or larger paper.|Kleine labels. Kies tegels of groter papier."
+                reference('chart.small_chart_labels_choose_tiled_pages_or')
             )
         )
 
@@ -213,7 +214,7 @@ def chart(pub, fmt):
             if end <= start + 1:
                 raise ValueError(
                     T(
-                        "Use larger paper or landscape orientation.|Kies groter papier of liggend formaat."
+                        reference('chart.use_larger_paper_or_landscape_orientation')
                     )
                 )
             out.append((start, end))

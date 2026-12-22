@@ -9,7 +9,7 @@ from .kinship import consolidate, repeats
 def readable(tree, key):
     owner = tree.find(key.split("/")[0])
     if not owner:
-        return t("Unknown entry|Onbekende vermelding")
+        return t('library.unknown_entry')
     parts = [name(tree, owner)]
     if owner.tag in ("INDI", "FAM"):
         parts.append(event(owner, "BIRT" if owner.tag == "INDI" else "MARR"))
@@ -20,9 +20,9 @@ def readable(tree, key):
                 events.get(
                     tag,
                     {
-                        "NAME": "Name|Naam",
-                        "SEX": "Sex|Geslacht",
-                        "SOUR": "Citation|Citatie",
+                        "NAME": 'assistant.name',
+                        "SEX": 'forms.sex',
+                        "SOUR": 'library.citation_alt',
                     }.get(tag, "Detail"),
                 )
             )
@@ -42,7 +42,7 @@ def options(tree, alltypes=False):
                 if n != r and n in r.kids and n.tag in set(events) | {"NAME", "SEX"}:
                     yield key, readable(tree, key)
         elif alltypes and r.tag == "SOUR":
-            yield r.id, t("Source|Bron") + " · " + name(tree, r)
+            yield r.id, t('discoveries.source') + " · " + name(tree, r)
 
 
 def targets(p, tree, docs=True):
@@ -53,7 +53,7 @@ def targets(p, tree, docs=True):
         for level, i, msg, detail, key in p.results:
             yield (
                 "finding:" + key,
-                t("Finding|Bevinding")
+                t('library.finding')
                 + " · "
                 + t(msg)
                 + " · "
@@ -75,11 +75,11 @@ def select(bar, values, key=""):
     c = QComboBox()
     c.setEditable(True)
     c.setInsertPolicy(QComboBox.NoInsert)
-    c.addItem(t("Select…|Kies…"), "")
+    c.addItem(t('library.select'), "")
     for x, s in values:
         c.addItem(s, x)
     if key and c.findData(key) < 0:
-        c.addItem(t("Previous link|Eerdere koppeling"), key)
+        c.addItem(t('library.previous_link'), key)
     c.setCurrentIndex(max(0, c.findData(key)))
     c.completer().setFilterMode(Qt.MatchContains)
     c.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
@@ -105,9 +105,9 @@ class Entry(QDialog):
         self.body = scroll(box)
         self.msg = label(box, "", "color:#c06c23")
         self.bar = row(box)
-        button(self.bar, "Cancel|Annuleren", self.reject)
+        button(self.bar, 'assistant.cancel', self.reject)
         self.bar.addStretch()
-        primary(self.bar, "Save Changes|Wijzigingen opslaan", self.apply)
+        primary(self.bar, 'forms.save_changes', self.apply)
 
     def inputs(self, g, labels, values):
         for k, caption in labels.items():
@@ -150,16 +150,16 @@ class Entry(QDialog):
 class Source(Entry):
     def __init__(self, w, x=""):
         super().__init__(
-            w, "Edit source|Bron bewerken" if x else "New source|Nieuwe bron"
+            w, 'library.edit_source' if x else 'library.new_source'
         )
         self.x = x
         r = self.tree.find(x)
         data = source_values(self.tree, r) if r else {}
         box = self.body
-        g = section(box, t("Identification|Identificatie"))
+        g = section(box, t('library.identification'))
         self.inputs(g, {"TITL": source_fields["TITL"]}, data)
         self.typ = select(
-            pairrow(g, t("Source type|Brontype")),
+            pairrow(g, t('library.source_type')),
             [(v.split("|")[0], t(v)) for v in types],
             data.get("_TYPE", ""),
         )
@@ -168,12 +168,12 @@ class Source(Entry):
             {k: source_fields[k] for k in ("AUTH", "REPO", "PUBL", "_PUBDATE", "REFN")},
             data,
         )
-        g = section(box, t("Archive and access|Archief en toegang"))
+        g = section(box, t('library.archive_and_access'))
         self.inputs(g, dict(list(source_fields.items())[6:]), data)
         label(
             box,
             t(
-                "Extra fields use custom tags. Other programs may hide them.|Extra velden gebruiken aangepaste tags. Andere programma’s kunnen ze verbergen."
+                'library.extra_fields_use_custom_tags_other_programs'
             ),
         )
 
@@ -187,15 +187,15 @@ class Cite(Entry):
     def __init__(self, w, x="", addr="", existing=False):
         super().__init__(
             w,
-            "Edit citation|Citatie bewerken"
+            'library.edit_citation'
             if existing
-            else "New citation|Nieuwe citatie",
+            else 'library.new_citation',
         )
         self.existing = existing
         self.x = x
         self.addr = addr
         g = section(
-            self.body, t("Connect evidence to a claim|Bewijs aan een bewering koppelen")
+            self.body, t('library.connect_evidence_to_a_claim')
         )
         if existing:
             label(
@@ -204,29 +204,29 @@ class Cite(Entry):
             values = citation_values(location(self.tree, addr))
         else:
             self.source = select(
-                pairrow(g, t("Source|Bron")),
+                pairrow(g, t('discoveries.source')),
                 [(r.id, name(self.tree, r)) for r in self.tree.kind("SOUR")],
                 x,
             )
             self.dest = select(
-                pairrow(g, t("Person, family or event|Persoon, gezin of feit")),
+                pairrow(g, t('library.person_family_or_event')),
                 options(self.tree),
                 addr,
             )
             values = {}
         self.inputs(g, cite_fields, values)
         self.quality = select(
-            pairrow(g, t("Citation quality|Bronkwaliteit")),
+            pairrow(g, t('library.citation_quality')),
             list(
                 zip(
                     "0123",
                     map(
                         t,
                         [
-                            "Unreliable|Onbetrouwbaar",
-                            "Questionable|Twijfelachtig",
-                            "Secondary evidence|Secundair bewijs",
-                            "Direct evidence|Direct bewijs",
+                            'library.unreliable',
+                            'library.questionable',
+                            'library.secondary_evidence',
+                            'library.direct_evidence',
                         ],
                     ),
                 )
@@ -237,7 +237,7 @@ class Cite(Entry):
         label(
             self.body,
             t(
-                "A citation records where information came from. Use Research to assess the claim separately.|Een citatie vermeldt de herkomst. Beoordeel de bewering apart in Onderzoek."
+                'library.a_citation_records_where_information_came_from'
             ),
         )
 
@@ -258,32 +258,32 @@ class Document(Entry):
     def __init__(self, w, key="", relocate=False):
         super().__init__(
             w,
-            "Relocate File|Bestand terugvinden"
+            'library.relocate_file'
             if relocate
-            else "Document details|Documentgegevens"
+            else 'library.document_details'
             if key
-            else "Import document|Document importeren",
+            else 'library.import_document',
         )
         self.key = key
         self.file = None
         self.item = item = workspace(self.p.marks)["documents"].get(key, {})
-        g = section(self.body, t("File location|Bestandslocatie"))
+        g = section(self.body, t('library.file_location'))
         self.path = label(
             g,
             str(document_path(self.p, item))
             if item
             else t(
-                "Choose a local image, PDF or text file.|Kies een lokale afbeelding, PDF of tekst."
+                'library.choose_a_local_image_pdf_or_text'
             ),
         )
         self.relocating = relocate
         if not key or relocate:
-            button(g, "Choose file…|Bestand kiezen…", self.pick)
+            button(g, 'library.choose_file', self.pick)
         self.storage = combo(
             g,
             [
-                "Link external file|Extern bestand koppelen",
-                "Copy into project folder|Kopiëren naar projectmap",
+                'library.link_external_file',
+                'library.copy_into_project_folder',
             ],
         )
         self.storage.setCurrentIndex(int(item.get("managed", False)))
@@ -291,24 +291,24 @@ class Document(Entry):
         label(
             g,
             t(
-                "A link needs the original location. A copy travels with the .documents folder beside your project. Originals stay untouched.|Een koppeling gebruikt de originele locatie. Verplaats een kopie samen met de .documents-map naast het project. Originelen blijven intact."
+                'library.a_link_needs_the_original_location_a'
             ),
         )
         self.same = label(g, "", "color:#b77523")
         self.inputs(
             self.body,
             {
-                "title": "Document title|Documenttitel",
-                "description": "Description|Beschrijving",
-                "type": "Document type|Documenttype",
-                "date": "Date|Datum",
+                "title": 'library.document_title',
+                "description": 'assistant.description',
+                "type": 'library.document_type',
+                "date": 'assistant.date',
             },
             item,
         )
         g = section(
             self.body,
             t(
-                "Associated people, families and sources|Gekoppelde personen, gezinnen en bronnen"
+                'library.associated_people_families_and_sources'
             ),
         )
         self.associations = []
@@ -321,12 +321,12 @@ class Document(Entry):
         ]
         for x in item.get("links", []) or [""]:
             self.addlink(x)
-        button(g, "+ Add link|+ Koppeling toevoegen", self.addlink)
+        button(g, 'library.add_link', self.addlink)
         self.inputs(
             self.body,
             {
-                "transcript": "Transcription|Transcriptie",
-                "notes": "Research notes|Onderzoeksnotities",
+                "transcript": 'library.transcription',
+                "notes": 'library.research_notes',
             },
             item,
         )
@@ -339,7 +339,7 @@ class Document(Entry):
             self,
             self.windowTitle(),
             "",
-            "Documents (" + " ".join("*" + x for x in sorted(extensions)) + ")",
+            t("nav.documents")+" (" + " ".join("*" + x for x in sorted(extensions)) + ")",
         )[0]
         if file:
             self.setfile(file)
@@ -356,7 +356,7 @@ class Document(Entry):
             if k != self.key and d["sha"] == sha
         ]
         self.same.setText(
-            t("Identical file already linked · |Identiek bestand al gekoppeld · ")
+            t('library.identical_file_already_linked')
             + join(same)
             if same
             else ""
@@ -365,9 +365,9 @@ class Document(Entry):
     def save(self):
         values = self.values()
         if self.relocating and not self.file:
-            raise ValueError("Choose a replacement location.|Kies de nieuwe locatie.")
+            raise ValueError('library.choose_a_replacement_location')
         if not values["title"].strip():
-            raise ValueError("Enter a title.|Vul een titel in.")
+            raise ValueError('library.enter_a_title')
         values["links"] = list(
             dict.fromkeys(filter(None, map(chosen, self.associations)))
         )
@@ -381,9 +381,9 @@ class Research(Entry):
         task = category == "tasks"
         super().__init__(
             w,
-            "Research task|Onderzoekstaak"
+            'library.research_task'
             if task
-            else "Evidence assessment|Bewijsbeoordeling",
+            else 'library.evidence_assessment',
         )
         self.category = category
         self.key = key
@@ -391,41 +391,41 @@ class Research(Entry):
         g = section(
             self.body,
             t(
-                "Research question|Onderzoeksvraag"
+                'library.research_question'
                 if task
-                else "Assess the evidence independently|Beoordeel het bewijs afzonderlijk"
+                else 'library.assess_the_evidence_independently'
             ),
         )
         self.target = select(
-            pairrow(g, t("Linked to|Gekoppeld aan")),
+            pairrow(g, t('library.linked_to')),
             targets(self.p, self.tree),
             d.get("target", target),
         )
-        self.inputs(g, {"title": "Title|Titel"}, d)
+        self.inputs(g, {"title": 'forms.title'}, d)
         self.status = combo(pairrow(g, "Status"), statuses if task else assessments)
         self.status.setCurrentIndex(d.get("status", 0))
         if task:
             self.priority = combo(
-                pairrow(g, t("Priority|Prioriteit")),
-                ["Low|Laag", "Normal|Normaal", "High|Hoog"],
+                pairrow(g, t('library.priority')),
+                ['library.low', 'library.normal', 'library.high'],
             )
             self.priority.setCurrentIndex(d.get("priority", 1))
             self.inputs(
                 g,
                 {
-                    "description": "Description|Beschrijving",
-                    "notes": "Research notes|Onderzoeksnotities",
-                    "links": "Relevant links|Relevante links",
+                    "description": 'assistant.description',
+                    "notes": 'library.research_notes',
+                    "links": 'library.relevant_links',
                 },
                 d,
             )
             label(
                 g,
-                t("Created|Aangemaakt")
+                t('library.created')
                 + " · "
                 + d.get("created", today())
                 + "      "
-                + t("Completed|Voltooid")
+                + t('archive.completed')
                 + " · "
                 + (d.get("completed") or "—"),
             )
@@ -433,24 +433,24 @@ class Research(Entry):
             self.inputs(
                 g,
                 {
-                    "reason": "Reasoning|Onderbouwing",
-                    "conflict": "Conflicting information|Strijdige informatie",
-                    "date": "Verification date|Controledatum",
-                    "notes": "Researcher notes|Onderzoekersnotities",
+                    "reason": 'library.reasoning',
+                    "conflict": 'library.conflicting_information',
+                    "date": 'library.verification_date',
+                    "notes": 'library.researcher_notes',
                 },
                 d,
             )
         label(
             self.body,
             t(
-                "Saved in the project only. This does not change validation results.|Alleen in het project opgeslagen. Dit verandert geen validatieresultaten."
+                'library.saved_in_the_project_only_this_does'
             ),
         )
 
     def save(self):
         values = self.values()
         if not values["title"].strip():
-            raise ValueError("Enter a title.|Vul een titel in.")
+            raise ValueError('library.enter_a_title')
         values.update(
             status=self.status.currentIndex(),
             target=chosen(self.target),
@@ -478,19 +478,19 @@ class Library:
         self.search = QLineEdit()
         self.search.setPlaceholderText(
             t(
-                "Search titles, people, text and notes…|Zoek titels, personen, tekst en notities…"
+                'library.search_titles_people_text_and_notes'
             )
         )
         bar.addWidget(self.search, 1)
         self.filter = combo(
             bar,
-            ["All|Alles"]
+            ['library.all']
             + {
                 "sources": types,
                 "documents": [
-                    "Managed|Beheerd",
-                    "External|Extern",
-                    "Missing|Ontbreekt",
+                    'library.managed',
+                    'library.external',
+                    'assistant.missing',
                 ],
                 "tasks": statuses,
                 "evidence": assessments,
@@ -499,29 +499,29 @@ class Library:
         )
         tools = row(box)
         if mode == "sources":
-            primary(tools, "+ New source|+ Nieuwe bron", lambda: self.show(Source(w)))
-            button(tools, "Edit source|Bron bewerken", self.edit)
+            primary(tools, 'library.new_source_alt', lambda: self.show(Source(w)))
+            button(tools, 'library.edit_source', self.edit)
             button(
                 tools,
-                "+ Citation|+ Citatie",
+                'library.citation',
                 lambda: self.show(Cite(w, self.selected() or "")),
             )
-            button(tools, "Delete source|Bron verwijderen", self.delete)
+            button(tools, 'library.delete_source', self.delete)
         elif mode == "documents":
             primary(
                 tools,
-                "+ Import document|+ Document importeren",
+                'library.import_document_alt',
                 lambda: self.show(Document(w)),
             )
-            button(tools, "Open viewer|Open viewer", self.edit)
+            button(tools, 'library.open_viewer', self.edit)
             button(
                 tools,
-                "Edit details|Gegevens bewerken",
+                'library.edit_details',
                 lambda: self.selected() and self.show(Document(w, self.selected())),
             )
             button(
                 tools,
-                "Relocate File|Bestand terugvinden",
+                'library.relocate_file',
                 lambda: (
                     self.selected() and self.show(Document(w, self.selected(), True))
                 ),
@@ -530,24 +530,24 @@ class Library:
             label(
                 tools,
                 t(
-                    "Research recommendations are separate from technical errors.|Onderzoeksadviezen staan los van technische fouten."
+                    'library.research_recommendations_are_separate_from_technical_errors'
                 ),
             )
-            button(tools, "Refresh|Vernieuwen", self.populate)
+            button(tools, 'library.refresh', self.populate)
         else:
             primary(
                 tools,
-                "+ New task|+ Nieuwe taak"
+                'library.new_task'
                 if mode == "tasks"
-                else "+ Assess evidence|+ Bewijs beoordelen",
+                else 'library.assess_evidence_alt',
                 lambda: self.show(Research(w, mode)),
             )
-            button(tools, "Edit|Bewerken", self.edit)
+            button(tools, 'library.edit', self.edit)
         tools.addStretch()
         for title, m in (
-            [("Sources|Bronnen", "sources"), ("Source checks|Broncontrole", "checks")]
+            [('nav.sources', "sources"), ('library.source_checks', "checks")]
             if mode in ("sources", "checks")
-            else [("Tasks|Taken", "tasks"), ("Evidence|Bewijs", "evidence")]
+            else [('graph.tasks', "tasks"), ('assistant.evidence', "evidence")]
             if mode != "documents"
             else []
         ):
@@ -558,11 +558,11 @@ class Library:
         self.info = label(box, "")
         if mode == "sources":
             b = row(box)
-            heading(b, t("Citation Manager|Citatiebeheer"))
+            heading(b, t('library.citation_manager'))
             b.addStretch()
-            button(b, "Edit citation|Citatie bewerken", self.editcite)
-            button(b, "Open record|Open vermelding", self.record)
-            button(b, "Assess evidence|Bewijs beoordelen", self.assess)
+            button(b, 'library.edit_citation', self.editcite)
+            button(b, 'library.open_record', self.record)
+            button(b, 'library.assess_evidence', self.assess)
             self.refs = self.grid(box)
             self.refs.doubleClicked.connect(self.editcite)
             self.table.itemSelectionChanged.connect(self.references)
@@ -623,10 +623,10 @@ class Library:
 
         if m == "sources":
             heads = [
-                "Source title|Brontitel",
+                'archive.source_title',
                 "Type",
-                "Repository|Archief",
-                "Reference|Referentie",
+                'assistant.repository',
+                'discoveries.reference',
             ]
             for r in self.tree.kind("SOUR"):
                 v = source_values(self.tree, r)
@@ -641,9 +641,9 @@ class Library:
             heads = [
                 "Document",
                 "Type",
-                "Location|Locatie",
-                "Transcription|Transcriptie",
-                "File|Bestand",
+                'library.location',
+                'library.transcription',
+                'library.file',
             ]
             hashes = [v["sha"] for v in self.data[m].values()]
             for key, d in self.data[m].items():
@@ -655,10 +655,10 @@ class Library:
                         d["title"],
                         d.get("type") or path.suffix,
                         self.filter.itemText(idx),
-                        t("Available|Aanwezig") if d.get("transcript") else "—",
+                        t('library.available') if d.get("transcript") else "—",
                         d.get("filename", path.name)
                         + (
-                            t(" · Identical| · Identiek")
+                            t('library.identical')
                             if hashes.count(d["sha"]) > 1
                             else ""
                         ),
@@ -667,7 +667,7 @@ class Library:
                     d,
                 )
         elif m == "checks":
-            heads = ["Level|Niveau", "Check|Controle", "Record", "Detail"]
+            heads = ['library.level', 'library.check', "Record", "Detail"]
             for level, msg, x, detail in research_checks(self.p, self.tree, events):
                 r = self.tree.find(x)
                 add(
@@ -686,12 +686,12 @@ class Library:
                 )
         else:
             heads = [
-                "Title|Titel",
+                'forms.title',
                 "Status",
-                "Linked to|Gekoppeld aan",
-                "Priority|Prioriteit"
+                'library.linked_to',
+                'library.priority'
                 if m == "tasks"
-                else "Verification date|Controledatum",
+                else 'library.verification_date',
             ]
             for k, d in self.data[m].items():
                 add(
@@ -700,7 +700,7 @@ class Library:
                         d["title"],
                         t((statuses if m == "tasks" else assessments)[d["status"]]),
                         d.get("caption"),
-                        t(["Low|Laag", "Normal|Normaal", "High|Hoog"][d["priority"]])
+                        t(['library.low', 'library.normal', 'library.high'][d["priority"]])
                         if m == "tasks"
                         else d.get("date"),
                     ],
@@ -712,7 +712,7 @@ class Library:
         self.info.setText(
             str(len(rows))
             + "   ·   "
-            + t("Double-click to open|Dubbelklik om te openen")
+            + t('library.double_click_to_open')
         )
         if m == "sources":
             self.references()
@@ -735,17 +735,17 @@ class Library:
         self.fill(
             self.refs,
             [
-                "Record and claim|Vermelding en feit",
-                "Page|Pagina",
-                "Entry|Nummer",
-                "Notes|Notities",
+                'library.record_and_claim',
+                'library.page',
+                'library.entry',
+                'archive.notes',
             ],
             self.cited,
         )
         if x:
             self.info.setText(
                 f"{len(self.cited)} "
-                + t("citations for |citaties voor ")
+                + t('library.citations_for')
                 + name(self.tree, self.tree.find(x))
             )
 
@@ -784,7 +784,7 @@ class Library:
                 self.w,
                 "GeneaCheck",
                 t(
-                    "Remove this source and all its fields?|Deze bron met alle velden verwijderen?"
+                    'library.remove_this_source_and_all_its_fields'
                 ),
             )
             == QMessageBox.Yes
@@ -809,10 +809,10 @@ class Library:
             except Exception as exc:
                 self.info.setText(
                     t(
-                        "Cannot display file. Check its location or format.|Controleer bestandslocatie of indeling."
+                        'library.cannot_display_file_check_its_location_or'
                     )
                     + " "
-                    + str(exc)
+                    + t(str(exc))
                 )
         elif m == "checks":
             x, key = k

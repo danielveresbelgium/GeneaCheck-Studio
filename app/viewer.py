@@ -28,8 +28,8 @@ class Viewer(QDialog):
         heading(top, self.windowTitle()).setWordWrap(False)
         top.addStretch()
         from . import assistant
-        button(top,"AI Research|AI-onderzoek",lambda:assistant.run(self,lambda:assistant.launch(self.window_owner(),doc=self)))
-        button(top, "Full screen|Volledig scherm", self.full)
+        button(top,'nav.ai_research',lambda:assistant.run(self,lambda:assistant.launch(self.window_owner(),doc=self)))
+        button(top, 'viewer.full_screen', self.full)
         QShortcut(QKeySequence("F11"), self, activated=self.full)
         self.split = QSplitter()
         box.addWidget(self.split, 1)
@@ -59,17 +59,17 @@ class Viewer(QDialog):
                 label(bar, " / " + str(len(self.pdf)))
                 button(bar, "›", self.page.stepUp)
                 self.page.valueChanged.connect(self.render)
-                button(bar, "Fit width|Breedte", self.widthFit)
+                button(bar, 'viewer.fit_width', self.widthFit)
             else:
                 self.original = QPixmap(str(path))
                 if self.original.isNull():
-                    raise ValueError("Unreadable image.|Onleesbare afbeelding.")
+                    raise ValueError('viewer.unreadable_image')
                 self.angle = 0
-                button(bar, "Rotate 90°|Draai 90°", self.rotate)
+                button(bar, 'viewer.rotate_90', self.rotate)
             bar.addStretch()
             button(bar, "−", lambda: self.view.zoom(0.82))
             button(bar, "+", lambda: self.view.zoom(1.22))
-            button(bar, "Fit page|Passend", self.view.fit)
+            button(bar, 'viewer.fit_page', self.view.fit)
             button(bar, "100%", self.view.resetTransform)
             self.render()
         self.right = QWidget()
@@ -77,31 +77,31 @@ class Viewer(QDialog):
         self.split.setSizes([800, 400])
         button(
             top,
-            "Transcription panel|Transcriptiepaneel",
+            'viewer.transcription_panel',
             lambda: self.right.setVisible(not self.right.isVisible()),
         )
         pane = QVBoxLayout(self.right)
-        heading(pane, t("Transcription|Transcriptie"))
+        heading(pane, t('library.transcription'))
         label(
             pane,
             t(
-                "Enter the text as written, or import a text file from Scriptum Studio.|Voer tekst in of importeer tekst uit Scriptum Studio."
+                'viewer.enter_the_text_as_written_or_import'
             ),
         )
         self.trans = QPlainTextEdit()
         self.trans.setPlainText(self.doc.get("transcript", ""))
         pane.addWidget(self.trans, 1)
         button(
-            pane, "Import TXT or Markdown|TXT of Markdown importeren", self.importText
+            pane, 'viewer.import_txt_or_markdown', self.importText
         )
         bottom = row(box)
         self.notice = label(bottom, "")
         self.trans.document().modificationChanged.connect(
-            lambda dirty: self.notice.setText(t("Unsaved changes|Niet-opgeslagen wijzigingen") if dirty else "")
+            lambda dirty: self.notice.setText(t('viewer.unsaved_changes') if dirty else "")
         )
         bottom.addStretch()
-        button(bottom, "Close|Sluiten", self.reject)
-        primary(bottom, "Save transcription|Transcriptie opslaan", self.save)
+        button(bottom, 'assistant.close', self.reject)
+        primary(bottom, 'viewer.save_transcription', self.save)
 
     def window_owner(self):
         owner=self.parent()
@@ -157,7 +157,7 @@ class Viewer(QDialog):
 
     def importText(self):
         file = QFileDialog.getOpenFileName(
-            self, t("Import text|Tekst importeren"), "", "Text (*.txt *.md *.markdown)"
+            self, t('viewer.import_text'), "", "Text (*.txt *.md *.markdown)"
         )[0]
         if file:
             data = text_file(file)
@@ -172,10 +172,10 @@ class Viewer(QDialog):
             "documents",
             self.key,
             {"transcript": self.trans.toPlainText()},
-            t("Transcription|Transcriptie") + " · " + self.windowTitle(),
+            t('library.transcription') + " · " + self.windowTitle(),
         )
         self.trans.document().setModified(False)
-        self.notice.setText(t("Saved to project|Opgeslagen in project"))
+        self.notice.setText(t('viewer.saved_to_project'))
 
     def reject(self):
         if (
@@ -183,7 +183,7 @@ class Viewer(QDialog):
             and QMessageBox.question(
                 self,
                 "GeneaCheck",
-                t("Discard unsaved text?|Niet-opgeslagen tekst negeren?"),
+                t('viewer.discard_unsaved_text'),
             )
             != QMessageBox.Yes
         ):

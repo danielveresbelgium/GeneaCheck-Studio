@@ -12,36 +12,36 @@ from .tree import Tree
 from .relations import Families
 
 outcomes = dict(
-    found="Discovery found|Ontdekking gevonden",
-    empty="No results found|Geen resultaten gevonden",
-    insufficient="Insufficient evidence|Onvoldoende bewijs",
-    conflict="Conflicting evidence|Tegenstrijdig bewijs",
-    manual="Manual research required|Handmatig onderzoek nodig",
-    unavailable="Source unavailable|Bron niet beschikbaar",
-    failed="Research failed|Onderzoek mislukt",
-    cancelled="Research cancelled|Onderzoek geannuleerd",
-    filtered="Insufficient evidence|Onvoldoende bewijs",
+    found='discoveries.discovery_found',
+    empty='discoveries.no_results_found',
+    insufficient='discoveries.insufficient_evidence',
+    conflict='discoveries.conflicting_evidence',
+    manual='discoveries.manual_research_required',
+    unavailable='discoveries.source_unavailable',
+    failed='discoveries.research_failed',
+    cancelled='discoveries.research_cancelled',
+    filtered='discoveries.insufficient_evidence',
 )
 statuses = dict(
-    Pending="Pending review|Te beoordelen",
-    Accepted="Accepted|Aanvaard",
-    Rejected="Rejected|Afgewezen",
-    Imported="Imported|Geïmporteerd",
-    Investigate="Investigate further|Verder onderzoeken",
+    Pending='discoveries.pending_review',
+    Accepted='discoveries.accepted',
+    Rejected='discoveries.rejected',
+    Imported='discoveries.imported',
+    Investigate='discoveries.investigate_further',
 )
 methods = dict(
-    index="Open Archives API · index entry retrieved, original not checked|Open Archieven API · indexvermelding opgehaald, origineel niet gecontroleerd",
-    search="Open Archives API · search performed|Open Archieven API · zoekopdracht uitgevoerd",
-    manual="User supplied · access unverified|Aangeleverd door gebruiker · toegang onbevestigd",
-    project="Local project document|Lokaal projectdocument",
-    manual_required="Local data only · no automated access|Alleen lokale gegevens · geen automatische toegang",
-    local="Local project only|Alleen lokaal project",
-    none="No confirmed retrieval|Geen bevestigde opvraging",
+    index='discoveries.open_archives_api_index_entry_retrieved_original',
+    search='discoveries.open_archives_api_search_performed',
+    manual='discoveries.user_supplied_access_unverified',
+    project='discoveries.local_project_document',
+    manual_required='discoveries.local_data_only_no_automated_access',
+    local='discoveries.local_project_only',
+    none='discoveries.no_confirmed_retrieval',
 )
 labels = dict(
     zip(
         r.kinds,
-        "Person|Persoon;Father|Vader;Mother|Moeder;Partner;Child|Kind;Sibling|Broer of zus;Birth|Geboorte;Baptism|Doop;Death|Overlijden;Burial|Begrafenis;Occupation|Beroep;Alternative name|Andere naam;Source citation|Bronvermelding;Conflict;Correction|Correctie;Witness|Getuige;Hypothesis|Hypothese".split(
+        'discoveries.person;discoveries.father;discoveries.mother;common.partner;discoveries.child;discoveries.sibling;assistant.birth;assistant.baptism;assistant.death;assistant.burial;discoveries.occupation;discoveries.alternative_name;discoveries.source_citation;common.conflict;discoveries.correction;discoveries.witness;discoveries.hypothesis'.split(
             ";"
         ),
     )
@@ -49,7 +49,7 @@ labels = dict(
 classes = dict(
     zip(
         r.classes,
-        "Originele historische akte;Transcriptie;Gepubliceerd genealogisch onderzoek;Online stamboom;Onbevestigde secundaire informatie;AI-hypothese".split(
+        'discoveries.original_historical_record;discoveries.historical_record_transcription;discoveries.published_genealogical_research;discoveries.user_created_online_family_tree;discoveries.unverified_secondary_information;discoveries.ai_generated_hypothesis'.split(
             ";"
         ),
     )
@@ -58,13 +58,14 @@ classes = dict(
 
 def classification(e):
     c = e.get("class", "")
-    return t(c + "|" + classes[c]) if c in classes and e.get("text") else "—"
+    return t(classes[c]) if c in classes and e.get("text") else "—"
 
 
 def objective(item):
     from .assistant import goals
 
-    lookup = {x: t(g) for g in goals for x in g.split("|")}
+    from .i18n import legacy
+    lookup = {x: t(g) for g in goals for x in (g,*legacy(g).split("|"))}
     return (
         " · ".join(
             filter(
@@ -138,13 +139,13 @@ def report(tree, families, item):
                 + "<br>"
             )
 
-    section("Researched person|Onderzochte persoon")
-    line("Name|Naam", name(tree, n))
+    section('discoveries.researched_person')
+    line('assistant.name', name(tree, n))
     if n:
         from .ordering import display
 
         line(
-            "Other names|Andere namen",
+            'discoveries.other_names',
             " · ".join(display(a) for a in n.all("NAME")[1:]),
         )
     if n:
@@ -153,50 +154,50 @@ def report(tree, families, item):
         for peer, role, _ in families.relatives(n):
             line(
                 {
-                    "parent": "Parent|Ouder",
+                    "parent": 'discoveries.parent',
                     "partner": "Partner",
-                    "child": "Child|Kind",
-                    "full sibling": "Full sibling|Volle broer of zus",
-                    "half sibling": "Half-sibling|Halfbroer of halfzus",
+                    "child": 'discoveries.child',
+                    "full sibling": 'discoveries.full_sibling',
+                    "half sibling": 'discoveries.half_sibling',
                     "sibling": labels["sibling"],
                 }[role],
                 name(tree, peer),
             )
         for f, child in families.links[n]:
             if not child:
-                line("Marriage|Huwelijk", event(f, "MARR"))
+                line('assistant.marriage', event(f, "MARR"))
     html.append('</td><td width="50%">')
-    section("Research objective|Onderzoeksdoel")
+    section('discoveries.research_objective')
     line("", objective(item))
-    section("Research result|Onderzoeksresultaat")
+    section('discoveries.research_result')
     description = summary(item)
     if x["kind"] in r.kinds[1:6] and x["value"]:
         description = t(
-            "The proposal identifies {person} as a possible relative ({role}).|Het voorstel noemt {person} als mogelijk familielid ({role})."
+            'discoveries.the_proposal_identifies_person_as_a_possible'
         ).format(person=x["value"], role=t(labels[x["kind"]]).lower())
     line(outcomes[result], description if not item.get("operationOutcome") else " ")
     line(
-        "Unsupported hypothesis|Onbevestigde hypothese"
+        'discoveries.unsupported_hypothesis'
         if x["kind"] == "hypothesis"
-        else "AI interpretation|AI-interpretatie",
+        else 'discoveries.ai_interpretation',
         x["interpretation"],
     )
-    line("Missing information|Ontbrekende gegevens", x["missing"])
-    line("Conflicting evidence|Tegenstrijdig bewijs", x["conflict"])
-    line("AI identity assessment|Identiteitsbeoordeling door AI", x["identity"])
-    line("Researcher verification|Verificatie onderzoeker", item.get("verification"))
+    line('discoveries.missing_information', x["missing"])
+    line('discoveries.conflicting_evidence', x["conflict"])
+    line('discoveries.ai_identity_assessment', x["identity"])
+    line('discoveries.researcher_verification', item.get("verification"))
     if n and x["kind"] in r.kinds[:6] and x["value"]:
         hits = r.candidates(tree, x["value"])
         line(
-            "Possible matches|Mogelijke overeenkomsten",
+            'discoveries.possible_matches',
             " · ".join(
                 name(tree, tree.find(ref)) + " " + birth for ref, _, birth in hits
             ),
         )
     html.append("</td></tr><tr><td>")
-    section("Source and evidence|Bron en bewijs")
+    section('discoveries.source_and_evidence')
     line(
-        "Selected website · not proof of access|Gekozen website · geen bewijs van toegang",
+        'discoveries.selected_website_not_proof_of_access',
         " ".join(
             filter(
                 None,
@@ -210,75 +211,75 @@ def report(tree, families, item):
         ),
     )
     line(
-        "Access method|Toegang",
+        'assistant.access_method',
         t(
             methods.get(
                 e.get("method"),
-                "Earlier entry · access unknown|Oudere invoer · toegang onbekend",
+                'discoveries.earlier_entry_access_unknown',
             )
         ),
     )
     if e.get("method") in ("search", "index"):
-        line("API access date|Datum API-toegang", e.get("access"))
-    line("Source|Bron", source(e))
-    line("Research date|Onderzoeksdatum", item.get("researchDate"))
-    line("Record URL|Record-URL", record_url(e))
+        line('discoveries.api_access_date', e.get("access"))
+    line('discoveries.source', source(e))
+    line('discoveries.research_date', item.get("researchDate"))
+    line('assistant.record_url', record_url(e))
     if e.get("method"):
-        line("Repository|Archief", e.get("repository"))
-    line("Reference|Referentie", e.get("reference"))
-    line("Evidence type|Bewijstype", classification(e))
-    line("Excerpt|Fragment", x["quote"] or e.get("text", "")[:600])
+        line('assistant.repository', e.get("repository"))
+    line('discoveries.reference', e.get("reference"))
+    line('discoveries.evidence_type', classification(e))
+    line('discoveries.excerpt', x["quote"] or e.get("text", "")[:600])
     html.append("</td><td>")
-    section("Proposed changes|Voorgestelde wijzigingen")
+    section('discoveries.proposed_changes')
     if item["status"] == "Imported":
-        line("Imported|Geïmporteerd", summary(item))
+        line('discoveries.imported', summary(item))
     elif result == "found" and n and not r.duplicate(tree, families, item):
         line(
-            "New person and relationship|Nieuwe persoon en relatie"
+            'discoveries.new_person_and_relationship'
             if x["kind"] in r.kinds[1:6]
-            else "Addition|Toevoeging",
+            else 'discoveries.addition',
             summary(item),
         )
-        line("New source and citation|Nieuwe bron en verwijzing", source(e))
+        line('discoveries.new_source_and_citation', source(e))
     else:
         if n and result == "found":
-            line("", t("Already recorded.|Al geregistreerd."))
+            line("", t('discoveries.already_recorded'))
         line(
             "",
             t(
-                "No genealogical changes proposed.|Geen genealogische wijzigingen voorgesteld."
+                'discoveries.no_genealogical_changes_proposed'
             ),
         )
-    section("Suggested next steps|Aanbevolen vervolgstappen")
+    section('discoveries.suggested_next_steps')
     if result == "manual":
         line(
             "",
             t(
-                "Search the selected site manually and check the original entry.|Doorzoek de gekozen website handmatig en controleer de originele inschrijving."
+                'discoveries.search_the_selected_site_manually_and_check'
             ),
         )
     elif result in ("cancelled", "failed", "unavailable"):
         line(
             "",
             t(
-                "Check availability and request settings before trying again.|Controleer beschikbaarheid en instellingen voor een nieuwe poging."
+                'discoveries.check_availability_and_request_settings_before_trying'
             ),
         )
     elif result == "empty":
         line(
             "",
             t(
-                "Try historical spellings or a different archive.|Probeer historische schrijfwijzen of een ander archief."
+                'discoveries.try_historical_spellings_or_a_different_archive'
             ),
         )
     elif x["kind"] == "hypothesis" and x["interpretation"]:
-        line("AI suggestion|AI-suggestie", x["interpretation"])
+        line('discoveries.ai_suggestion', x["interpretation"])
     line(
         "",
         t(
-            "Check the original record and verify identity beyond the name.|Controleer het origineel en verifieer de identiteit met meer dan de naam."
+            'discoveries.check_the_original_record_and_verify_identity'
             if result == "found"
-            else "Provide a cited excerpt before importing.|Voeg een fragment met bronvermelding toe vóór import."
+            else 'discoveries.provide_a_cited_excerpt_before_importing'
         ),
     )
     return (
@@ -303,16 +304,16 @@ class Results(QWidget):
         self.search = QLineEdit()
         self.search.setPlaceholderText(
             t(
-                "Search person, objective, source or discovery|Zoek persoon, doel, bron of ontdekking"
+                'discoveries.search_person_objective_source_or_discovery'
             )
         )
         bar.addWidget(self.search, 1)
         self.outcome = combo(
             bar,
-            ["All outcomes|Alle uitkomsten"] + list(dict.fromkeys(outcomes.values())),
+            ['discoveries.all_outcomes'] + list(dict.fromkeys(outcomes.values())),
         )
         self.status = combo(
-            bar, ["All reviews|Alle beoordelingen"] + list(statuses.values())
+            bar, ['discoveries.all_reviews'] + list(statuses.values())
         )
         split = QSplitter(Qt.Vertical)
         box.addWidget(split, 1)
@@ -322,14 +323,14 @@ class Results(QWidget):
             [
                 t(v)
                 for v in [
-                    "Person · years|Persoon · jaren",
-                    "Objective|Doel",
-                    "Discovery|Ontdekking",
-                    "Source|Bron",
-                    "Research date|Onderzoeksdatum",
-                    "Evidence|Bewijs",
-                    "Outcome|Uitkomst",
-                    "Review|Beoordeling",
+                    'discoveries.person_years',
+                    'discoveries.objective',
+                    'discoveries.discovery',
+                    'discoveries.source',
+                    'discoveries.research_date',
+                    'assistant.evidence',
+                    'discoveries.outcome',
+                    'discoveries.review',
                 ]
             ]
         )
@@ -351,7 +352,7 @@ class Results(QWidget):
         split.addWidget(self.detail)
         split.setSizes([185, 390])
         self.advanced = QCheckBox(
-            t("Advanced technical details|Geavanceerde technische details")
+            t('discoveries.advanced_technical_details')
         )
         box.addWidget(self.advanced)
         self.raw = QPlainTextEdit()
@@ -460,7 +461,7 @@ class Results(QWidget):
                 + json.dumps(
                     dict(
                         result=item,
-                        validation=r.grade(item),
+                        validation=t(r.grade(item)),
                         checks=[v for v in self.p.results if n and v[1] == n.i],
                     ),
                     ensure_ascii=False,
@@ -470,9 +471,9 @@ class Results(QWidget):
         else:
             self.detail.setPlainText(
                 t(
-                    "Select a result or adjust the filters.|Selecteer een resultaat of pas de filters aan."
+                    'discoveries.select_a_result_or_adjust_the_filters'
                     if self.rows
-                    else "No results yet. Start AI Research to review evidence here.|Nog geen resultaten. Start AI-onderzoek om hier bewijs te beoordelen."
+                    else 'discoveries.no_results_yet_start_ai_research_to'
                 )
             )
 

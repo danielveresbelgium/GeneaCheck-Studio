@@ -13,16 +13,20 @@ from app.ui import (
 
 
 def error(kind, value, tb):
-    message = str(value) or kind.__name__
+    message = t(str(value)) or kind.__name__
     if isinstance(value, FileExistsError):
         message = t(
-            "This name is already in use. Choose a new file name.|Deze naam is al in gebruik. Kies een nieuwe bestandsnaam."
+            'main.this_name_is_already_in_use_choose'
         )
     if isinstance(value, UnicodeError):
         message = t(
-            "The file encoding cannot represent this text. Check the original file and the characters you entered.|Controleer de tekencodering en ingevoerde tekens."
+            'main.the_file_encoding_cannot_represent_this_text'
         )
-    QMessageBox.critical(None, "GeneaCheck Studio", message)
+    box = QMessageBox(QMessageBox.Critical, "GeneaCheck Studio","")
+    from PySide6.QtCore import Qt
+    box.setTextFormat(Qt.PlainText)
+    box.setText(message)
+    box.exec()
 
 
 def smoke(window):
@@ -162,11 +166,34 @@ if __name__ == "__main__":
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("GeneaCheck.Studio")
     app = QApplication(sys.argv)
     app.setWindowIcon(QIcon(str(Path(__file__).parent / "assets" / "geneacheck.ico")))
+    from PySide6.QtCore import QTranslator
+    class Buttons(QTranslator):
+        def isEmpty(self):
+            return False
+
+        def translate(self, context, source, disambiguation=None, n=-1):
+            if context in ("QPlatformTheme", "QDialogButtonBox", "QMessageBox"):
+                plain = source.replace("&","")
+                if plain in ("Yes","No","OK","Apply","Cancel","Save","Open","Delete","Close"):
+                    return t(plain)
+            return None
+
+    buttons = Buttons(app)
+    app.installTranslator(buttons)
     app.setApplicationName("GeneaCheck Studio")
     app.setStyle("Fusion")
     sys.excepthook = error
     window = Window()
     window.show()
+    if len(sys.argv)==3 and sys.argv[1]=="--project-check":
+        from app.project_checks import exercise
+        try:
+            exercise(window, Path(sys.argv[2]))
+        except BaseException:
+            import traceback
+            Path(sys.argv[2],"failure.txt").write_text(traceback.format_exc(),encoding="utf8")
+            sys.exit(1)
+        sys.exit(0)
     if len(sys.argv)==3 and sys.argv[1]=="--review-check":
         from app.review_checks import exercise
         sys.excepthook=sys.__excepthook__

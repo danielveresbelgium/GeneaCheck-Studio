@@ -1,5 +1,6 @@
 """Lossless editable projection of the current revision."""
 
+from .i18n import reference
 from collections import defaultdict
 import re
 from .core import Line, parse
@@ -72,7 +73,7 @@ class Node:
                 body = l.body
             else:
                 if "\r" in n.value or "\n" in n.value:
-                    raise ValueError("Use a single line.")
+                    raise ValueError(reference('message.use_a_single_line'))
                 body = l.body[: len(l.body) - len(l.value)].rstrip() + (
                     " " + n.value if n.value else ""
                 )
@@ -107,7 +108,7 @@ class Tree:
             for j, (v, e) in enumerate(lines)
         )
         if len(parse(s)) != len(self.roots):
-            raise ValueError("Record boundary")
+            raise ValueError(reference('widgets.record_boundary'))
         return s
 
     def find(self, x):
@@ -121,7 +122,7 @@ class Tree:
         """links = ordered (role, person reference, pedigree or None)."""
         if self.find(f.id) != f:
             raise ValueError(
-                "The family needs a unique reference.|Het gezin heeft een unieke verwijzing nodig."
+                reference('tree.the_family_needs_a_unique_reference')
             )
         from .kinship import repeats
 
@@ -129,7 +130,7 @@ class Tree:
             x == f.id for p in self.kind("INDI") for _, x in repeats(p)
         ):
             raise ValueError(
-                "Review repeated family links first.|Controleer eerst de dubbele gezinskoppelingen."
+                reference('tree.review_repeated_family_links_first')
             )
         old = [n for n in f.kids if n.tag in ("HUSB", "WIFE", "CHIL")]
         new = [x for _, x, _ in links]
@@ -137,12 +138,12 @@ class Tree:
             sum(k == role for k, _, _ in links) > 1 for role in ["HUSB", "WIFE"]
         ):
             raise ValueError(
-                "Choose distinct people for each role.|Kies verschillende personen per rol."
+                reference('tree.choose_distinct_people_for_each_role')
             )
         for x in new:
             if not self.find(x) or self.find(x).tag != "INDI":
                 raise ValueError(
-                    "Choose a person from the list.|Kies iemand uit de lijst."
+                    reference('tree.choose_a_person_from_the_list')
                 )
         before = self.edges()
         wanted = {(k, x) for k, x, _ in links}
@@ -163,7 +164,7 @@ class Tree:
                 if key not in reverse and key not in previous:
                     continue
                 if refs and self.find(person.id) != person:
-                    raise ValueError("Ambiguous family member.|Onduidelijk gezinslid.")
+                    raise ValueError(reference('tree.ambiguous_family_member'))
                 if key not in reverse:
                     for n in refs:
                         self.unlink(person, n)
@@ -181,7 +182,7 @@ class Tree:
                 x = stack.pop()
                 if x == parent:
                     raise ValueError(
-                        "This would make someone their own ancestor.|Dit maakt iemand een eigen voorouder."
+                        reference('tree.this_would_make_someone_their_own_ancestor')
                     )
                 if x not in seen:
                     seen.add(x)
@@ -190,7 +191,7 @@ class Tree:
     def unlink(self, owner, n):
         if any(c.tag != "PEDI" or c.kids for c in n.kids):
             raise ValueError(
-                "This link contains extra details. Review them in the advanced editor first.|Deze koppeling bevat extra gegevens. Bekijk de geavanceerde editor."
+                reference('tree.this_link_contains_extra_details_review_them')
             )
         owner.kids.remove(n)
 

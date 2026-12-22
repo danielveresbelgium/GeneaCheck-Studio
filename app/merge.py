@@ -1,5 +1,6 @@
 """Pure merge proposals. A confirmed proposal is rebuilt before the transaction."""
 
+from .i18n import reference
 from collections import Counter, defaultdict
 from copy import deepcopy
 from datetime import datetime
@@ -59,7 +60,7 @@ class Plan:
         self.people = [tree.find(x) for x in self.ids]
         require(
             a != b and all(r and r.tag == "INDI" for r in self.people),
-            "Choose two distinct people with unique references.|Kies twee verschillende personen met unieke verwijzingen.",
+            reference('merge.choose_two_distinct_people_with_unique_references'),
         )
         self.fields = {}
         left, right = self.people
@@ -88,7 +89,7 @@ class Plan:
         p = self.p
         require(
             p.head == self.head and keep in self.ids,
-            "Reopen comparison.|Open de vergelijking opnieuw.",
+            reference('merge.reopen_comparison'),
         )
         tree = Tree(p)
         drop = next(x for x in self.ids if x != keep)
@@ -96,12 +97,12 @@ class Plan:
         target, other = tree.find(keep), tree.find(drop)
         require(
             not path(tree.edges(), keep, drop) and not path(tree.edges(), drop, keep),
-            "An ancestor and descendant cannot be merged.|Een voorouder en afstammeling kunnen niet worden samengevoegd.",
+            reference('merge.an_ancestor_and_descendant_cannot_be_merged'),
         )
         for r in (a, b):
             require(
                 all(n.line.level >= 0 and not n.id for n in list(r.walk())[1:]),
-                "Malformed person structure.|Beschadigde persoonsstructuur.",
+                reference('merge.malformed_person_structure'),
             )
             for n in r.kids:
                 if n.tag.startswith("_") and (a if r == b else b).get(n.tag):
@@ -110,13 +111,13 @@ class Plan:
                             fingerprint(n) == fingerprint(z)
                             for z in (a if r == b else b).all(n.tag)
                         ),
-                        "Conflicting custom fields require expert review.|Afwijkende aangepaste velden vereisen beoordeling.",
+                        reference('merge.conflicting_custom_fields_require_expert_review'),
                     )
         for record in p.rs:
             for l in record:
                 if l.level < 0 and drop in l.body:
                     raise ValueError(
-                        "Unreadable reference in a damaged line.|Onleesbare verwijzing in beschadigde regel."
+                        reference('merge.unreadable_reference_in_a_damaged_line')
                     )
         self.loss = []
         self.updates = []
@@ -127,13 +128,13 @@ class Plan:
             ch = choices.get(key)
             require(
                 ch and ch[0] in ("A", "B", "manual", "both"),
-                "Choose a value for every conflict.|Maak voor elk verschil een keuze.",
+                reference('merge.choose_a_value_for_every_conflict'),
             )
             k, sub = key
             if ch[0] == "both":
                 require(
                     k not in ("SEX",),
-                    "Only one sex value is supported.|Eén geslachtswaarde is toegestaan.",
+                    reference('merge.only_one_sex_value_is_supported'),
                 )
                 both.add(k)
                 value = "both"
@@ -141,18 +142,18 @@ class Plan:
                 value = x if ch[0] == "A" else y if ch[0] == "B" else ch[1].strip()
                 require(
                     value and not re.search(r"[\r\n\x00]", value),
-                    "Enter a verified value.|Vul een gecontroleerde waarde in.",
+                    reference('merge.enter_a_verified_value'),
                 )
                 if k == "SEX":
                     require(
                         value in ("M", "F", "X", "U"),
-                        "Select a valid sex value.|Kies een geldige waarde.",
+                        reference('merge.select_a_valid_sex_value'),
                     )
             self.selected[".".join(key)] = [ch[0], value]
         for k in both:
             require(
                 all(choices[key][0] == "both" for key in self.fields if key[0] == k),
-                "Preserve both complete events or choose individual values.|Behoud beide volledige gebeurtenissen of kies afzonderlijke waarden.",
+                reference('merge.preserve_both_complete_events_or_choose_individual'),
             )
 
         def reconcile(x, y, k, sub=""):
@@ -164,7 +165,7 @@ class Plan:
                 and x.value != y.value
                 and field not in self.fields
             ):
-                raise ValueError("Incompatible details.|Onverenigbare gegevens.")
+                raise ValueError(reference('merge.incompatible_details'))
             if field in self.fields:
                 value = self.selected[".".join(field)][1]
                 for old in self.fields[field]:
@@ -178,7 +179,7 @@ class Plan:
                 if not sub and child.tag in ("DATE", "PLAC") and existing:
                     require(
                         len(x.all(child.tag)) == len(y.all(child.tag)) == 1,
-                        "Repeated date or place needs expert review.|Herhaalde datum of plaats vereist beoordeling.",
+                        reference('merge.repeated_date_or_place_needs_expert_review'),
                     )
                     reconcile(existing, child, k, child.tag)
                 elif (
@@ -202,12 +203,12 @@ class Plan:
                     and fingerprint(existing) != fingerprint(child)
                 ):
                     raise ValueError(
-                        "Incompatible details. Preserve both complete entries or review them first.|Onverenigbare details. Bewaar beide of controleer ze eerst."
+                        reference('merge.incompatible_details_preserve_both_complete_entries_or')
                     )
                 elif not any(fingerprint(child) == fingerprint(z) for z in x.kids):
                     require(
                         not (child.tag.startswith("_") and existing),
-                        "Conflicting custom details.|Strijdige aangepaste gegevens.",
+                        reference('merge.conflicting_custom_details'),
                     )
                     x.kids.append(child)
 
@@ -254,13 +255,13 @@ class Plan:
                 and fingerprint(n) != fingerprint(match)
             ):
                 raise ValueError(
-                    "Conflicting administrative metadata.|Strijdige administratieve gegevens."
+                    reference('merge.conflicting_administrative_metadata')
                 )
             elif not any(fingerprint(n) == fingerprint(z) for z in originals):
                 target.kids.append(n)
         require(
             not any(n.value == keep for n in target.walk()),
-            "A link would point back to the same person.|Een koppeling zou naar dezelfde persoon wijzen.",
+            reference('merge.a_link_would_point_back_to_the'),
         )
         touched = set()
         for r in tree.roots:
@@ -271,7 +272,7 @@ class Plan:
                     continue
                 require(
                     n.value == drop,
-                    "A reference is embedded in text. Review it before merging.|Een verwijzing staat in vrije tekst. Controleer deze eerst.",
+                    reference('merge.a_reference_is_embedded_in_text_review'),
                 )
                 require(
                     n.tag
@@ -286,11 +287,11 @@ class Plan:
                         "CONT",
                         "CONC",
                     ),
-                    "Uncertain text reference.|Onduidelijke tekstverwijzing.",
+                    reference('merge.uncertain_text_reference'),
                 )
                 require(
                     r != target,
-                    "A link would point back to the same person.|Een koppeling zou naar dezelfde persoon wijzen.",
+                    reference('merge.a_link_would_point_back_to_the'),
                 )
                 self.updates.append((r.id or r.tag, n.tag, drop, keep))
                 n.value = keep
@@ -305,7 +306,7 @@ class Plan:
             if roles:
                 require(
                     len(set(roles)) == 1,
-                    "Two family roles would become one person.|Twee gezinsrollen zouden één persoon worden.",
+                    reference('merge.two_family_roles_would_become_one_person'),
                 )
                 touched.add(f)
         for link in target.kids:
@@ -313,7 +314,7 @@ class Plan:
                 f = tree.find(link.value)
                 require(
                     f and f.tag == "FAM",
-                    "A family reference cannot be verified.|Een gezinskoppeling is niet controleerbaar.",
+                    reference('merge.a_family_reference_cannot_be_verified'),
                 )
                 touched.add(f)
 
@@ -333,7 +334,7 @@ class Plan:
         for f in sorted(touched, key=lambda f: f.i):
             require(
                 tree.find(f.id) == f,
-                "Family reference is ambiguous.|Gezinsverwijzing is dubbelzinnig.",
+                reference('merge.family_reference_is_ambiguous'),
             )
             unique(f, ["HUSB", "WIFE", "CHIL"])
             self.families.append(f.id)
@@ -342,7 +343,7 @@ class Plan:
                 exists = any(n.value == f.id for n in target.all(tag))
                 require(
                     not exists or wanted,
-                    "Repair a one-sided family link first.|Herstel eerst een eenzijdige koppeling.",
+                    reference('merge.repair_a_one_sided_family_link_first'),
                 )
                 if wanted and not exists:
                     target.add(tag, f.id)
@@ -351,26 +352,26 @@ class Plan:
             all(
                 drop not in n.value for r in tree.roots if r != other for n in r.walk()
             ),
-            "Unresolved reference.|Onopgeloste verwijzing.",
+            reference('merge.unresolved_reference'),
         )
         tree.roots.remove(other)
         self.text = tree.text()
         require(
             version(self.text) == version(p.s)
             and decode(p.bom + self.text.encode(p.codec))[0] == self.text,
-            "Encoding or version changed.|Codering of versie gewijzigd.",
+            reference('merge.encoding_or_version_changed'),
         )
         records = parse(self.text)
         require(
             len(records) == len(p.rs) - 1
             and not any(l.value == drop or l.id == drop for r in records for l in r),
-            "Reference check failed.|Controle van verwijzingen mislukt.",
+            reference('merge.reference_check_failed'),
         )
         self.results = check(records, p.settings)
         extra = critical(records, self.results) - critical(p.rs, p.results)
         require(
             not extra,
-            "The merge introduces a new error. Correct the conflict first.|De samenvoeging veroorzaakt een nieuwe fout.",
+            reference('merge.the_merge_introduces_a_new_error_correct'),
         )
         self.keep = keep
         self.drop = drop
@@ -381,11 +382,11 @@ class Plan:
     def commit(self, confirmed=False):
         require(
             confirmed and self.ready,
-            "Explicit confirmation required.|Bevestiging vereist.",
+            reference('merge.explicit_confirmation_required'),
         )
         old = self.text
         self.preview(self.keep, self.choices)
-        require(old == self.text, "Preview changed.|Voorbeeld gewijzigd.")
+        require(old == self.text, reference('merge.preview_changed'))
         p = self.p
         audit = dict(
             time=datetime.now().isoformat(timespec="seconds"),
@@ -434,11 +435,12 @@ class Plan:
             self.text,
             marks,
             verify=self.verify,
+            critical="merge",
         )
         self.ready = False
 
     def verify(self, s):
         require(
             s == self.text and check(parse(s), self.p.settings) == self.results,
-            "Merge verification failed.|Samenvoegcontrole mislukt.",
+            reference('merge.merge_verification_failed'),
         )

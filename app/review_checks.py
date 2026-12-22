@@ -70,7 +70,7 @@ def exercise(w, folder):
 
         def snap(widget, key):
             w.location.setText(
-                widgets.t("Fictional example|Fictief voorbeeld") + " · review.gcs"
+                widgets.t("Fictional example") + " · review.gcs"
             )
             app.processEvents()
             if not widget.grab().save(str(folder / (key + ".png"))):

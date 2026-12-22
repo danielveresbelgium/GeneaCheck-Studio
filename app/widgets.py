@@ -20,7 +20,8 @@ nl = False
 
 
 def t(s):
-    return s.split("|")[int(nl)] if "|" in s else s
+    from . import i18n
+    return i18n.translate(s, "nl" if nl else i18n.current if i18n.current != "nl" else "en")
 
 
 def button(layout, s, fn):
@@ -45,8 +46,8 @@ def combo(layout, values):
 
 def confirm(d, layout, fn):
     b = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
-    b.button(QDialogButtonBox.Save).setText(t("Save|Opslaan"))
-    b.button(QDialogButtonBox.Cancel).setText(t("Cancel|Annuleren"))
+    b.button(QDialogButtonBox.Save).setText(t('widgets.save'))
+    b.button(QDialogButtonBox.Cancel).setText(t('assistant.cancel'))
     b.accepted.connect(fn)
     b.rejected.connect(d.reject)
     layout.addWidget(b)
@@ -89,22 +90,22 @@ class Editor(QDialog):
         self.end = next((l.end for l in r if l.end), "\r\n")
         self.resize(880, 650)
         self.setWindowTitle(
-            f"{r[0].id}  {r.label()}  ·  " + t("Record editor|Record bewerken")
+            f"{r[0].id}  {r.label()}  ·  " + t('widgets.record_editor')
         )
         box = QVBoxLayout(self)
         box.addWidget(
             QLabel(
                 t(
-                    "Select a field. Edit its full line or add a child under the selected field.|Kies een veld. Bewerk de hele regel of voeg een subveld toe onder de selectie."
+                    'widgets.select_a_field_edit_its_full_line'
                 )
             )
         )
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels([t("Field|Veld"), t("Value|Waarde")])
+        self.tree.setHeaderLabels([t('tables.field'), t('assistant.value')])
         box.addWidget(self.tree)
         self.tree.setColumnWidth(0, 250)
         fields = row(box)
-        fields.addWidget(QLabel(t("Value|Waarde")))
+        fields.addWidget(QLabel(t('assistant.value')))
         self.direct = QLineEdit()
         fields.addWidget(self.direct, 1)
         self.direct.textEdited.connect(self.directEdit)
@@ -119,12 +120,12 @@ class Editor(QDialog):
         self.value.setEditable(True)
         self.value.setMinimumWidth(210)
         self.tag.currentTextChanged.connect(self.options)
-        button(bar, "+ Child field|+ Subveld", self.add)
-        button(bar, "Remove branch|Tak verwijderen", self.remove)
+        button(bar, 'widgets.child_field', self.add)
+        button(bar, 'widgets.remove_branch', self.remove)
         box.addWidget(
             QLabel(
                 t(
-                    "Family links require editing both records. Validation checks the reverse link.|Pas familiekoppelingen in beide records aan. De controle toetst de terugverwijzing."
+                    'widgets.family_links_require_editing_both_records_validation'
                 )
             )
         )
@@ -229,7 +230,7 @@ class Editor(QDialog):
                 self,
                 "GeneaCheck",
                 t(
-                    "Delete selected field and descendants?|Gekozen veld en alle subvelden verwijderen?"
+                    'widgets.delete_selected_field_and_descendants'
                 ),
             )
             == QMessageBox.Yes
@@ -242,6 +243,6 @@ class Editor(QDialog):
         s = replace(self.p.rs, self.i, "".join(l.raw for l in self.lines))
         if s != self.p.s:
             if len(parse(s)) != len(self.p.rs):
-                raise ValueError("Record boundary / Recordgrens")
+                raise ValueError('widgets.record_boundary')
             self.p.change(self.lines[0].body, s)
         self.accept()

@@ -1,3 +1,4 @@
+from .i18n import reference
 from collections import defaultdict, Counter
 
 
@@ -18,7 +19,7 @@ def consolidate(tree, r, k, x):
 
     nodes = [n for n in r.all(k) if n.value == x]
     if len(nodes) < 2 or not tree.find(x):
-        raise ValueError("Ambiguous link.|Onduidelijke koppeling.")
+        raise ValueError(reference('kinship.ambiguous_link'))
     base = nodes[0]
     for node in nodes[1:]:
         for child in node.kids:
@@ -28,7 +29,7 @@ def consolidate(tree, r, k, x):
                 child.tag
             ):
                 raise ValueError(
-                    "Different annotations require individual review.|Verschillende toelichtingen vereisen afzonderlijke controle."
+                    reference('kinship.different_annotations_require_individual_review')
                 )
             base.kids.append(child)
         r.kids.remove(node)

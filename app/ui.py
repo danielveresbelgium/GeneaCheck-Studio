@@ -12,19 +12,28 @@ from .library import Library
 from .ordering import fold, ordered, key as record_key
 
 from . import assistant
-VERSION = "0.7.2"
-pages.extend(["Documents|Documenten", "Research|Onderzoek"])
-pages.extend(["AI Research|AI-onderzoek","Discoveries|Ontdekkingen"])
+from . import VERSION, management, i18n
+from PySide6.QtCore import QTimer
+pages.extend(['nav.documents', 'nav.research'])
+pages.extend(['nav.ai_research','nav.discoveries'])
 steps = [
-    "Open your family tree.|Open je stamboom.",
-    "Run genealogy checks.|Voer controles uit.",
-    "Review the findings.|Bekijk de bevindingen.",
-    "Correct the information or record your decision.|Corrigeer gegevens of leg je besluit vast.",
-    "Export your updated family tree.|Exporteer je bijgewerkte stamboom.",
+    'ui.open_your_family_tree',
+    'ui.run_genealogy_checks',
+    'ui.review_the_findings',
+    'ui.correct_the_information_or_record_your_decision',
+    'ui.export_your_updated_family_tree',
 ]
-openTree = "Open a GEDCOM file|GEDCOM-bestand openen"
-openExisting = "Open an existing project|Bestaand project openen"
-example = "Try an example project|Voorbeeldproject proberen"
+openTree = 'ui.open_a_gedcom_file'
+openExisting = 'ui.open_an_existing_project'
+example = 'ui.try_an_example_project'
+
+
+def history_label(desc):
+    prefix,sep,subject = desc.partition(" · ")
+    if prefix in ("Source","Citation","Remove source","Merge","Document","Research review","Import",
+                  "Reviewed evidence import","Delete research results","New Project"):
+        return t(prefix)+sep+subject
+    return desc
 
 
 def icon(code):
@@ -47,7 +56,10 @@ class Window(QMainWindow):
     def __init__(self):
         super().__init__()
         self.cfg = QSettings("GeneaCheck", "Studio")
-        widgets.nl = self.cfg.value("language020", "EN") == "NL"
+        widgets.nl = i18n.select(self.cfg.value("language020","en"))
+        self.clock = QTimer(self)
+        self.clock.timeout.connect(lambda:management.scheduled(self))
+        self.clock.start(60000)
         self.dark = self.cfg.value("dark", "0") == "1"
         self.resize(1300, 810)
         self.p = None
@@ -74,14 +86,16 @@ class Window(QMainWindow):
         )
 
         self.menuBar().clear()
+        self.fileMenu = file = self.menuBar().addMenu(t('library.file'))
+        file.addAction(t('project.new'),self.newProject).setShortcut("Ctrl+N")
         if self.p:
-            research = self.menuBar().addMenu(t("AI Research|AI-onderzoek"))
-            research.addAction(t("Research selection|Selectie onderzoeken"),lambda: assistant.run(self,lambda:assistant.launch(self,assistant.selected_person(self))))
+            research = self.menuBar().addMenu(t('nav.ai_research'))
+            research.addAction(t('ui.research_selection'),lambda: assistant.run(self,lambda:assistant.launch(self,assistant.selected_person(self))))
             research.addAction(t(pages[12]),lambda:assistant.discover(self))
-        help = self.menuBar().addMenu(t("Help|Hulp"))
-        help.addAction(t("User guide|Handleiding"), self.help)
+        help = self.menuBar().addMenu(t('ui.help'))
+        help.addAction(t('ui.user_guide'), self.help)
         help.addAction(
-            t("Advanced GEDCOM Editor|Geavanceerde GEDCOM-editor"), self.advanced
+            t('forms.advanced_gedcom_editor'), self.advanced
         ).setEnabled(bool(self.p))
         w = QWidget()
         self.setCentralWidget(w)
@@ -93,28 +107,29 @@ class Window(QMainWindow):
             QLabel('<h2>GeneaCheck <span style="color:#17a48e">Studio</span></h2>')
         )
         bar.addStretch()
-        button(bar, "Open GEDCOM|GEDCOM openen", self.importFile).setToolTip(
+        button(bar,'project.new',self.newProject)
+        button(bar, 'ui.open_gedcom', self.importFile).setToolTip(
             t(openTree)
         )
-        button(bar, "Open project|Project openen", self.openFile).setToolTip(
+        button(bar, 'ui.open_project', self.openFile).setToolTip(
             t(openExisting)
         )
         if self.p:
-            primary(bar, "Run checks|Controleren", self.run)
-            button(bar, "Undo|Herstel", lambda: self.step(-1))
-            button(bar, "Redo|Opnieuw", lambda: self.step(1))
+            primary(bar, 'ui.run_checks', self.run)
             button(
                 bar,
-                "Export && Reports|Export en rapporten",
+                'ui.export_reports',
                 lambda: ExportDialog(self).exec(),
             )
             project = row(layout)
             self.saveButton = button(
-                project, "Save Project|Project opslaan", self.saveProject
+                project, 'project.save', self.saveProject
             )
             self.saveAsButton = button(
-                project, "Save Project As…|Project opslaan als…", self.saveProjectAs
+                project, 'ui.save_project_as', self.saveProjectAs
             )
+            button(project, 'ui.undo', lambda: self.step(-1))
+            button(project, 'ui.redo', lambda: self.step(1))
             for control, shortcut in [
                 (self.saveButton, "Ctrl+S"),
                 (self.saveAsButton, "Ctrl+Shift+S"),
@@ -123,7 +138,7 @@ class Window(QMainWindow):
                 control.setToolTip(shortcut)
             location = str(self.p.path.absolute())
             self.location = QLabel(
-                t("Auto-save on|Automatisch opslaan aan")
+                t('ui.auto_save_on')
                 + " · "
                 + self.p.path.name
                 + " · "
@@ -169,7 +184,7 @@ class Window(QMainWindow):
             it = QListWidgetItem(icon(code), "  " + t(pages[j]), self.nav)
             if not self.p and j not in (0, 7):
                 it.setFlags(Qt.NoItemFlags)
-                it.setToolTip(t("Open a tree to begin|Open eerst een stamboom"))
+                it.setToolTip(t('ui.open_a_tree_to_begin'))
         # Preserve stable page numbers for shortcuts, history and graph actions.
         self.nav.item(7).setHidden(True)
         self.settingsButton = QPushButton(icon(0xE713), "  " + t(pages[7]))
@@ -190,24 +205,29 @@ class Window(QMainWindow):
         self.nav.currentRowChanged.connect(self.render)
         self.nav.setCurrentRow(page)
 
+    def newProject(self):
+        dialog = management.NewProject(self)
+        if dialog.exec():
+            self.select(dialog.project)
+
     def theme(self):
         self.dark = not self.dark
         self.cfg.setValue("dark", str(int(self.dark)))
         self.build(self.nav.currentRow())
 
-    def language(self):
-        widgets.nl = not widgets.nl
-        self.cfg.setValue("language020", "NL" if widgets.nl else "EN")
+    def language(self, code=None):
+        widgets.nl = i18n.select(code or ("en" if widgets.nl else "nl"))
+        self.cfg.setValue("language020", i18n.current.upper())
         self.build(self.nav.currentRow())
 
     def help(self):
         QMessageBox.information(
             self,
-            t("User guide|Handleiding"),
+            t('ui.user_guide'),
             "\n".join(f"{j + 1}. " + t(s) for j, s in enumerate(steps))
             + "\n\n"
             + t(
-                "Open a file and choose a new project name. Checks run automatically. Select Review Issue to compare evidence. Use Validate Changes for a preview, then Save Changes. Use Families to link people by name. Undo reverses a whole save. Export creates a new file. See USER_GUIDE.md for more.|Open een bestand en kies een nieuwe projectnaam. Controles starten automatisch. Bekijk een melding, controleer je wijzigingen en sla op. Koppel personen via Families. Herstel draait een opslagactie terug. Export maakt een nieuw bestand."
+                'ui.open_a_file_and_choose_a_new'
             ),
         )
 
@@ -215,12 +235,12 @@ class Window(QMainWindow):
         if not self.p:
             return
         d = QDialog(self)
-        d.setWindowTitle("Advanced GEDCOM Editor")
+        d.setWindowTitle(t("Advanced GEDCOM Editor"))
         box = QVBoxLayout(d)
         c = combo(box, [])
         for r in self.tree.roots:
             c.addItem(join([r.tag, r.id, name(self.tree, r)]))
-        button(box, "Open|Openen", d.accept)
+        button(box, 'ui.open', d.accept)
         if d.exec() and Editor(self, c.currentIndex()).exec():
             self.refresh()
 
@@ -244,7 +264,7 @@ class Window(QMainWindow):
     def run(self):
         self.p.load()
         self.render(0) if self.nav.currentRow() == 0 else self.nav.setCurrentRow(0)
-        self.statusBar().showMessage(t("Checks complete|Controles voltooid"), 4000)
+        self.statusBar().showMessage(t('ui.checks_complete'), 4000)
 
     def render(self, page):
         if self.host.count():
@@ -268,43 +288,47 @@ class Window(QMainWindow):
             self.rendered = p.head
         if page in (11,12) and p:
             heading(box,t(pages[page]))
-            label(box,t("Review evidence before adding facts. External searches require approval.|Controleer het bewijs. Bevestig elke externe zoekactie."))
-            primary(box,"AI Research Assistant|AI-onderzoeksassistent",lambda:assistant.run(self,lambda:assistant.launch(self)))
-            button(box,"Research Discoveries|Onderzoeksvoorstellen",lambda:assistant.discover(self))
+            label(box,t('ui.review_evidence_before_adding_facts_external_searches'))
+            primary(box,'assistant.ai_research_assistant',lambda:assistant.run(self,lambda:assistant.launch(self)))
+            button(box,'assistant.research_discoveries',lambda:assistant.discover(self))
             self.discoveries=assistant.workspace(self,panel,box)
             return
         if page == 7:
+            box = scroll(box)
             heading(box, t(pages[7]))
             controls=row(box)
-            button(controls,"AI Providers|AI-providers",lambda:assistant.Manager(self).exec())
-            button(controls,"Research Sources|Onderzoeksbronnen",lambda:assistant.Manager(self,False).exec())
-            g = section(box, t("Appearance|Weergave"))
-            bar = pairrow(g, t("Language|Taal"))
-            c = combo(bar, ["English", "Nederlands"])
-            c.setCurrentIndex(int(widgets.nl))
-            c.activated.connect(
-                lambda j: self.language() if j != int(widgets.nl) else None
-            )
+            button(controls,'assistant.ai_providers',lambda:assistant.Manager(self).exec())
+            button(controls,'assistant.research_sources',lambda:assistant.Manager(self,False).exec())
+            g = section(box, t('ui.appearance'))
+            bar = pairrow(g, t('ui.language'))
+            codes = list(i18n.catalogs)
+            c = QComboBox()
+            bar.addWidget(c)
+            c.addItems([i18n.catalogs[k]["_meta"]["name"] for k in codes])
+            c.setCurrentIndex(codes.index(i18n.current))
+            c.activated.connect(lambda j:self.language(codes[j]))
+            button(bar,'ui.translation_folder',lambda:management.open_folder(i18n.ROOT))
+            management.settings(self,box)
             button(
                 g,
-                "Use light theme|Licht thema"
+                'ui.use_light_theme'
                 if self.dark
-                else "Use dark theme|Donker thema",
+                else 'ui.use_dark_theme',
                 self.theme,
             )
             if p:
-                g = section(box, t("Current project|Huidig project"))
+                g = section(box, t('ui.current_project'))
                 button(
-                    g, "Duplicate detection|Dubbelen zoeken", lambda: configure(self)
+                    g, 'ui.duplicate_detection', lambda: configure(self)
                 )
                 button(
                     g,
-                    "Age limits and date estimates|Leeftijdsgrenzen en schattingen",
+                    'ui.age_limits_and_date_estimates',
                     self.rules,
                 )
                 button(
                     g,
-                    "Advanced GEDCOM Editor|Geavanceerde GEDCOM-editor",
+                    'forms.advanced_gedcom_editor',
                     self.advanced,
                 )
             label(box, "GeneaCheck Studio  ·  " + VERSION)
@@ -314,28 +338,36 @@ class Window(QMainWindow):
             box.addStretch()
             label(
                 box,
-                t("WELCOME   /   GETTING STARTED|WELKOM   /   AAN DE SLAG"),
+                t('ui.welcome_getting_started'),
                 "font-weight:600;color:#16a38f",
             )
             label(
                 box,
-                t("Check your family tree|Controleer je stamboom"),
+                t('ui.check_your_family_tree'),
                 "font-size:26pt;font-weight:600",
             )
             label(
                 box,
                 t(
-                    "Explore your records, check dates and relationships, and keep the original file safe.|Bekijk je gegevens en controleer datums en relaties. Het origineel blijft intact."
+                    'ui.explore_your_records_check_dates_and_relationships'
                 ),
             )
             bar = row(box)
-            primary(bar, openTree, self.importFile)
+            primary(bar,'project.new',self.newProject)
+            button(bar, openTree, self.importFile)
             button(bar, openExisting, self.openFile)
             button(bar, example, self.tryExample)
             box.addSpacing(15)
-            g = section(box, t("How it works|Zo werkt het"))
+            g = section(box, t('ui.how_it_works'))
             for j, s in enumerate(steps):
                 label(g, f"  {j + 1}     " + t(s))
+            box.addStretch()
+            return
+        if page in (0,8) and not self.tree.kind("INDI"):
+            box.addStretch()
+            heading(box,p.marks.get("_project",{}).get("name",p.path.stem))
+            label(box,t('ui.start_your_family_tree_with_one_person'))
+            primary(box,'person.add_first',lambda:self.create(""))
             box.addStretch()
             return
         bar = row(box)
@@ -352,9 +384,9 @@ class Window(QMainWindow):
                 mode = allowed[0]
             self.sectionMode = mode
             if mode == "checks":
-                heading(bar, t("Source checks|Broncontrole"))
+                heading(bar, t('library.source_checks'))
             if mode == "evidence":
-                heading(bar, t("Evidence|Bewijs"))
+                heading(bar, t('assistant.evidence'))
             self.library = Library(self, box, mode)
             return
         if page == 8:
@@ -363,36 +395,36 @@ class Window(QMainWindow):
         if page in (1, 2):
             primary(
                 bar,
-                "+ Add Person|+ Persoon" if page == 1 else "+ Create Family|+ Gezin",
+                'person.add' if page == 1 else 'ui.create_family',
                 lambda: self.create("" if page == 1 else "family"),
             )
             if page == 2:
-                button(bar, "Add Child|Kind toevoegen", lambda: self.create("child"))
+                button(bar, 'forms.add_child_alt', lambda: self.create("child"))
             if page == 1:
                 button(
-                    bar, "Delete Person…|Persoon wissen…", lambda: self.create("delete")
+                    bar, 'ui.delete_person', lambda: self.create("delete")
                 )
                 for rel, desc in [
-                    ("parent", "Add parent|Ouder toevoegen"),
-                    ("partner", "Add partner|Partner toevoegen"),
-                    ("child", "Add child|Kind toevoegen"),
+                    ("parent", 'ui.add_parent'),
+                    ("partner", 'ui.add_partner'),
+                    ("child", 'ui.add_child'),
                 ]:
                     button(bar, desc, lambda rel=rel: self.create(rel))
         else:
             label(bar, p.path.name)
         if page == 6:
-            button(bar, "Merge details|Samenvoegdetails", self.edit)
+            button(bar, 'ui.merge_details', self.edit)
         if page == 4:
-            button(bar, "Matching settings|Zoekinstellingen", lambda: configure(self))
+            button(bar, 'ui.matching_settings', lambda: configure(self))
         if page == 0:
             cards = row(box)
             for k, desc in [("INDI", pages[1]), ("FAM", pages[2]), ("SOUR", pages[5])]:
                 c = label(cards, str(len(self.tree.kind(k))) + "   " + t(desc))
                 c.setObjectName("card")
-            heading(box, t("Checks by severity|Controle per ernst"))
+            heading(box, t('ui.checks_by_severity'))
         self.query = QLineEdit()
         self.query.setPlaceholderText(
-            t("Search by person or keyword|Zoek persoon of trefwoord")
+            t('ui.search_by_person_or_keyword')
         )
         if page:
             box.addWidget(self.query)
@@ -401,8 +433,8 @@ class Window(QMainWindow):
             self.query.hide()
         if page in (3, 4):
             filters = row(box)
-            self.sev = combo(filters, ["All severities|Alle niveaus"] + severity)
-            self.kind = combo(filters, ["All issue types|Alle soorten"])
+            self.sev = combo(filters, ['ui.all_severities'] + severity)
+            self.kind = combo(filters, ['ui.all_issue_types'])
             self.kind.addItems(
                 sorted(
                     set(
@@ -414,9 +446,9 @@ class Window(QMainWindow):
             )
             self.status = combo(
                 filters,
-                ["Current findings|Actueel"] + states + ["All statuses|Alle statussen"],
+                ['ui.current_findings'] + states + ['ui.all_statuses'],
             )
-            self.person = combo(filters, ["All people|Iedereen"])
+            self.person = combo(filters, ['ui.all_people'])
             self.person.addItems(
                 list(
                     dict.fromkeys(
@@ -459,12 +491,12 @@ class Window(QMainWindow):
             primary(
                 footer,
                 [
-                    "View findings|Bekijk bevindingen",
-                    "Edit person|Persoon bewerken",
-                    "Edit family|Gezin bewerken",
-                    "Review Issue|Melding bekijken",
-                    "Compare people|Personen vergelijken",
-                    "Edit source|Bron bewerken",
+                    'ui.view_findings',
+                    'graph.edit_person_alt',
+                    'forms.edit_family',
+                    'ui.review_issue',
+                    'ui.compare_people',
+                    'library.edit_source',
                 ][page],
                 self.edit,
             )
@@ -492,11 +524,11 @@ class Window(QMainWindow):
 
         if page == 0:
             heads = [
-                "Severity|Ernst",
+                'tables.severity',
                 "Open",
-                "Reviewed|Gecontroleerd",
-                "Accepted Exception|Aanvaarde uitzondering",
-                "Total|Totaal",
+                'presentation.reviewed',
+                'presentation.accepted_exception',
+                'ui.total',
             ]
             for j, desc in enumerate(severity):
                 group = [p.marks.get(r[-1], 0) for r in p.results if r[0] == j]
@@ -513,17 +545,17 @@ class Window(QMainWindow):
         if page in (1, 2, 5):
             heads = {
                 1: [
-                    "Name|Naam",
-                    "Birth|Geboorte",
-                    "Death|Overlijden",
-                    "Occupation|Beroep",
+                    'assistant.name',
+                    'assistant.birth',
+                    'assistant.death',
+                    'discoveries.occupation',
                 ],
                 2: [
-                    "Parents / partners|Ouders / partners",
-                    "Marriage|Huwelijk",
-                    "Children|Kinderen",
+                    'ui.parents_partners',
+                    'assistant.marriage',
+                    'assistant.children',
                 ],
-                5: ["Source|Bron", "Author|Auteur", "Publication|Publicatie"],
+                5: ['discoveries.source', 'forms.author', 'forms.publication'],
             }[page]
             for r in tree.kind({1: "INDI", 2: "FAM", 5: "SOUR"}[page]):
                 vals = [name(tree, r)]
@@ -549,16 +581,16 @@ class Window(QMainWindow):
                 else:
                     add(r.i, vals)
         if page == 6:
-            heads = ["Revision|Versie", "Saved|Opgeslagen", "Change|Wijziging"]
+            heads = ['ui.revision', 'ui.saved', 'ui.change']
             for j, stamp, desc in reversed(p.history()):
-                add(j, [("● " if j == p.head else "") + str(j), stamp, desc])
+                add(j, [("● " if j == p.head else "") + str(j), stamp, history_label(desc)])
         if page in (3, 4):
             heads = [
-                "Severity|Ernst",
-                "Issue & people|Probleem en personen",
-                "Explanation & dates|Uitleg en datums",
+                'tables.severity',
+                'ui.issue_people',
+                'ui.explanation_dates',
                 "Status",
-                "Action|Actie",
+                'ui.action',
             ]
             items = [(r, p.marks.get(r[-1], 0), None) for r in p.results]
             if self.status.currentIndex() in (4, 5):
@@ -596,9 +628,9 @@ class Window(QMainWindow):
                 status = t(states[state])
                 if not archive and p.marks.get("pair:" + key):
                     status += "\n" + t(
-                        "Not duplicates|Geen dubbelen"
+                        'forms.not_duplicates'
                         if p.marks["pair:" + key] == "different"
-                        else "Deferred|Uitgesteld"
+                        else 'report.deferred'
                     )
                 add(
                     (item, archive),
@@ -662,9 +694,9 @@ class Window(QMainWindow):
             if page in (3, 4):
                 b = QPushButton(
                     t(
-                        "Review Issue|Melding bekijken"
+                        'ui.review_issue'
                         if page == 3
-                        else "Compare|Vergelijken"
+                        else 'ui.compare'
                     )
                 )
                 b.clicked.connect(lambda _, n=n: self.editRow(n))
@@ -677,17 +709,17 @@ class Window(QMainWindow):
         self.info.setText(
             (
                 t(
-                    "Checks complete · Select a severity to explore.|Klaar · Kies een ernst om verder te gaan."
+                    'ui.checks_complete_select_a_severity_to_explore'
                 )
                 if not page
-                else str(len(rows)) + t(" entries| vermeldingen")
+                else str(len(rows)) + t('ui.entries')
             )
             if rows
-            else t("No matching entries|Geen resultaten")
+            else t('ui.no_matching_entries')
         )
 
     def create(self, rel):
-        index = self.table.currentRow()
+        index = self.table.currentRow() if rel else -1
         anchor = (
             self.tree.roots[self.rows[index][0]].id
             if self.page == 1 and index >= 0 and rel
@@ -709,7 +741,10 @@ class Window(QMainWindow):
         d = Creation(self, anchor, rel, fid)
         if d.exec():
             self.focusID = d.created
-            self.refresh()
+            if self.page == 0:
+                self.nav.setCurrentRow(8)
+            else:
+                self.refresh()
 
     def editRow(self, n):
         self.table.selectRow(n)
@@ -745,7 +780,7 @@ class Window(QMainWindow):
                     + "\n"
                     + self.rows[n][1][2]
                     + "\n"
-                    + t("Last detected in revision |Laatst gezien in versie ")
+                    + t('ui.last_detected_in_revision')
                     + str(archive[0])
                     + "\n"
                     + archive[1],
@@ -766,7 +801,7 @@ class Window(QMainWindow):
                 current = self.person.currentText()
                 self.person.blockSignals(True)
                 self.person.clear()
-                self.person.addItem(t("All people|Iedereen"))
+                self.person.addItem(t('ui.all_people'))
                 self.person.addItems(
                     list(
                         dict.fromkeys(
@@ -786,18 +821,19 @@ class Window(QMainWindow):
         self.sectionMode = ""
         self.focusID = ""
         self.build()
+        QTimer.singleShot(500,self,lambda:management.scheduled(self))
 
     def saveProject(self):
         self.statusBar().clearMessage()
         self.p.save()
         self.statusBar().showMessage(
-            t("Project saved|Project opgeslagen") + " · " + self.p.path.name, 6000
+            t('ui.project_saved') + " · " + self.p.path.name, 6000
         )
 
     def saveProjectAs(self):
         path, _ = QFileDialog.getSaveFileName(
             parent=self,
-            caption=t("Save Project As|Project opslaan als"),
+            caption=t('ui.save_project_as_alt'),
             dir=str(self.p.path.with_name(self.p.path.stem + "-copy.gcs")),
             filter="GeneaCheck (*.gcs)",
             options=QFileDialog.Option.DontConfirmOverwrite,
@@ -812,7 +848,7 @@ class Window(QMainWindow):
         src = QFileDialog.getOpenFileName(self, "GEDCOM", "", "GEDCOM (*.ged);;*")[0]
         if src:
             path = QFileDialog.getSaveFileName(
-                self, t("New project|Nieuw project"), src + ".gcs", "GeneaCheck (*.gcs)"
+                self, t('ui.new_project'), src + ".gcs", "GeneaCheck (*.gcs)"
             )[0]
             if path:
                 self.select(
@@ -830,7 +866,7 @@ class Window(QMainWindow):
 
     def rules(self):
         d = QDialog(self)
-        d.setWindowTitle(t("Rules|Regels"))
+        d.setWindowTitle(t('ui.rules'))
         layout = QVBoxLayout(d)
         fields = {}
         for k in limits:
@@ -844,7 +880,7 @@ class Window(QMainWindow):
         confirm(d, layout, d.accept)
         if d.exec():
             self.p.change(
-                t("Rules|Regels"),
+                t('ui.rules'),
                 settings=self.p.settings | {k: v.value() for k, v in fields.items()},
             )
             self.refresh()

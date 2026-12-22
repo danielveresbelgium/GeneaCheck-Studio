@@ -1,25 +1,26 @@
 """Bounded candidate retrieval and evidence scoring."""
 
+from .i18n import legacy
 import re, unicodedata
 from collections import defaultdict, deque
 from difflib import SequenceMatcher
 
 weights = {
-    "Exact name|Exacte naam": 44,
-    "Normalized name|Genormaliseerde naam": 40,
-    "Alternative name|Andere naam": 38,
-    "Name variant|Naamvariant": 28,
-    "Similar spelling|Vergelijkbare spelling": 24,
-    "Birth dates|Geboortedatums": 24,
-    "Death dates|Overlijdensdatums": 15,
-    "Birthplaces|Geboorteplaatsen": 9,
-    "Death places|Overlijdensplaatsen": 7,
-    "Parents|Ouders": 15,
+    legacy('matching.exact_name'): 44,
+    legacy('matching.normalized_name'): 40,
+    legacy('discoveries.alternative_name'): 38,
+    legacy('matching.name_variant'): 28,
+    legacy('matching.similar_spelling'): 24,
+    legacy('matching.birth_dates'): 24,
+    legacy('matching.death_dates'): 15,
+    legacy('matching.birthplaces'): 9,
+    legacy('matching.death_places'): 7,
+    legacy('assistant.parents'): 15,
     "Partners": 12,
-    "Children|Kinderen": 10,
-    "Occupations|Beroepen": 5,
-    "Residences|Woonplaatsen": 6,
-    "Sources|Bronnen": 5,
+    legacy('assistant.children'): 10,
+    legacy('matching.occupations'): 5,
+    legacy('matching.residences'): 6,
+    legacy('nav.sources'): 5,
 }
 variants = "John Johannes Jan Johan Jean Johann\nElizabeth Elisabeth Liz Eliza Els\nMary Maria Marie\nWilliam Willem Wilhelm Guillaume\nKatherine Catherine Catharina Katrina\nJames Jacob Jacques\nPieter Peter Pierre"
 

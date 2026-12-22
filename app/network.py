@@ -1,3 +1,4 @@
+from .i18n import reference
 from collections import defaultdict, deque
 from .tree import Tree, Node, date_input
 from .core import Line, parse
@@ -126,14 +127,14 @@ def create(
     def lookup(x, kind):
         r = tree.find(x)
         if not r or r.tag != kind:
-            raise ValueError("Select a unique entry.|Kies een unieke vermelding.")
+            raise ValueError(reference('network.select_a_unique_entry'))
         return r
 
     if existing:
         person = lookup(existing, "INDI")
     else:
         if not (first.strip() or last.strip()):
-            raise ValueError("Enter a name.|Vul een naam in.")
+            raise ValueError(reference('network.enter_a_name'))
         person = insert(tree, "INDI")
         person.add("NAME", f"{first} /{last}/".strip())
         if sex:
@@ -165,7 +166,7 @@ def create(
             x == anchor and (role == "CHIL") == (relation == "parent")
             for role, x, _ in links
         ):
-            raise ValueError("Choose a related family.|Kies een gekoppeld gezin.")
+            raise ValueError(reference('network.choose_a_related_family'))
         links.append(
             (
                 "CHIL" if relation == "child" else slot,

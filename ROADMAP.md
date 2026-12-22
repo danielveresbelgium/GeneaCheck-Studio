@@ -1,0 +1,24 @@
+# Roadmap
+
+## After 0.8.0
+
+Empty projects, external language packs and managed recovery sets are available. Next evaluate plural rules beyond two forms, accessibility with longer translations and large recovery sets on removable storage.
+
+## After 0.7.0
+
+1. Test native desktop gateways separately with key rotation, TLS, token accounting and model-specific image budgets. Add validated structured generation and read-only tools only after capability checks.
+2. Pursue FamilySearch compatibility review, Europeana project access and archive-specific permissions. Add per-item rights tracking, persistent request budgets, source deduplication and record-level retrieval for permitted collections.
+3. Add source-linked event occurrences, better multilingual identity comparison, evidence-specific overrides and explicit reconciliation of existing people. Separate visual readings from verified transcripts. Complete Dutch terminology and accessibility testing.
+4. Move projection and validation off the UI thread, test larger mixed-language datasets and package on a clean Windows profile.
+
+Delivered in 0.6.0 — direct family editing, two-parent transactions, half-siblings, reviewed deletion and workbook text exports.
+
+Next priorities include guided reassignment of research links during deletion, compact family cards for parentless groups, and profiling the first render at 50,000 people.
+
+1. Test larger multi-generation files, independently verify GEDCOM conformance, expand calendar and ANSEL support, and add richer review tracking for repeated findings.
+2. Add background checks, indexed views, incremental storage and backup performance. Improve assisted repair of annotated links and add bulk repository reconciliation and citation templates.
+3. Add graph layout options for dense cousin networks, family-level comparison and provenance per selected fact. Measure matching quality on curated multilingual examples and introduce cancellable background indexing. Keep separate records until explicit confirmation.
+4. Test print output in native Office and across scripts. Add cancellable background exports, a document redaction workflow and chart routing for dense branches. Verify accessibility, licensing, code signing and a clean Windows installation before broader distribution.
+
+
+5. Prioritize permanent identifiers for individual event occurrences, assisted link review after restructuring, document package export, hash rescans and version-aware mappings for archive-specific metadata. Extend image support to multi-page TIFF browsing and very large scans.

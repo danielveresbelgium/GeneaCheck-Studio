@@ -1,3 +1,4 @@
+from .i18n import reference
 from .widgets import *
 from .forms import primary, heading
 from . import ai, research as r
@@ -40,7 +41,7 @@ def confirm(parent, title, text, action, warning=""):
         ack = QCheckBox(t(warning))
         b.addWidget(ack)
     bar = row(b)
-    button(bar, "Cancel|Annuleren", d.reject)
+    button(bar, 'assistant.cancel', d.reject)
     go = primary(bar, action, d.accept)
     if warning:
         go.setEnabled(False)
@@ -54,12 +55,12 @@ def run(parent, fn):
     except Exception as exc:
         msg = (
             str(exc)
-            if type(exc) == ValueError
-            else "Check input, provider and response format • Controleer invoer en antwoord"
+            if isinstance(exc, (ValueError, PermissionError))
+            else 'assistant.check_input_provider_and_response_format'
         )
         m = QMessageBox(parent)
         m.setTextFormat(Qt.PlainText)
-        m.setText(msg[:450])
+        m.setText((t("backup.write_failed") if isinstance(exc,OSError) and not isinstance(exc,PermissionError) else t(msg))[:450])
         m.exec()
 
 
@@ -74,35 +75,35 @@ modes = [
     "User text",
 ]
 provider = [
-    ("name", "Name|Naam", ""),
+    ("name", 'assistant.name', ""),
     (
         "type",
-        "Provider type|Providertype",
+        'assistant.provider_type',
         ["OpenAI compatible", "Strata", "Unsloth", "Basalt", "RustingStrata"],
     ),
     ("url", "API base URL", ""),
-    ("key", "API key • blank keeps existing|API-sleutel • leeg behoudt huidige", ""),
-    ("clear", "Forget key|Sleutel vergeten", False),
+    ("key", 'assistant.api_key_blank_keeps_existing', ""),
+    ("clear", 'assistant.forget_key', False),
     ("model", "Model", []),
     ("context", "Context", (512, 2000000, 8192)),
     ("tokens", "Output tokens", (1, 100000, 1200)),
-    ("temperature", "Temperature|Temperatuur", (0, 2, 0.2)),
+    ("temperature", 'assistant.temperature', (0, 2, 0.2)),
     ("timeout", "Timeout (s)", (1, 1800, 90)),
-    ("vision", "Vision|Beelden", False),
-    ("stream", "Streaming capability|Streaming beschikbaar", False),
-    ("tools", "Tool capability|Tools beschikbaar", False),
+    ("vision", 'assistant.vision', False),
+    ("stream", 'assistant.streaming_capability', False),
+    ("tools", 'assistant.tool_capability', False),
 ]
 source = [
-    ("name", "Name|Naam", ""),
+    ("name", 'assistant.name', ""),
     ("url", "Website", ""),
-    ("description", "Description|Beschrijving", ""),
-    ("region", "Region|Regio", ""),
-    ("period", "Period|Periode", ""),
-    ("records", "Record types|Akten", ""),
-    ("mode", "Access method|Toegang", modes),
-    ("auth", "Login requirements|Aanmelding", ""),
-    ("restrictions", "Restrictions|Beperkingen", ""),
-    ("enabled", "Enabled|Actief", True),
+    ("description", 'assistant.description', ""),
+    ("region", 'assistant.region', ""),
+    ("period", 'assistant.period', ""),
+    ("records", 'assistant.record_types', ""),
+    ("mode", 'assistant.access_method', modes),
+    ("auth", 'assistant.login_requirements', ""),
+    ("restrictions", 'assistant.restrictions', ""),
+    ("enabled", 'assistant.enabled', True),
 ]
 
 
@@ -115,12 +116,12 @@ class Fields:
         for key, label, spec in schema:
             v = data.get(key)
             if isinstance(spec, list):
-                w = options(spec)
+                w = options([t(x) for x in spec] if spec is modes else spec)
                 if not spec:
                     w.setEditable(True)
                 if v:
-                    w.setCurrentText(v)
-                read = w.currentText
+                    w.setCurrentText(t(v) if spec is modes else v)
+                read = (lambda w=w: modes[w.currentIndex()]) if spec is modes else w.currentText
             elif isinstance(spec, tuple):
                 w = QDoubleSpinBox() if key == "temperature" else QSpinBox()
                 w.setRange(*spec[:2])
@@ -131,7 +132,7 @@ class Fields:
                 w.setChecked(spec if v is None else v)
                 read = w.isChecked
             else:
-                w = QLineEdit(v or spec)
+                w = QLineEdit(t("ai.rights") if key=="restrictions" and v== "Check item rights before copying or sharing" else v or spec)
                 if key == "key":
                     w.setEchoMode(QLineEdit.Password)
                 read = w.text
@@ -153,9 +154,9 @@ class Manager(QDialog):
         self.resize(990, 760)
         b = QVBoxLayout(self)
         title = t(
-            "AI Providers|AI-providers"
+            'assistant.ai_providers'
             if providers
-            else "Research Sources|Onderzoeksbronnen"
+            else 'assistant.research_sources'
         )
         self.setWindowTitle(title)
         heading(b, title)
@@ -169,11 +170,11 @@ class Manager(QDialog):
         self.list.currentRowChanged.connect(self.load)
         bar = row(b)
         for label, fn in [
-            ("Add|Toevoegen", lambda: self.list.setCurrentRow(-1)),
-            ("Remove|Verwijderen", self.remove),
-            ("Set as default|Als standaard", lambda: self.save(True)),
-            ("Save changes|Wijzigingen opslaan", self.save),
-            ("Close|Sluiten", self.reject),
+            ('assistant.add', lambda: self.list.setCurrentRow(-1)),
+            ('assistant.remove', self.remove),
+            ('assistant.set_as_default', lambda: self.save(True)),
+            ('assistant.save_changes', self.save),
+            ('assistant.close', self.reject),
         ]:
             button(bar, label, lambda fn=fn: run(self, fn))
         self.refresh(0)
@@ -199,14 +200,14 @@ class Manager(QDialog):
         if self.providers:
             bar = row(b)
             for s, test in [
-                ("Test connection|Verbinding testen", True),
-                ("Discover / refresh models|Modellen vernieuwen", False),
+                ('assistant.test_connection', True),
+                ('assistant.discover_refresh_models', False),
             ]:
                 button(bar, s, lambda test=test: run(self, lambda: self.probe(test)))
             b.addWidget(
                 QLabel(
                     t(
-                        "List probe only • Tools and streaming stay off|Alleen modellenlijst • Tools en streaming blijven uit"
+                        'assistant.list_probe_only_tools_and_streaming_stay'
                     )
                 )
             )
@@ -214,7 +215,7 @@ class Manager(QDialog):
             b.addWidget(
                 QLabel(
                     t(
-                        "Only Open Archives supports Official API here.|Alleen Open Archives ondersteunt hier Official API."
+                        'assistant.only_open_archives_supports_official_api_here'
                     )
                 )
             )
@@ -251,13 +252,13 @@ class Manager(QDialog):
             c = self.fields.controls["model"]
             c.clear()
             c.addItems(ids)
-        QMessageBox.information(self, "GET /models", str(len(ids)) + " models")
+        QMessageBox.information(self, "GET /models", t("ai.models").format(count=len(ids)))
 
     def remove(self):
         i = self.list.currentRow()
         if (
             i >= 0
-            and QMessageBox.question(self, "Remove", "Remove / Verwijderen?")
+            and QMessageBox.question(self, t("assistant.remove"), t("ai.remove_confirm"))
             == QMessageBox.Yes
         ):
             self.items.pop(i)
@@ -266,7 +267,7 @@ class Manager(QDialog):
 
     def save(self, first=False):
         v = self.values()
-        r.require(v["name"].strip(), "Name required")
+        r.require(v["name"].strip(), reference('message.name_required'))
         i = self.list.currentRow()
         if i >= 0:
             self.items.pop(i)
@@ -276,14 +277,14 @@ class Manager(QDialog):
         self.refresh(i)
 
 
-goals = "Parents|Ouders;Grandparents|Grootouders;Ancestors|Voorouders;Spouse or partner|Partner;Children|Kinderen;Siblings|Broers en zussen;Birth|Geboorte;Baptism|Doop;Marriage|Huwelijk;Death|Overlijden;Burial|Begrafenis;Verify facts|Feiten toetsen;Investigate conflicts|Conflicten onderzoeken;Missing sources|Ontbrekende bronnen;Custom question|Eigen vraag".split(
+goals = 'assistant.parents;assistant.grandparents;assistant.ancestors;assistant.spouse_or_partner;assistant.children;assistant.siblings;assistant.birth;assistant.baptism;assistant.marriage;assistant.death;assistant.burial;assistant.verify_facts;assistant.investigate_conflicts;assistant.missing_sources;assistant.custom_question'.split(
     ";"
 )
 
 
 def launch(w, target="", doc=None):
     before = w.p.head
-    d, b = dialog(doc or w, "AI Research Assistant|AI-onderzoeksassistent")
+    d, b = dialog(doc or w, 'assistant.ai_research_assistant')
     d.resize(
         min(1180, d.screen().availableGeometry().width() - 60),
         min(830, d.screen().availableGeometry().height() - 80),
@@ -305,24 +306,24 @@ def launch(w, target="", doc=None):
 
     who = selectPerson(left, tree, target)
     who.setObjectName("researchPerson")
-    left.addWidget(QLabel(t("Research objectives|Onderzoeksdoelen")))
+    left.addWidget(QLabel(t('assistant.research_objectives')))
     objectives = QListWidget()
     for j, g in enumerate(goals):
         item = QListWidgetItem(t(g), objectives)
         item.setCheckState(Qt.Checked if j == 11 else Qt.Unchecked)
     left.addWidget(objectives)
     question = QLineEdit()
-    question.setPlaceholderText(t("Custom question|Eigen vraag"))
+    question.setPlaceholderText(t('assistant.custom_question'))
     left.addWidget(question)
     scope = options(
         [
             t(a)
             for a in [
-                "Selected only|Alleen selectie",
-                "Immediate family|Direct gezin",
-                "2 generations|2 generaties",
-                "3 generations|3 generaties",
-                "Custom depth|Eigen diepte",
+                'assistant.selected_only',
+                'assistant.immediate_family',
+                'assistant.2_generations',
+                'assistant.3_generations',
+                'assistant.custom_depth',
             ]
         ]
     )
@@ -334,15 +335,15 @@ def launch(w, target="", doc=None):
     depth.setEnabled(False)
     scope.currentIndexChanged.connect(lambda i: depth.setEnabled(i == 4))
     bar.addWidget(depth)
-    living = QCheckBox(t("Include possibly living people|Mogelijk levenden opnemen"))
-    notes = QCheckBox(t("Include personal notes|Persoonlijke notities opnemen"))
-    remote = QCheckBox(t("Allow remote processing|Externe verwerking toestaan"))
+    living = QCheckBox(t('assistant.include_possibly_living_people'))
+    notes = QCheckBox(t('assistant.include_personal_notes'))
+    remote = QCheckBox(t('assistant.allow_remote_processing'))
     for c in (living, notes, remote):
         left.addWidget(c)
     providers = ai.config("providers")
     providerBox = options(
         [
-            ("Local" if ai.local(v["url"]) else "Remote")
+            t('assistant.local' if ai.local(v["url"]) else 'assistant.remote')
             + " • "
             + v["name"]
             + " / "
@@ -351,19 +352,19 @@ def launch(w, target="", doc=None):
         ]
     )
     if not providers:
-        providerBox.addItem(t("Configure AI in Settings|Stel AI in bij Instellingen"))
+        providerBox.addItem(t('assistant.configure_ai_in_settings'))
     left.addWidget(providerBox)
     sources = [x for x in ai.config("sources", ai.defaults) if x["enabled"]]
-    src = options([x["name"] for x in sources])
+    src = options([t("ai.personal") if x["name"]=="Personal research" else x["name"] for x in sources])
 
     def selected():
-        r.require(src.currentIndex() >= 0, "Enable a research source")
+        r.require(src.currentIndex() >= 0, reference('message.enable_a_research_source'))
         return sources[src.currentIndex()]
 
     bar = row(right)
     src.setToolTip(
         t(
-            "Selected website only. No search has been performed by selecting it.|Alleen gekozen website. Selecteren voert geen zoekopdracht uit."
+            'assistant.selected_website_only_no_search_has_been'
         )
     )
     bar.addWidget(src)
@@ -384,15 +385,15 @@ def launch(w, target="", doc=None):
             for i in range(len(goals))
             if objectives.item(i).checkState() == Qt.Checked
         )
-        terms.extend([question.text(), selected().get("restrictions", "")])
+        terms.extend([question.text(), t("ai.rights") if selected().get("restrictions")== "Check item rights before copying or sharing" else selected().get("restrictions","")])
         confirm(
             d,
-            "Manual search • nothing sent|Handmatig zoeken • niets verstuurd",
+            'assistant.manual_search_nothing_sent',
             "\n".join(terms),
             "OK",
         )
 
-    button(bar, "Prepare search|Zoekopdracht", lambda: run(d, search))
+    button(bar, 'assistant.prepare_search', lambda: run(d, search))
 
     trace = {}
 
@@ -409,7 +410,7 @@ def launch(w, target="", doc=None):
             url="",
             text="",
             method="none",
-            selected=src.currentText(),
+            selected=selected()["name"] if src.currentIndex()>=0 else "",
             website=sources[src.currentIndex()]["url"]
             if src.currentIndex() >= 0
             else "",
@@ -429,7 +430,7 @@ def launch(w, target="", doc=None):
             raw=raw,
             submitted=data or {},
             objectives=[
-                objectives.item(i).text()
+                goals[i]
                 for i in range(len(goals))
                 if objectives.item(i).checkState() == Qt.Checked
             ],
@@ -439,9 +440,9 @@ def launch(w, target="", doc=None):
 
         if confirm(
             d,
-            "Research outcome|Onderzoeksuitkomst",
+            'assistant.research_outcome',
             t(outcomes[status]),
-            "Save for review|Bewaren voor beoordeling",
+            'assistant.save_for_review',
         ):
             r.review(p, p.marks.get("_discoveries", []) + [item])
             d.accept()
@@ -452,22 +453,22 @@ def launch(w, target="", doc=None):
             d,
             "Open Archives",
             t(
-                "Historical name only • no living people|Historische naam • geen levenden"
+                'assistant.historical_name_only_no_living_people'
             ),
         )
         if not ok or not confirm(
             d,
-            "External search|Externe zoekopdracht",
+            'assistant.external_search',
             "Open Archives • api.openarchieven.nl\n"
             + query
             + "\n"
             + t(
-                "One name query, five results. No tree or notes.|Eén naam, vijf resultaten. Geen stamboom of notities."
+                'assistant.one_name_query_five_results_no_tree'
             ),
-            "Send once|Eenmaal versturen",
+            'assistant.send_once',
         ):
             return
-        r.require(chosen(who), "Choose a person")
+        r.require(chosen(who), reference('message.choose_a_person'))
         try:
             hits = adapter.retrieve(d, query.strip())
         except Exception as exc:
@@ -479,7 +480,7 @@ def launch(w, target="", doc=None):
         if not hits:
             return operation("filtered" if adapter.returned else "empty")
         pop, box = dialog(
-            d, "Open Archives • Index leads|Open Archives • Indexverwijzingen"
+            d, 'assistant.open_archives_index_leads'
         )
         pick = options([hit[3].split("\n")[0] for hit in hits])
         box.addWidget(pick)
@@ -493,7 +494,7 @@ def launch(w, target="", doc=None):
         display(0)
         primary(
             box,
-            "Replace draft with this lead|Concept vervangen door deze aanwijzing",
+            'assistant.replace_draft_with_this_lead',
             pop.accept,
         )
         if pop.exec():
@@ -507,21 +508,21 @@ def launch(w, target="", doc=None):
             trace.update(method="index", access=str(date.today()), repository=title)
 
     apiButton = button(
-        right, "Search Open Archives|Zoek in Open Archieven", lambda: run(d, lookup)
+        right, 'assistant.search_open_archives', lambda: run(d, lookup)
     )
     apiButton.hide()
     sourceFields = Fields(
         right,
         [
-            ("name", "Record title|Brontitel", ""),
-            ("url", "Record URL|Record-URL", ""),
-            ("repository", "Repository|Archief", ""),
+            ("name", 'assistant.record_title', ""),
+            ("url", 'assistant.record_url', ""),
+            ("repository", 'assistant.repository', ""),
             (
                 "reference",
-                "Archive • ID • register • page|Archief • ID • register • pagina",
+                'assistant.archive_id_register_page',
                 "",
             ),
-            ("class", "Evidence|Bewijs", r.classes),
+            ("class", 'assistant.evidence', r.classes),
         ],
         {},
     )
@@ -529,7 +530,7 @@ def launch(w, target="", doc=None):
 
     evidence_type = sourceFields.controls["class"]
     for i, c in enumerate(r.classes):
-        evidence_type.setItemText(i, t(c + "|" + classes[c]))
+        evidence_type.setItemText(i, t(classes[c]))
     sourceFields.read["class"] = lambda: r.classes[evidence_type.currentIndex()]
     evidence_type.setCurrentIndex(4)
 
@@ -549,7 +550,7 @@ def launch(w, target="", doc=None):
     evidence = QPlainTextEdit()
     evidence.setPlaceholderText(
         t(
-            "Paste an authorized excerpt or transcription here.|Plak hier een toegestaan fragment of transcriptie."
+            'assistant.paste_an_authorized_excerpt_or_transcription_here'
         )
     )
     right.addWidget(evidence, 1)
@@ -564,7 +565,7 @@ def launch(w, target="", doc=None):
 
     def attach(path):
         img = QImage(str(path))
-        r.require(not img.isNull(), "Invalid image")
+        r.require(not img.isNull(), reference('message.invalid_image'))
         buf = QBuffer()
         buf.open(QIODevice.WriteOnly)
         r.require(img.scaledToWidth(min(1600, img.width())).save(buf, "JPEG", 88))
@@ -577,9 +578,9 @@ def launch(w, target="", doc=None):
     def load():
         path = QFileDialog.getOpenFileName(
             d,
-            "Evidence",
+            t("assistant.evidence"),
             "",
-            "Evidence (*.txt *.md *.ged *.csv *.json *.png *.jpg *.jpeg *.tif *.tiff *.webp)",
+            t("assistant.evidence")+" (*.txt *.md *.ged *.csv *.json *.png *.jpg *.jpeg *.tif *.tiff *.webp)",
         )[0]
         if path:
             from .viewer import text_file
@@ -593,7 +594,7 @@ def launch(w, target="", doc=None):
                 attach(file)
 
     if doc:
-        personal = src.findText("Personal research")
+        personal = src.findText(t("ai.personal"))
         src.setCurrentIndex(personal)
         sourceFields.controls["name"].setText(doc.doc["title"])
         sourceFields.controls["url"].clear()
@@ -601,23 +602,23 @@ def launch(w, target="", doc=None):
         evidence.setPlainText(doc.trans.toPlainText())
         trace.update(method="project")
     bar = row(right)
-    button(bar, "Load evidence|Bewijs laden", lambda: run(d, load))
+    button(bar, 'assistant.load_evidence', lambda: run(d, load))
     if doc:
         from .archive import document_path
 
         path = document_path(p, doc.doc)
         if path.suffix.lower() in (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp"):
             button(
-                bar, "Attach scan|Scan toevoegen", lambda: run(d, lambda: attach(path))
+                bar, 'assistant.attach_scan', lambda: run(d, lambda: attach(path))
             )
     button(
         bar,
-        "Remove image|Afbeelding wissen",
+        'assistant.remove_image',
         lambda: (attachment.clear(), image.clear()),
     )
     rights = QCheckBox(
         t(
-            "I may store this excerpt and share selected data with this provider.|Ik mag dit opslaan en de selectie met deze provider delen."
+            'assistant.i_may_store_this_excerpt_and_share'
         )
     )
     right.addWidget(rights)
@@ -642,7 +643,7 @@ def launch(w, target="", doc=None):
             and sources[src.currentIndex()].get("url")
             and not ai.OpenArchives.available(sources[src.currentIndex()])
             else "local",
-            selected=src.currentText(),
+            selected=selected()["name"] if src.currentIndex()>=0 else "",
             website=sources[src.currentIndex()]["url"]
             if src.currentIndex() >= 0
             else "",
@@ -654,7 +655,7 @@ def launch(w, target="", doc=None):
         data = dict(
             person=target,
             objectives=[
-                objectives.item(i).text()
+                goals[i]
                 for i in range(len(goals))
                 if objectives.item(i).checkState() == Qt.Checked
             ],
@@ -669,10 +670,12 @@ def launch(w, target="", doc=None):
             evidence=e["text"],
             classification=e["class"],
         )
+        objective_ids = data["objectives"]
+        data["objectives"] = list(map(t,objective_ids))
         body = r.payload(cfg, data, attachment[0] if attachment else "")
         if not confirm(
             d,
-            "Transmission preview|Verzendvoorbeeld",
+            'assistant.transmission_preview',
             providerBox.currentText()
             + "\n"
             + cfg["url"]
@@ -682,8 +685,8 @@ def launch(w, target="", doc=None):
             + r.prompt
             + "\n"
             + json.dumps(data, ensure_ascii=False, indent=2),
-            "Send once|Eenmaal versturen",
-            "I checked all private content including attachments|Ik controleerde privégegevens en bijlagen",
+            'assistant.send_once',
+            'assistant.i_checked_all_private_content_including_attachments',
         ):
             return
         from .discoveries import summary
@@ -708,7 +711,7 @@ def launch(w, target="", doc=None):
             )
         for item in rows:
             item.update(
-                objectives=data["objectives"],
+                objectives=objective_ids,
                 model=cfg["model"],
                 question=data["question"],
                 raw=raw,
@@ -718,14 +721,14 @@ def launch(w, target="", doc=None):
             )
         if confirm(
             d,
-            "Unverified suggestions|Onbevestigde voorstellen",
+            'assistant.unverified_suggestions',
             "\n\n".join(summary(x) for x in rows),
-            "Save for review|Bewaren voor beoordeling",
+            'assistant.save_for_review',
         ):
             r.review(p, p.marks.get("_discoveries", []) + rows)
             d.accept()
 
-    primary(b, "Preview request|Aanvraag bekijken", lambda: run(d, analyze))
+    primary(b, 'assistant.preview_request', lambda: run(d, analyze))
     if d.exec():
         discover(w, doc)
     if before != p.head:
@@ -734,7 +737,7 @@ def launch(w, target="", doc=None):
 
 def discover(w, parent=None):
     p = w.p
-    d, b = dialog(parent or w, "Research Discoveries|Onderzoeksvoorstellen")
+    d, b = dialog(parent or w, 'assistant.research_discoveries')
     d.resize(
         min(1260, d.screen().availableGeometry().width() - 50),
         min(800, d.screen().availableGeometry().height() - 80),
@@ -762,9 +765,9 @@ def workspace(w, d, b, modal=False):
         rows = copy.deepcopy(p.marks["_discoveries"])
         current()
         item = rows[view.index()]
-        r.require(item["status"] != "Imported", "Already imported")
+        r.require(item["status"] != "Imported", reference('message.already_imported'))
         if status in ("Accepted", "Pending"):
-            modal, box = dialog(d, "Evidence comparison|Bewijs vergelijken")
+            modal, box = dialog(d, 'assistant.evidence_comparison')
             split = QHBoxLayout()
             box.addLayout(split)
             info = QTextBrowser()
@@ -780,26 +783,26 @@ def workspace(w, d, b, modal=False):
                     for k, label in zip(
                         r.fields[1:],
                         [
-                            "Value|Waarde",
-                            "Date|Datum",
-                            "Place|Plaats",
+                            'assistant.value',
+                            'assistant.date',
+                            'assistant.place',
                             "",
-                            "Identity|Identiteit",
+                            'assistant.identity',
                             "Conflict",
-                            "Missing|Ontbreekt",
-                            "Interpretation|Interpretatie",
+                            'assistant.missing',
+                            'assistant.interpretation',
                         ],
                     )
                     if k != "quote"
                 ]
                 + [
-                    ("family", "Family|Gezin", ""),
+                    ("family", 'assistant.family', ""),
                     (
                         "slot",
-                        "Existing person's role|Rol bestaande persoon",
+                        'assistant.existing_person_s_role',
                         ["", "HUSB", "WIFE"],
                     ),
-                    ("verification", "Corroboration beyond name|Bewijs naast naam", ""),
+                    ("verification", 'assistant.corroboration_beyond_name', ""),
                 ],
                 item | item["claim"],
             )
@@ -813,12 +816,12 @@ def workspace(w, d, b, modal=False):
             kinds.setEnabled(False)
             fields.read["kind"] = lambda: item["claim"]["kind"]
             slot = fields.controls["slot"]
-            slot.setItemText(1, t("Father / partner|Vader / partner"))
-            slot.setItemText(2, t("Mother / partner|Moeder / partner"))
+            slot.setItemText(1, t('assistant.father_partner'))
+            slot.setItemText(2, t('assistant.mother_partner'))
             fields.read["slot"] = lambda: ["", "HUSB", "WIFE"][slot.currentIndex()]
             old = fields.controls["family"]
             family = QComboBox()
-            family.addItem(t("New family|Nieuw gezin"), "")
+            family.addItem(t('assistant.new_family'), "")
             target = view.tree.find(item["target"])
             for f in ordered(view.tree, "FAM"):
                 if (
@@ -835,11 +838,11 @@ def workspace(w, d, b, modal=False):
             fields.controls["verification"].setObjectName("verification")
             old.hide()
             fields.read["family"] = family.currentData
-            accept = primary(box, "Confirm review|Beoordeling bevestigen", modal.accept)
+            accept = primary(box, 'assistant.confirm_review', modal.accept)
             if status == "Accepted":
                 check = QCheckBox(
                     t(
-                        "I checked identity beyond names and verified this claim against the source.|Ik controleerde meer dan de naam en toetste dit aan de bron."
+                        'assistant.i_checked_identity_beyond_names_and_verified'
                     )
                 )
                 box.insertWidget(2, check)
@@ -871,12 +874,12 @@ def workspace(w, d, b, modal=False):
         summary = "\n".join(plan[2]) + "\n" + plan[3]
         if confirm(
             d,
-            "Controlled import preview|Importvoorbeeld",
+            'assistant.controlled_import_preview',
             summary,
-            "Approve import|Import goedkeuren",
-            "Keep both after reviewing all warnings and duplicates|Na controle beide behouden"
+            'assistant.approve_import',
+            'assistant.keep_both_after_reviewing_all_warnings_and'
             if plan[2]
-            else "I verified these additions|Ik heb de aanvullingen gecontroleerd",
+            else 'assistant.i_verified_these_additions',
         ):
             r.commit(p, indices, plan, True, True)
             if modal:
@@ -890,7 +893,7 @@ def workspace(w, d, b, modal=False):
         if not ids:
             return
         msg = t(
-            "Delete {0} research results? Imported facts and citations will stay. Undo restores these results.|{0} onderzoeksresultaten wissen? Geïmporteerde gegevens en bronvermeldingen blijven behouden. Ongedaan maken herstelt de resultaten."
+            'assistant.delete_0_research_results_imported_facts_and'
         ).format(len(ids))
         if (
             QMessageBox.question(
@@ -908,7 +911,7 @@ def workspace(w, d, b, modal=False):
     buttons = view.buttons
     buttons["open"] = button(
         view.actions,
-        "Open source|Bron openen",
+        'assistant.open_source',
         lambda: run(
             d,
             lambda: ai.ManualSource(
@@ -917,21 +920,21 @@ def workspace(w, d, b, modal=False):
         ),
     )
     for key, label, status in [
-        ("edit", "Edit proposal|Voorstel bewerken", "Pending"),
-        ("accept", "Accept|Aanvaarden", "Accepted"),
-        ("reject", "Reject|Afwijzen", "Rejected"),
+        ("edit", 'assistant.edit_proposal', "Pending"),
+        ("accept", 'assistant.accept', "Accepted"),
+        ("reject", 'assistant.reject', "Rejected"),
     ]:
         buttons[key] = button(
             view.actions, label, lambda s=status: run(d, lambda: edit(s))
         )
     buttons["import"] = primary(
-        view.actions, "Preview imports|Import bekijken", lambda: run(d, apply)
+        view.actions, 'assistant.preview_imports', lambda: run(d, apply)
     )
     delete_labels = dict(
-        selected="Delete selected|Selectie wissen",
-        operation="Delete operation|Onderzoek wissen",
-        rejected="Delete rejected|Afgewezen wissen",
-        all="Delete all|Alles wissen",
+        selected='assistant.delete_selected',
+        operation='assistant.delete_operation',
+        rejected='assistant.delete_rejected',
+        all='assistant.delete_all',
     )
     for mode, label in delete_labels.items():
         buttons[mode] = button(

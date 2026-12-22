@@ -1,4 +1,20 @@
-# GeneaCheck Studio 0.7.2
+# GeneaCheck Studio 0.8.0
+
+## Beginnen zonder GEDCOM-bestand
+
+Kies **Nieuw project** op het welkomstscherm, op de werkbalk of in het menu Bestand. Ctrl+N werkt ook. Vul een naam zonder .gcs in en kies een bestaande, beschrijfbare map. Onderzoeker en beschrijving zijn optioneel en blijven in het project. Rond eerst je huidige bewerking af of annuleer die. Het programma controleert de opgeslagen versie en overschrijft geen bestaand project.
+
+Kies **Eerste persoon toevoegen**. Vul de bekende gegevens in en sla ze op. De stamboom opent met deze persoon als startpunt. Voeg ouders, partners of kinderen toe. Zoek een persoon en kies **Als startpunt** om de stamboom vanuit die persoon te bekijken. Gebruik Export en rapporten om een GEDCOM-bestand te maken.
+
+## Back-ups en herstel
+
+Ga naar **Instellingen → Back-ups**. Kies eenmaal per sessie, per kalenderdag (standaard), per week vanaf maandag of uitgeschakeld. De planning werkt zolang het project openstaat. Bewaar 5, 10 (standaard), 20 of 50 geplande kopieën of kies Onbeperkt. Na een geslaagde geplande back-up verdwijnen de oudste overtollige geplande kopieën. Samenvoegen, ontdekkingen importeren, verwijderen en grote groepswijzigingen krijgen standaard een veiligheidskopie. Bij herstel en databasemigratie blijft die verplicht.
+
+Kies **Nu back-up maken** om zelf een kopie te bewaren. Met **Back-upmap openen** vind je de map .gcs.backups. Bewaar elke gedateerde map als geheel. Kies **Back-ups beheren**, selecteer een versie en kies **Back-up herstellen**. Bevestig en geef een nieuwe .gcs-bestandsnaam op. Het huidige project krijgt eerst een veiligheidskopie en blijft intact. De databaserecords en beheerde documenten uit alle versies worden gecontroleerd. Externe koppelingen vereisen de oorspronkelijke bestanden. Bewaar voor oudere .bak-bestanden de originele documentenmap.
+
+Handmatige back-ups, veiligheidskopieën en oude back-ups blijven bewaard totdat je ze selecteert en de verwijdering bevestigt. Bewaar ook kopieën op een ander apparaat. Controleer bij problemen de vrije ruimte, schrijfrechten en beheerde documenten.
+
+Kies de taal bij Instellingen. Open **Vertaalmap**, plaats daar het JSON-bestand en start het programma opnieuw. Ontbrekende vertalingen verschijnen in het Engels.
 
 ## Onderzoek beoordelen in 0.7.2
 
@@ -54,7 +70,7 @@ Kies Settings en daarna Nederlands om van taal te wisselen. Hier kies je ook het
 6. Vergelijk mogelijke dubbelen. Groen betekent gelijk, oranje verschillend en grijs onvolledig. Geen dubbelen en Later beoordelen slaan de keuze direct op. Er wordt niemand samengevoegd.
 7. Exporteer de volledige stamboom als GEDCOM. CSV en Markdown bevatten actuele bevindingen. JSON bevat ook de records en instellingen. Kies altijd een nieuwe naam. Media blijven verwijzingen.
 
-Elke wijziging maakt een volledige .bak naast het project. Kopieer voor herstel de gewenste back-up naar een nieuwe .gcs. Houd schijfruimte in de gaten. Het project en de back-ups bevatten leesbare persoonsgegevens. De optionele geavanceerde editor laat technische wijzigingen toe buiten de begeleide relatiecontrole. Zie USER_GUIDE.md voor de uitgebreide uitleg.
+Elke bevestigde wijziging maakt een versie. Met Ongedaan maken en Opnieuw uitvoeren ga je tussen versies. Houd schijfruimte in de gaten. Het project en de back-ups bevatten leesbare persoonsgegevens. De optionele geavanceerde editor laat technische wijzigingen toe buiten de begeleide relatiecontrole. Zie USER_GUIDE.md voor de uitgebreide uitleg.
 
 
 ## Stamboom
@@ -71,7 +87,7 @@ Stel via Instellingen de gewichten en ondergrens in. Zet voornaamvarianten per g
 1. Start de samenvoeging en vergelijk de personen en hun gezinnen.
 2. Kies de te behouden persoon. Kies per verschil A, B, een geverifieerde waarde of waar mogelijk beide gebeurtenissen. Kies bij meerdere verschillen binnen één gebeurtenis steeds dezelfde optie als je beide wilt bewaren.
 3. Controleer de voorvertoning, mogelijk verlies, bronnen, betrokken gezinnen en koppelingen. Een bron kan bij een andere datum horen. Bewaar zo nodig beide gebeurtenissen. Bij onduidelijke verwijzingen wordt de samenvoeging geblokkeerd.
-4. Vink na controle de bevestiging aan en bevestig de samenvoeging. Er komt een volledige back-up. Gezinnen blijven afzonderlijk bestaan. Controleer meldingen over vergelijkbare gezinnen.
+4. Vink na controle de bevestiging aan en bevestig de samenvoeging. Standaard wordt eerst een veiligheidskopie gemaakt. Gezinnen blijven afzonderlijk bestaan. Controleer meldingen over vergelijkbare gezinnen.
 
 Selecteer de samenvoeging in Geschiedenis voor de opgeslagen keuzes en oorspronkelijke gegevens. Eén keer Herstel zet beide personen terug, ook na opnieuw openen. Opnieuw herstelt de samengevoegde toestand zolang je na Herstel geen andere wijzigingen hebt opgeslagen.
 
@@ -89,7 +105,7 @@ Importeer JPG, JPEG, PNG, TIFF, WebP, PDF, TXT of Markdown. Een externe koppelin
 
 Open de viewer. Sleep om te verschuiven en zoom met het wiel. Draaien verandert alleen de weergave. Gebruik F11 voor volledig scherm. Bij PDF kun je bladeren en de breedte aanpassen. Het transcriptiepaneel toont de tekst naast het document. Importeer TXT of Markdown in UTF-8 of UTF-16 met BOM, bijvoorbeeld uit Scriptum Studio. De tekst wordt toegevoegd. Kies Transcriptie opslaan.
 
-Gebruik Bestand terugvinden voor een verplaatst identiek bestand. Importeer gewijzigde bestanden apart. Verplaats en bewaar het gesloten project samen met de bijbehorende documentenmap, met behoud van beide namen. Externe koppelingen moeten bereikbaar blijven. Een databaseback-up bevat de documentbestanden niet.
+Gebruik Bestand terugvinden voor een verplaatst identiek bestand. Importeer gewijzigde bestanden apart. Verplaats en bewaar het gesloten project samen met de bijbehorende documentenmap, met behoud van beide namen. Externe koppelingen moeten bereikbaar blijven. De nieuwe back-ups bevatten ook de beheerde documenten.
 
 ## Onderzoek en export
 Koppel een taak aan een persoon, gezin, gebeurtenis, bron, document, citatie of bevinding. Vul prioriteit, status, notities en links in. Aanmaak- en voltooiingsdatums worden automatisch bijgehouden. Zoek op tekst of filter op status.

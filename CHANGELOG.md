@@ -1,5 +1,11 @@
 # Change log
 
+## 0.8.0
+
+- Create an empty GEDCOM 7 project with project-only metadata and start with a root person.
+- Discover external language packs. Validate placeholders and localize findings, research review, reports and backup controls.
+- Replace per-edit database copies with scheduled, manual and protective recovery sets. Verify managed files and restore into a new project. Preserve legacy backups and revision-based Undo/Redo.
+
 ## 0.7.2
 
 - People, families and selectors use surname-first names. Search either order. The tree menu adds sibling navigation and research for the selected person.

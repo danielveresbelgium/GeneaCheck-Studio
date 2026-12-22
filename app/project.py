@@ -1,5 +1,5 @@
+from .i18n import reference
 import csv
-import datetime
 import io
 import json
 import os
@@ -55,29 +55,45 @@ def measurable(item, rs):
 
 
 class Project:
-    def __init__(self, path, source=None):
+    @classmethod
+    def new(cls, path, name, author="", description=""):
+        path = Path(path)
+        if not name.strip() or path.suffix.lower() != ".gcs" or path.with_name(path.name + ".documents").exists():
+            raise ValueError(reference('message.choose_a_new_gcs_project_name'))
+        if path.with_name(path.name + ".backups").exists():
+            raise FileExistsError(path)
+        meta = dict(name=name.strip(), author=author.strip(), description=description.strip())
+        return cls(path, metadata=meta)
+
+    def __init__(self, path, source=None, *, metadata=None):
         self.path = Path(path)
-        if source:
+        if metadata:
+            s = "0 HEAD\n1 GEDC\n2 VERS 7.0\n1 SOUR GeneaCheck\n0 TRLR\n"
+            data = s.encode()
+            self.path.touch(exist_ok=False)
+        elif source:
             data = Path(source).read_bytes()
             s, codec, bom = decode(data)
             parse(s)
             if bom + s.encode(codec) != data:
-                raise ValueError("Round trip")
+                raise ValueError(reference('message.round_trip'))
             self.path.touch(exist_ok=False)
         elif not self.path.is_file():
             raise FileNotFoundError(path)
         self.db = db = sqlite3.connect(path)
         db.execute("pragma trusted_schema=off")
-        if source:
+        if source or metadata:
             db.executescript("""create table meta(source,original,head);
             create table revisions(id integer primary key,stamp,label,content,marks,settings);""")
             db.execute(
-                "insert into meta values(?,?,1)", (str(Path(source).resolve()), data)
+                "insert into meta values(?,?,1)", (str(Path(source).resolve()) if source else "", data)
             )
             db.execute(
                 "insert into revisions values(1,datetime('now','localtime'),'Import',?,'{}',?)",
                 (s, json.dumps(limits)),
             )
+            if metadata:
+                db.execute("update revisions set label=?,marks=?", ("New Project", json.dumps({"_project": metadata})))
             db.commit()
         self.source, data, self.head = db.execute("select * from meta").fetchone()
         _, self.codec, self.bom = decode(data)
@@ -102,7 +118,7 @@ class Project:
         from contextlib import closing
 
         if self.db.in_transaction:
-            raise ValueError("A change is still in progress.")
+            raise ValueError(reference('message.a_change_is_still_in_progress'))
         with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("pragma trusted_schema=off")
             row = db.execute(
@@ -110,7 +126,7 @@ class Project:
             ).fetchone()
             if (not row or row[:3] != (self.source, self.head, self.s)
                     or json.loads(row[3]) != self.marks or row[4] != self.saved_settings):
-                raise ValueError("Project changed on disk. Reopen it before saving.")
+                raise ValueError(reference('message.project_changed_on_disk_reopen_it_before'))
 
     def save_as(self, path):
         from contextlib import closing
@@ -121,7 +137,7 @@ class Project:
         target = Path(path).absolute()
         folder = target.with_name(target.name + ".documents")
         if target.suffix.lower() != ".gcs" or target.resolve() == Path(self.source).resolve():
-            raise ValueError("Choose a new .gcs project name.")
+            raise ValueError(reference('message.choose_a_new_gcs_project_name'))
         if target.exists() or folder.exists() or target.is_symlink() or folder.is_symlink():
             raise FileExistsError(target)
         self.save()
@@ -134,7 +150,7 @@ class Project:
                 db.execute("pragma trusted_schema=off")
                 self.db.backup(db)
                 if db.execute("select head from meta").fetchone()[0] != self.head:
-                    raise ValueError("Project changed. Reopen it before copying.")
+                    raise ValueError(reference('message.project_changed_reopen_it_before_copying'))
                 copied = {}
                 with db:
                     for revision, raw in db.execute("select id, marks from revisions").fetchall():
@@ -150,13 +166,14 @@ class Project:
                                     or src.resolve().parent.parent != self.path.resolve().parent
                                     or src.resolve().parent != src.parent.absolute()
                                     or src.is_symlink()):
-                                raise ValueError("Invalid managed document path.")
+                                raise ValueError(reference('message.invalid_managed_document_path'))
                             dest = media / src.name
                             if dest not in copied:
                                 copyfile(src, dest)
                                 copied[dest] = digest(dest)
                             if copied[dest] != item["sha"]:
-                                raise ValueError("Managed document changed: " + src.name)
+                                from .widgets import t
+                                raise ValueError(t("project.doc_changed").format(file=src.name))
                             item["path"] = str(Path(folder.name) / src.name)
                             changed = True
                         if changed:
@@ -164,7 +181,7 @@ class Project:
                             db.execute("update revisions set marks=? where id=?",
                                        (json.dumps(marks), revision))
                 if db.execute("pragma integrity_check").fetchall() != [("ok",)]:
-                    raise ValueError("Project copy failed SQLite verification.")
+                    raise ValueError(reference('message.project_copy_failed_sqlite_verification'))
             if copied:
                 media.rename(folder)
             try:
@@ -181,14 +198,16 @@ class Project:
             "select id,stamp,label from revisions order by id"
         ).fetchall()
 
-    def change(self, label="", s=None, marks=None, settings=None, step=0, verify=None):
+    def change(self, label="", s=None, marks=None, settings=None, step=0, verify=None, critical=None):
+        if self.path.name=="snapshot.gcs" and (self.path.parent/"info.json").is_file():
+            raise ValueError("project.protected")
         s = self.s if s is None else s
         if (
             version(self.s) != version(s)
             or decode(self.bom + s.encode(self.codec))[0] != s
         ):
             raise ValueError(
-                "Conversion blocked. Tags, dates and links may be lost. / Conversie geblokkeerd wegens risico op verlies van tags, datums en koppelingen."
+                reference('project.conversion_blocked_tags_dates_and_links_may')
             )
         s.encode(self.codec)
         records = parse(s)
@@ -201,11 +220,13 @@ class Project:
                 or any(x in str(self.research) for x in removed)
             ):
                 raise ValueError(
-                    "A source is still linked. Keep its original reference. / Bron nog gekoppeld. Behoud de verwijzing."
+                    reference('project.a_source_is_still_linked_keep_its')
                 )
         current = check(records, settings or self.settings)
         if not step:
             marks = dict(self.marks if marks is None else marks)
+            if "_project" in self.marks:
+                marks["_project"] = self.marks["_project"]
             if "_research" in self.marks and "_research" not in marks:
                 marks["_research"] = self.marks["_research"]
             resolved = dict(marks.get("_resolved", {}))
@@ -267,15 +288,18 @@ class Project:
         target = self.head + (step or 1)
         if step and target not in [r[0] for r in self.history()]:
             return
-        backup = self.path.with_name(
-            self.path.name + datetime.datetime.now().strftime(".%Y%m%d-%H%M%S-%f.bak")
-        )
-        backup.touch(exist_ok=False)
-        copy = sqlite3.connect(backup)
-        try:
-            self.db.backup(copy)
-        finally:
-            copy.close()
+        if not step and s != self.s and not critical:
+            before = {r[0].id: r.raw() for r in self.rs if r[0].id}
+            after = {r[0].id: r.raw() for r in records if r[0].id}
+            if before.keys() - after.keys():
+                critical = "delete"
+            elif sum(before.get(k) != v for k,v in after.items()) >= 20:
+                critical = "batch"
+        if critical:
+            from . import backups
+            if critical in ("migration", "restore") or backups.read_options()[2]:
+                self.save()
+                backups.run_task(lambda: backups.create(self.path, "protective", critical))
         with self.db as db:
             db.execute("begin immediate")
             if db.execute(
@@ -286,7 +310,7 @@ class Project:
                 json.dumps(self.marks) if self.marks else "{}",
                 self.saved_settings,
             ):
-                raise ValueError("Reopen project / Project opnieuw openen")
+                raise ValueError('project.reopen_project')
             if not step:
                 db.execute("delete from revisions where id>?", (self.head,))
                 db.execute(
@@ -312,8 +336,9 @@ class Project:
         p = Path(path)
         ext = p.suffix.lower()
         if ":" in p.name or p.resolve() == Path(self.source).resolve():
-            raise ValueError("Protected / Beschermd")
-        tr = lambda s: s.split("|")[lang]
+            raise ValueError('project.protected')
+        from .report import translate
+        tr = lambda s: translate(s, lang)
         rows = [
             [
                 i + 1,
@@ -327,7 +352,7 @@ class Project:
             for level, i, msg, detail, key in self.results
         ]
         header = tr(
-            "Record ID Severity Finding Detail Status Note|Record ID Ernst Bevinding Detail Status Notitie"
+            'project.record_id_severity_finding_detail_status_note'
         ).split()
         if ext == ".ged":
             data = self.bom + self.s.encode(self.codec)
@@ -340,7 +365,7 @@ class Project:
                     or "".join(r.raw() for r in rs) != self.s
                     or check(rs, self.settings) != self.results
                 ):
-                    raise ValueError("Round trip")
+                    raise ValueError(reference('message.round_trip'))
 
             verify(data)
         elif ext == ".json":
@@ -393,5 +418,5 @@ class Project:
         if ext == ".ged":
             verify(p.read_bytes())
         elif p.read_bytes() != data:
-            raise ValueError("Write verification")
+            raise ValueError(reference('message.write_verification'))
         return len(rows)

@@ -1,4 +1,20 @@
-# GeneaCheck Studio 0.7.2
+# GeneaCheck Studio 0.8.0
+
+## Start without an existing tree
+
+Choose **New Project** on the welcome screen, toolbar or File menu, or press Ctrl+N. Enter a name without the .gcs extension, choose an existing writable folder and optionally add a researcher and description. Metadata stays in the project. Finish or cancel the current editor first. The app verifies the current saved revision and refuses to replace an existing project.
+
+Choose **Add First Person**, enter a name and any known facts, then save. The tree opens with this person as root. Use the tree actions to add parents, partners and children. Search and choose **Set as root** to change focus. Save Project checks the automatic save. Save Project As copies the entire history. Use Export & Reports for GEDCOM or a publication.
+
+## Recovery and languages
+
+Open **Settings → Backups**. Automatic backups run while the project is open. Choose once per session, local calendar day (default), ISO week starting Monday, or disabled. Keep 5, 10 (default), 20, 50 or unlimited scheduled copies. Cleanup runs after the next successful scheduled copy. Critical protection is on by default for merges, discovery imports, deletions and large batches. Restore and database migration always require protection.
+
+Use **Create Backup Now** for a permanent checkpoint. **Open Backup Folder** locates the .gcs.backups directory. Keep each dated folder intact. **Manage Backups** lists copies with time, type, reason, size and version. Select one, choose **Restore from Backup**, confirm and choose a new .gcs file. The current project gets a protective copy and remains untouched. Restore checks the database and managed files across history. Linked external files remain separate. Keep the original .documents folder for old .bak files. If a copy fails, check space, permissions and missing or modified documents before retrying.
+
+Only scheduled copies expire. Manual, protective and legacy copies stay until you explicitly select **Delete Selected Backup** and confirm. Store independent copies on another device.
+
+Choose a language under Settings. To install a translation, open **Translation folder**, copy the JSON file there and restart. English supplies missing labels.
 
 ## Reviewing research in 0.7.2
 
@@ -64,7 +80,7 @@ Use search and the severity, issue, status and person filters together. People s
 - **Settings** switches between English and Dutch and between light and dark themes. With a project open, adjust checking limits and date uncertainty. The optional **Advanced GEDCOM Editor** exposes original lines. Reserve it for technical work. Manual link changes there bypass the guided relationship safeguards.
 
 ## Storage and export
-Every confirmed edit creates a revision in the local project. Undo and Redo move one revision, including multi-person changes. A new edit after Undo replaces the redo branch. A full .bak copy is made beside the project before each change. Copy the desired backup to a fresh .gcs file before opening it. Use one window per project, keep private data secure and monitor free disk space.
+Every confirmed edit creates a revision in the local project. Undo and Redo move one revision, including multi-person changes. A new edit after Undo replaces the redo branch. Routine changes use revisions. See Recovery and languages for full backups. Use one window per project, keep private data secure and monitor free disk space.
 
 GEDCOM exports the complete tree in the imported version. Current errors and warnings remain visible before export, even when reviewed. Verification rereads the file and compares the recorded data and findings. It cannot certify historical accuracy. Media links remain references. Preserve the relative locations of linked files.
 
@@ -86,7 +102,7 @@ Open Settings and Duplicate detection. Adjust the minimum score and evidence wei
 1. Select Start Merge. Compare both people, including the sources and family members. Stop if the identity is uncertain.
 2. Choose the person whose identity will remain. For each offered conflict choose A, B, a verified value, or both where available. Keeping both retains complete events. Use that option consistently for all differences in that event. Other recorded names remain alternatives.
 3. Validate and preview. Check any omitted values, sources, family links and outstanding findings. A citation from one entry may not support the other entry’s chosen date. Keep both events if their separate evidence must stay attached. Resolve blocked links or ambiguous custom fields before proceeding. No changes have yet been saved.
-4. Only when satisfied, check the confirmation box and choose Confirm merge. A full backup and one revision are created. Families remain separate. Look in Findings for similar families.
+4. Only when satisfied, check the confirmation box and choose Confirm merge. The merge creates a revision and, by default, a protective backup. Families remain separate. Look in Findings for similar families.
 
 Select the merge in History and press Merge details to inspect the saved choices and original records. Undo the merge as one operation, even after reopening. Redo restores it until you make a new edit on the earlier branch. Avoid simultaneous editing in different windows.
 

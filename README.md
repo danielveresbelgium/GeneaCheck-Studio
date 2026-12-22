@@ -2,7 +2,7 @@
 
 # GeneaCheck Studio
 
-**A Windows genealogy workbench for checking family trees, comparing evidence and reviewing changes.** Import a GEDCOM into a separate project, investigate possible mistakes, and export a reviewed copy. The core workflow works offline in English and Dutch.
+**A Windows genealogy workbench for checking family trees, comparing evidence and reviewing changes.** Start a new project or import a GEDCOM into a separate project, investigate possible mistakes, and export a reviewed copy. The core workflow works offline in English and Dutch.
 
 [Download for Windows x64](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
 
@@ -26,18 +26,24 @@ The examples and screenshots use fictional families. Deliberate errors illustrat
 
 ## Install on Windows
 
-1. Download **GeneaCheck-Studio-0.7.2-Windows-x64.zip** and the matching SHA-256 file from the [release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v0.7.2).
-2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-0.7.2-Windows-x64.zip -Algorithm SHA256` and compare the result with the published digest.
+1. Download **GeneaCheck-Studio-0.8.0-Windows-x64.zip** and the matching SHA-256 file from the [release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v0.8.0).
+2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-0.8.0-Windows-x64.zip -Algorithm SHA256` and compare the result with the published digest.
 3. Extract the entire archive to a writable folder. Open **GeneaCheck.exe** inside the GeneaCheck folder. Keep the adjacent **_internal** folder intact. For a desktop shortcut, create it from that executable to inherit the icon.
 
 Tested on Windows 11 x64 with standard Windows fonts. No separate Python installation, GPU, login or internet connection is required for core use. Allow space for project revisions, backups and any managed documents. The executable is unsigned.
 
 ## First project
 
-1. Select **Try an example project** or **Open GEDCOM** and choose a new project file.
+1. Press **Ctrl+N** for **New Project**, choose a folder and select **Add First Person**. You can also try the example or import GEDCOM.
 2. Run checks and open **Findings**. Compare the dates and sources behind a warning before deciding what to edit.
 3. Open **Family Tree** to inspect the relationships. Use **Save Project** to verify the current revision. Reopen the project to continue work.
 4. Choose **Export & Reports** and a new filename. Keep the original GEDCOM and independent backups.
+
+## Backups and translation
+
+Edits are saved as revisions. Settings → Backups defaults to one scheduled copy per open project per day and retains ten. Protect merges and discovery imports, create manual checkpoints and restore a verified version to a new file. Managed documents travel with the recovery set. Linked files remain external.
+
+English is the default. Choose Nederlands or install another JSON pack through Settings → Translation folder and restart. See [Contributing translations](TRANSLATING.md).
 
 ## Optional research and AI
 
@@ -47,7 +53,7 @@ Under **Research Sources**, websites start in manual mode. Automated research de
 
 Use **AI Research** to choose a person, scope and question. Supply an authorized excerpt and locator. Review the transmission preview, then compare any resulting claim with the original evidence. **AI-generated discoveries require human review.** Accepting a proposal and approving the final import are separate decisions. A matching name or a model response cannot establish identity.
 
-## Research review in 0.7.2
+## Research review
 
 Right-click a tree card to explore siblings or research that person. Check the family scope before sending a request. In Discoveries, search either name order and filter outcomes separately from review decisions. Expand technical details only when needed. A configured archive is a research destination. A source citation needs independently checked evidence.
 
@@ -61,7 +67,7 @@ Deleting research results preserves imported facts and citations. Undo restores 
 - Check every excerpt, image and note for living people. Structured privacy filtering cannot redact free text. Confirm where a local proxy forwards information. External providers have their own retention policies.
 - Discovery import is additive. Existing-record corrections, witness details and marriage events require manual editing. Incomplete evidence or a conflicting claim can block a proposal.
 - Image support depends on the selected model. Streaming and tool execution are disabled. The local llama.cpp backend was tested with Gemma 4 and Qwen4 during the 0.7.0 development cycle. Other gateways and hosted providers are unverified.
-- Large projects may pause during validation or backups. Some research labels remain English in Dutch mode. Check results before publication.
+- Large projects may pause during validation or backups. Technical previews preserve original data and provider text. Check results before publication.
 
 ## Build from source
 
@@ -71,7 +77,7 @@ On Windows x64, install Python 3.13 or uv. From the extracted source tree run:
 .\Install.bat
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 .\Build.bat
-.\dist\0.7.2\GeneaCheck\GeneaCheck.exe --smoke-test
+.\dist\0.8.0\GeneaCheck\GeneaCheck.exe --smoke-test
 ```
 
 Run `.\.venv\Scripts\python.exe make_icon.py` to regenerate the PNG and ICO from the SVG. Build.bat produces the runtime directory. Include the guides, licence and notices when redistributing it.

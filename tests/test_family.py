@@ -58,7 +58,7 @@ class Family(unittest.TestCase):
         self.assertEqual(self.p.s.count("1 CHIL @I1@"), 1)
         self.assertEqual(len(Tree(self.p).kind("FAM")), 3)
         self.assertEqual(len(self.p.marks["merge:2"]["originals"]), 2)
-        self.assertEqual(len(list(self.d.glob("*.bak"))), 1)
+        self.assertEqual(len(list(self.d.glob("*.backups/*/snapshot.gcs"))), 1)
 
     def test_reverse_keep_both(self):
         m = self.plan("@I2@", True)

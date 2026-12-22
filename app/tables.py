@@ -12,8 +12,8 @@ def sheets(pub):
         (T(name), headers(head), rows)
         for name, head, rows in [
             (
-                "People|Personen",
-                "Name|Naam;Alternative names|Andere namen;Sex|Geslacht;Birth|Geboorte;Death|Overlijden;Parents|Ouders;Partners;Children|Kinderen",
+                'nav.people',
+                'assistant.name;presentation.alternative_names;forms.sex;assistant.birth;assistant.death;assistant.parents;common.partners;assistant.children',
                 [
                     [
                         v["name"],
@@ -29,56 +29,56 @@ def sheets(pub):
                 ],
             ),
             (
-                "Families|Gezinnen",
-                "Partners;Marriage|Huwelijk;Children|Kinderen",
+                'nav.families',
+                'common.partners;assistant.marriage;assistant.children',
                 [
                     [f["name"], f["marriage"], pub.names(f["children"])]
                     for f in pub.families.values()
                 ],
             ),
             (
-                "Relationships|Relaties",
-                "Family|Gezin;Role|Rol;Person|Persoon",
+                'tables.relationships',
+                'assistant.family;tables.role;discoveries.person',
                 pub.links,
             ),
             (
-                "Life Events|Gebeurtenissen",
-                "Record;Event|Gebeurtenis;Date|Datum;Place|Plaats;Description|Beschrijving",
+                'tables.life_events',
+                'common.record;tables.event;assistant.date;assistant.place;assistant.description',
                 pub.eventrows,
             ),
             (
-                "Sources|Bronnen",
-                "Title|Titel;Author|Auteur;Repository|Archief;Reference|Referentie;Publication|Publicatie;Notes|Notities",
+                'nav.sources',
+                'forms.title;forms.author;assistant.repository;discoveries.reference;forms.publication;archive.notes',
                 list(pub.sources.values()),
             ),
             (
-                "Citations|Citaties",
-                "Record;Claim|Bewering;Source|Bron;Page|Pagina;Entry|Nummer;Quality|Kwaliteit",
+                'tables.citations',
+                'common.record;tables.claim;discoveries.source;library.page;library.entry;tables.quality',
                 pub.cites,
             ),
             (
-                "Documents|Documenten",
-                "Title|Titel;Type;Date|Datum;Description|Beschrijving;Transcription|Transcriptie",
+                'nav.documents',
+                'forms.title;common.type;assistant.date;assistant.description;library.transcription',
                 [r[:-1] for r in pub.docs],
             ),
             (
-                "Findings|Bevindingen",
-                "Severity|Ernst;Record;Issue|Probleem;Explanation|Uitleg;Status;Note|Notitie",
+                'nav.findings',
+                'tables.severity;common.record;tables.issue;tables.explanation;common.status;tables.note',
                 pub.findings,
             ),
             (
-                "Duplicate Candidates|Mogelijke dubbelen",
-                "Person A|Persoon A;Person B|Persoon B;Score;Evidence|Bewijs;Decision|Beslissing",
+                'tables.duplicate_candidates',
+                'tables.person_a;tables.person_b;common.score;assistant.evidence;tables.decision',
                 pub.dupes,
             ),
             (
-                "Research Tasks|Onderzoekstaken",
-                "Task|Taak;Status;Subject|Onderwerp;Notes|Notities",
+                'tables.research_tasks',
+                'tables.task;common.status;tables.subject;archive.notes',
                 pub.tasks,
             ),
             (
-                "Research Notes|Onderzoeksnotities",
-                "Question|Vraag;Assessment|Beoordeling;Subject|Onderwerp;Notes|Notities",
+                'tables.research_notes',
+                'tables.question;tables.assessment;tables.subject;archive.notes',
                 pub.notes
                 + [
                     [v["name"], "", "", s]
@@ -124,7 +124,7 @@ def workbook(pub):
                 if len(s) > 32767:
                     raise ValueError(
                         pub.t(
-                            "Excel cell limit exceeded. Use a text report.|Excel-cellimiet overschreden. Gebruik een tekstrapport."
+                            'tables.excel_cell_limit_exceeded_use_a_text'
                         )
                     )
                 cell = ws.cell(num, col)
@@ -160,12 +160,12 @@ def plain(pub, fmt):
     tabs = sheets(pub)
     title, head, rows = tabs[8 if pub.o.kind == "duplicates" else 7]
     if pub.o.kind == "workbook":
-        title = pub.t("People and families|Personen en gezinnen")
+        title = pub.t('tables.people_and_families')
         head = [
-            pub.t("Table|Tabel"),
-            pub.t("Entry|Vermelding"),
-            pub.t("Field|Veld"),
-            pub.t("Value|Waarde"),
+            pub.t('tables.table'),
+            pub.t('tables.entry'),
+            pub.t('tables.field'),
+            pub.t('assistant.value'),
         ]
         rows = [
             [table, str(i), key, str(value)]
@@ -192,7 +192,7 @@ def plain(pub, fmt):
         + esc(pub.title)
         + "\n\n"
         + "\n".join(
-            "| " + " | ".join(map(esc, r)) + " |"
+            "| " + 'project._alt'.join(map(esc, r)) + 'project.'
             for r in [head, ["---"] * len(head)] + rows
         )
     ).encode()
@@ -205,19 +205,19 @@ def sections(pub):
 
     def record(v):
         rows = [
-            (T("Other names|Andere namen"), v["aliases"]),
-            (T("Sex|Geslacht"), v["sex"]),
+            (T('discoveries.other_names'), v["aliases"]),
+            (T('forms.sex'), v["sex"]),
             *v["events"],
         ]
         for key, label in [
-            ("parents", "Parents|Ouders"),
+            ("parents", 'assistant.parents'),
             ("partners", "Partners"),
-            ("children", "Children|Kinderen"),
+            ("children", 'assistant.children'),
         ]:
             if v[key]:
                 rows.append((T(label), pub.names(v[key])))
-        rows.extend((T("Source|Bron"), s) for s in v["sources"])
-        rows.extend((T("Note|Notitie"), s) for s in v["notes"])
+        rows.extend((T('discoveries.source'), s) for s in v["sources"])
+        rows.extend((T('tables.note'), s) for s in v["notes"])
         return [(a, b) for a, b in rows if b]
 
     if k in ("history", "person", "ancestors", "descendants", "family"):
@@ -236,9 +236,9 @@ def sections(pub):
                 gen = pub.levels.get(i, 0)
                 yield (
                     "heading",
-                    T("Unplaced records|Niet ingedeelde vermeldingen")
+                    T('tables.unplaced_records')
                     if gen is None
-                    else T("Generation|Generatie") + " " + str(abs(gen) + 1),
+                    else T('tables.generation') + " " + str(abs(gen) + 1),
                     [],
                     [],
                 )
@@ -250,12 +250,12 @@ def sections(pub):
                         if fam["marriage"]:
                             rows.append(
                                 (
-                                    T("Marriage|Huwelijk"),
+                                    T('assistant.marriage'),
                                     combine(fam["name"], fam["marriage"]),
                                 )
                             )
                         rows.extend(
-                            (T("Family source|Gezinsbron"), s) for s in fam["sources"]
+                            (T('tables.family_source'), s) for s in fam["sources"]
                         )
             yield "section", v["name"], rows, v["images"]
     tabs = sheets(pub)
@@ -287,7 +287,7 @@ def sections(pub):
         and pub.docs
         and (k == "documents" or o.documents or o.transcripts)
     ):
-        yield "heading", T("Historical documents|Historische documenten"), [], []
+        yield "heading", T('tables.historical_documents'), [], []
         for row in pub.docs:
             yield (
                 "section",
