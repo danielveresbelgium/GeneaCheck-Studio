@@ -24,7 +24,7 @@ def plain(value):
 def dialog(parent, title):
     d = QDialog(parent)
     d.setStyleSheet(
-        "QListWidget::item{padding:7px;color:white} QPlainTextEdit{padding:9px;border:1px solid #76989b;border-radius:6px}"
+        "QListWidget::item{padding:7px} QPlainTextEdit{padding:9px;border:1px solid #76989b;border-radius:6px}"
     )
     d.setWindowTitle(t(title))
     d.resize(920, 660)
@@ -284,20 +284,27 @@ goals = "Parents|Ouders;Grandparents|Grootouders;Ancestors|Voorouders;Spouse or 
 def launch(w, target="", doc=None):
     before = w.p.head
     d, b = dialog(doc or w, "AI Research Assistant|AI-onderzoeksassistent")
-    d.resize(1100, 780)
+    d.resize(
+        min(1180, d.screen().availableGeometry().width() - 60),
+        min(830, d.screen().availableGeometry().height() - 80),
+    )
     grid = QHBoxLayout()
-    b.addLayout(grid)
+    content = QWidget()
+    content.setLayout(grid)
+    area = QScrollArea()
+    area.setWidgetResizable(True)
+    area.setWidget(content)
+    b.addWidget(area, 1)
     left, right = QVBoxLayout(), QVBoxLayout()
     grid.addLayout(left, 2)
     grid.addLayout(right, 3)
     p = w.p
     tree = Tree(p)
-    who = QComboBox()
-    for n in tree.kind("INDI"):
-        who.addItem(n.id + "   " + n.val("NAME"), n.id)
-    if target:
-        who.setCurrentIndex(max(0, who.findData(target)))
-    left.addWidget(who)
+    from .graph import selectPerson
+    from .forms import chosen
+
+    who = selectPerson(left, tree, target)
+    who.setObjectName("researchPerson")
     left.addWidget(QLabel(t("Research objectives|Onderzoeksdoelen")))
     objectives = QListWidget()
     for j, g in enumerate(goals):
@@ -319,6 +326,7 @@ def launch(w, target="", doc=None):
             ]
         ]
     )
+    scope.setCurrentIndex(1)
     bar = row(left)
     bar.addWidget(scope)
     depth = QSpinBox()
@@ -353,13 +361,18 @@ def launch(w, target="", doc=None):
         return sources[src.currentIndex()]
 
     bar = row(right)
+    src.setToolTip(
+        t(
+            "Selected website only. No search has been performed by selecting it.|Alleen gekozen website. Selecteren voert geen zoekopdracht uit."
+        )
+    )
     bar.addWidget(src)
     button(
         bar, "Open website", lambda: run(d, lambda: ai.ManualSource(selected()).open())
     )
 
     def search():
-        n = r.person(tree, who.currentData())
+        n = r.person(tree, chosen(who))
         terms = [n.val("NAME").replace("/", "")]
         terms.extend(
             " ".join([a.tag, a.val("DATE"), a.val("PLAC")])
@@ -380,6 +393,58 @@ def launch(w, target="", doc=None):
         )
 
     button(bar, "Prepare search|Zoekopdracht", lambda: run(d, search))
+
+    trace = {}
+
+    def operation(status, raw="", data=None, evidence_record=None):
+        target = chosen(who)
+        if not target:
+            return
+        from uuid import uuid4
+
+        e = dict(
+            name="",
+            reference="",
+            access="",
+            url="",
+            text="",
+            method="none",
+            selected=src.currentText(),
+            website=sources[src.currentIndex()]["url"]
+            if src.currentIndex() >= 0
+            else "",
+        )
+        e["class"] = ""
+        if status in ("empty", "filtered"):
+            e.update(method="search", access=str(date.today()))
+        e = evidence_record or e
+        item = dict(
+            target=target,
+            claim=dict.fromkeys(r.fields, "") | {"kind": "hypothesis"},
+            evidence=e,
+            status="Pending",
+            operationOutcome=status,
+            operation=uuid4().hex,
+            researchDate=str(date.today()),
+            raw=raw,
+            submitted=data or {},
+            objectives=[
+                objectives.item(i).text()
+                for i in range(len(goals))
+                if objectives.item(i).checkState() == Qt.Checked
+            ],
+            question=question.text(),
+        )
+        from .discoveries import outcomes
+
+        if confirm(
+            d,
+            "Research outcome|Onderzoeksuitkomst",
+            t(outcomes[status]),
+            "Save for review|Bewaren voor beoordeling",
+        ):
+            r.review(p, p.marks.get("_discoveries", []) + [item])
+            d.accept()
 
     def lookup():
         adapter = ai.OpenArchives(selected())
@@ -402,8 +467,17 @@ def launch(w, target="", doc=None):
             "Send once|Eenmaal versturen",
         ):
             return
-        hits = adapter.retrieve(d, query.strip())
-        r.require(hits, "No usable records")
+        r.require(chosen(who), "Choose a person")
+        try:
+            hits = adapter.retrieve(d, query.strip())
+        except Exception as exc:
+            if str(exc) == "Cancelled":
+                return operation("cancelled")
+            if str(exc).startswith(("Enter", "Wait")):
+                raise
+            return operation("unavailable")
+        if not hits:
+            return operation("filtered" if adapter.returned else "empty")
         pop, box = dialog(
             d, "Open Archives • Index leads|Open Archives • Indexverwijzingen"
         )
@@ -427,8 +501,10 @@ def launch(w, target="", doc=None):
             reset(src.currentIndex())
             sourceFields.controls["name"].setText(title + " via Open Archives")
             sourceFields.controls["reference"].setText(record)
+            sourceFields.controls["repository"].setText(title)
             sourceFields.controls["url"].setText(url)
             evidence.setPlainText(excerpt)
+            trace.update(method="index", access=str(date.today()), repository=title)
 
     apiButton = button(
         right, "Search Open Archives|Zoek in Open Archieven", lambda: run(d, lookup)
@@ -438,7 +514,8 @@ def launch(w, target="", doc=None):
         right,
         [
             ("name", "Record title|Brontitel", ""),
-            ("url", "Record URL", ""),
+            ("url", "Record URL|Record-URL", ""),
+            ("repository", "Repository|Archief", ""),
             (
                 "reference",
                 "Archive • ID • register • page|Archief • ID • register • pagina",
@@ -448,13 +525,21 @@ def launch(w, target="", doc=None):
         ],
         {},
     )
-    sourceFields.controls["class"].setCurrentIndex(4)
+    from .discoveries import classes
+
+    evidence_type = sourceFields.controls["class"]
+    for i, c in enumerate(r.classes):
+        evidence_type.setItemText(i, t(c + "|" + classes[c]))
+    sourceFields.read["class"] = lambda: r.classes[evidence_type.currentIndex()]
+    evidence_type.setCurrentIndex(4)
 
     def reset(i):
         apiButton.setVisible(bool(i >= 0 and ai.OpenArchives.available(sources[i])))
         if i >= 0:
-            sourceFields.controls["name"].setText(sources[i]["name"])
-            sourceFields.controls["url"].setText(sources[i]["url"])
+            sourceFields.controls["name"].clear()
+            sourceFields.controls["url"].clear()
+            sourceFields.controls["repository"].clear()
+            trace.clear()
             sourceFields.controls["reference"].clear()
             sourceFields.controls["class"].setCurrentIndex(4)
             evidence.clear()
@@ -471,6 +556,9 @@ def launch(w, target="", doc=None):
     image = QLabel()
     right.addWidget(image)
     attachment = []
+    evidence.textChanged.connect(trace.clear)
+    for k in ("name", "url", "reference", "repository"):
+        sourceFields.controls[k].textChanged.connect(trace.clear)
     src.currentIndexChanged.connect(reset)
     reset(src.currentIndex())
 
@@ -511,6 +599,7 @@ def launch(w, target="", doc=None):
         sourceFields.controls["url"].clear()
         sourceFields.controls["reference"].setText(doc.key)
         evidence.setPlainText(doc.trans.toPlainText())
+        trace.update(method="project")
     bar = row(right)
     button(bar, "Load evidence|Bewijs laden", lambda: run(d, load))
     if doc:
@@ -534,7 +623,7 @@ def launch(w, target="", doc=None):
     right.addWidget(rights)
 
     def analyze():
-        target = who.currentData()
+        target = chosen(who)
         r.require(
             target and rights.isChecked() and providers,
             "Select person, provider and permissions",
@@ -544,11 +633,22 @@ def launch(w, target="", doc=None):
             ai.local(cfg["url"]) or remote.isChecked(), "Remote processing disabled"
         )
         e = sourceFields.values() | dict(
-            access=str(date.today()),
+            access="",
             text=evidence.toPlainText(),
-            repository=selected()["name"],
+            method="manual"
+            if evidence.toPlainText().strip() or attachment
+            else "manual_required"
+            if src.currentIndex() >= 0
+            and sources[src.currentIndex()].get("url")
+            and not ai.OpenArchives.available(sources[src.currentIndex()])
+            else "local",
+            selected=src.currentText(),
+            website=sources[src.currentIndex()]["url"]
+            if src.currentIndex() >= 0
+            else "",
             image=image.text(),
         )
+        e.update(trace)
         if e["url"]:
             ai.local(e["url"])
         data = dict(
@@ -579,20 +679,47 @@ def launch(w, target="", doc=None):
             + "\n"
             + image.text()
             + "\n"
+            + r.prompt
+            + "\n"
             + json.dumps(data, ensure_ascii=False, indent=2),
             "Send once|Eenmaal versturen",
             "I checked all private content including attachments|Ik controleerde privégegevens en bijlagen",
         ):
             return
-        result = ai.request(d, cfg, body)
-        rows = r.extract(result["choices"][0]["message"]["content"], target, e)
+        from .discoveries import summary
+        from uuid import uuid4
+
+        op = uuid4().hex
+        raw = ""
+        try:
+            result = ai.request(d, cfg, body)
+            raw = result["choices"][0]["message"]["content"]
+            if raw.strip().startswith("[") and json.loads(raw.strip()) == []:
+                return operation(
+                    "manual" if e["method"] == "manual_required" else "insufficient",
+                    raw,
+                    data,
+                    e,
+                )
+            rows = r.extract(raw, target, e)
+        except Exception as exc:
+            return operation(
+                "cancelled" if str(exc) == "Cancelled" else "failed", raw, data, e
+            )
         for item in rows:
-            item["objectives"] = data["objectives"]
-            item["model"] = cfg["model"]
+            item.update(
+                objectives=data["objectives"],
+                model=cfg["model"],
+                question=data["question"],
+                raw=raw,
+                submitted=data,
+                operation=op,
+                researchDate=str(date.today()),
+            )
         if confirm(
             d,
             "Unverified suggestions|Onbevestigde voorstellen",
-            json.dumps([x["claim"] for x in rows], ensure_ascii=False, indent=2),
+            "\n\n".join(summary(x) for x in rows),
             "Save for review|Bewaren voor beoordeling",
         ):
             r.review(p, p.marks.get("_discoveries", []) + rows)
@@ -605,90 +732,68 @@ def launch(w, target="", doc=None):
         w.refresh()
 
 
-def compare(p, item):
-    n = Tree(p).find(item["target"])
-    x = item["claim"]
-    info = ["PERSON   " + item["target"] + "   " + (n.val("NAME") if n else "Missing")]
-    if n:
-        info.extend(
-            "   ".join((a.tag, a.value, a.val("DATE"), a.val("PLAC"))) for a in n.kids
-        )
-    if x["value"]:
-        info.append("Name candidates   " + str(r.candidates(Tree(p), x["value"])))
-    info.extend(["", "EVIDENCE   /   " + r.grade(item)])
-    info.extend(k + "   " + v for k, v in item["evidence"].items())
-    info.extend(["", "PROPOSAL   /   " + item["status"]])
-    info.extend(k + "   " + v for k, v in x.items())
-    info.append("Researcher   " + item.get("verification", ""))
-    if item.get("original", x) != x:
-        info.append(
-            "Original response   " + json.dumps(item["original"], ensure_ascii=False)
-        )
-    return "\n".join(info)
-
-
 def discover(w, parent=None):
     p = w.p
     d, b = dialog(parent or w, "Research Discoveries|Onderzoeksvoorstellen")
-    d.resize(1120, 730)
-    listing = QListWidget()
-    listing.setSelectionMode(QAbstractItemView.ExtendedSelection)
-    listing.setMaximumHeight(190)
-    b.addWidget(listing)
-    detail = plain("")
-    b.addWidget(detail)
+    d.resize(
+        min(1260, d.screen().availableGeometry().width() - 50),
+        min(800, d.screen().availableGeometry().height() - 80),
+    )
+    workspace(w, d, b, True)
+    before = p.head
+    d.exec()
+    if p.head != before:
+        w.refresh()
 
-    def refresh(i=0):
-        listing.clear()
-        for item in p.marks.get("_discoveries", []):
-            x = item["claim"]
-            listing.addItem(
-                "    •    ".join(
-                    [
-                        item["status"],
-                        item["target"],
-                        x["kind"],
-                        x["value"] or x["date"],
-                        r.grade(item),
-                    ]
-                )
-            )
-        if listing.count():
-            listing.setCurrentRow(i)
-        else:
-            detail.setPlainText(
-                t(
-                    "Start a research request to collect evidence.|Start een onderzoek om bewijs te verzamelen."
-                )
-            )
+
+def workspace(w, d, b, modal=False):
+    from .discoveries import Results, record_url, report
+    from PySide6.QtGui import QShortcut, QKeySequence
+
+    p = w.p
+    view = Results(d, p)
+    b.addWidget(view, 1)
 
     def current():
-        i = listing.currentRow()
-        r.require(i >= 0, "Select a proposal")
-        return p.marks["_discoveries"][i]
-
-    listing.currentRowChanged.connect(
-        lambda i: detail.setPlainText(compare(p, current())) if i >= 0 else None
-    )
+        r.require(view.index() >= 0)
+        return view.rows[view.index()]
 
     def edit(status):
         rows = copy.deepcopy(p.marks["_discoveries"])
         current()
-        item = rows[listing.currentRow()]
+        item = rows[view.index()]
         r.require(item["status"] != "Imported", "Already imported")
         if status in ("Accepted", "Pending"):
             modal, box = dialog(d, "Evidence comparison|Bewijs vergelijken")
             split = QHBoxLayout()
             box.addLayout(split)
-            split.addWidget(plain(compare(p, item)), 1)
+            info = QTextBrowser()
+            info.setHtml(report(view.tree, view.families, item))
+            split.addWidget(info, 1)
             form = QVBoxLayout()
             split.addLayout(form, 1)
             fields = Fields(
                 form,
                 [("kind", "Type", r.kinds)]
-                + [(k, k, "") for k in r.fields[1:] if k != "quote"]
                 + [
-                    ("family", "Existing family ID|Bestaand gezin", ""),
+                    (k, label, "")
+                    for k, label in zip(
+                        r.fields[1:],
+                        [
+                            "Value|Waarde",
+                            "Date|Datum",
+                            "Place|Plaats",
+                            "",
+                            "Identity|Identiteit",
+                            "Conflict",
+                            "Missing|Ontbreekt",
+                            "Interpretation|Interpretatie",
+                        ],
+                    )
+                    if k != "quote"
+                ]
+                + [
+                    ("family", "Family|Gezin", ""),
                     (
                         "slot",
                         "Existing person's role|Rol bestaande persoon",
@@ -698,6 +803,38 @@ def discover(w, parent=None):
                 ],
                 item | item["claim"],
             )
+            from .discoveries import labels
+            from .ordering import ordered
+            from .presentation import name, event
+
+            kinds = fields.controls["kind"]
+            for i, k in enumerate(r.kinds):
+                kinds.setItemText(i, t(labels[k]))
+            kinds.setEnabled(False)
+            fields.read["kind"] = lambda: item["claim"]["kind"]
+            slot = fields.controls["slot"]
+            slot.setItemText(1, t("Father / partner|Vader / partner"))
+            slot.setItemText(2, t("Mother / partner|Moeder / partner"))
+            fields.read["slot"] = lambda: ["", "HUSB", "WIFE"][slot.currentIndex()]
+            old = fields.controls["family"]
+            family = QComboBox()
+            family.addItem(t("New family|Nieuw gezin"), "")
+            target = view.tree.find(item["target"])
+            for f in ordered(view.tree, "FAM"):
+                if (
+                    f,
+                    item["claim"]["kind"] in ("father", "mother", "sibling"),
+                ) in view.families.links[target]:
+                    family.addItem(name(view.tree, f) + "  " + event(f, "MARR"), f.id)
+            family.setCurrentIndex(max(0, family.findData(item.get("family", ""))))
+            layout = form.itemAt(0).layout()
+            layout.replaceWidget(old, family)
+            kind = item["claim"]["kind"]
+            layout.setRowVisible(family, kind in r.kinds[1:6])
+            layout.setRowVisible(slot, kind in ("child", "spouse"))
+            fields.controls["verification"].setObjectName("verification")
+            old.hide()
+            fields.read["family"] = family.currentData
             accept = primary(box, "Confirm review|Beoordeling bevestigen", modal.accept)
             if status == "Accepted":
                 check = QCheckBox(
@@ -718,15 +855,18 @@ def discover(w, parent=None):
             if status == "Accepted":
                 r.require(
                     r.grade(item).startswith("Supported")
-                    and item["verification"].strip(),
+                    and item["verification"].strip()
+                    and not r.duplicate(view.tree, view.families, item)
+                    and (kind != "sibling" or item["family"])
+                    and (kind not in ("spouse", "child") or item["slot"]),
                     "Insufficient evidence or verification",
                 )
         item["status"] = status
         r.review(p, rows)
-        refresh(listing.currentRow())
+        view.refresh(focus=view.index())
 
     def apply():
-        indices = sorted(i.row() for i in listing.selectedIndexes())
+        indices = sorted(view.indices())
         plan = r.preview(p, indices)
         summary = "\n".join(plan[2]) + "\n" + plan[3]
         if confirm(
@@ -739,46 +879,80 @@ def discover(w, parent=None):
             else "I verified these additions|Ik heb de aanvullingen gecontroleerd",
         ):
             r.commit(p, indices, plan, True, True)
-            d.accept()
+            if modal:
+                d.accept()
+            else:
+                w.refresh()
 
-    bar = row(b)
-    button(
-        bar,
-        "View evidence / Compare people|Bewijs en personen vergelijken",
-        lambda: run(
-            d,
-            lambda: confirm(
-                d, "Evidence comparison|Bewijs vergelijken", compare(p, current()), "OK"
-            ),
-        ),
-    )
-    button(
-        bar,
+    def delete(mode):
+        revision = p.head
+        ids = r.removal(view.rows, mode, view.indices())
+        if not ids:
+            return
+        msg = t(
+            "Delete {0} research results? Imported facts and citations will stay. Undo restores these results.|{0} onderzoeksresultaten wissen? Geïmporteerde gegevens en bronvermeldingen blijven behouden. Ongedaan maken herstelt de resultaten."
+        ).format(len(ids))
+        if (
+            QMessageBox.question(
+                d,
+                t(delete_labels[mode]),
+                msg,
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            == QMessageBox.Yes
+        ):
+            r.delete_results(p, ids, revision)
+            view.refresh()
+
+    buttons = view.buttons
+    buttons["open"] = button(
+        view.actions,
         "Open source|Bron openen",
         lambda: run(
             d,
             lambda: ai.ManualSource(
-                dict(enabled=True, url=current()["evidence"]["url"])
+                dict(enabled=True, url=record_url(current()["evidence"]))
             ).open(),
         ),
     )
-    for label, status in [
-        ("Edit proposal|Bewerken", "Pending"),
-        ("Accept|Aanvaarden", "Accepted"),
-        ("Reject|Afwijzen", "Rejected"),
-        ("Investigate further|Verder onderzoeken", "Investigate"),
+    for key, label, status in [
+        ("edit", "Edit proposal|Voorstel bewerken", "Pending"),
+        ("accept", "Accept|Aanvaarden", "Accepted"),
+        ("reject", "Reject|Afwijzen", "Rejected"),
     ]:
-        button(bar, label, lambda s=status: run(d, lambda: edit(s)))
-    primary(
-        b,
-        "Preview selected imports|Geselecteerde import bekijken",
-        lambda: run(d, apply),
+        buttons[key] = button(
+            view.actions, label, lambda s=status: run(d, lambda: edit(s))
+        )
+    buttons["import"] = primary(
+        view.actions, "Preview imports|Import bekijken", lambda: run(d, apply)
     )
-    refresh()
-    before = p.head
-    d.exec()
-    if p.head != before:
-        w.refresh()
+    delete_labels = dict(
+        selected="Delete selected|Selectie wissen",
+        operation="Delete operation|Onderzoek wissen",
+        rejected="Delete rejected|Afgewezen wissen",
+        all="Delete all|Alles wissen",
+    )
+    for mode, label in delete_labels.items():
+        buttons[mode] = button(
+            view.deletions, label, lambda m=mode: run(d, lambda: delete(m))
+        )
+    a = view.table
+    shortcut = QShortcut(QKeySequence.Delete, a)
+    shortcut.setContext(Qt.WidgetShortcut)
+    shortcut.activated.connect(buttons["selected"].click)
+
+    def menu(pos):
+        m = QMenu(a)
+        for k in ("selected", "operation"):
+            act = m.addAction(t(delete_labels[k]), buttons[k].click)
+            act.setEnabled(buttons[k].isEnabled())
+        m.exec(a.viewport().mapToGlobal(pos))
+
+    a.setContextMenuPolicy(Qt.CustomContextMenu)
+    a.customContextMenuRequested.connect(menu)
+    view.refresh()
+    return view
 
 
 def selected_person(w):

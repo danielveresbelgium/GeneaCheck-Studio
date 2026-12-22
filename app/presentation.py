@@ -71,7 +71,8 @@ def name(tree, r):
     if not r:
         return t("Unknown person|Onbekende persoon")
     if r.tag == "INDI":
-        return r.val("NAME").replace("/", "").strip() or t(
+        from .ordering import display
+        return display(r.get("NAME")) or t(
             "Unnamed person|Naamloos persoon"
         )
     if r.tag == "FAM":

@@ -1,6 +1,6 @@
 # Distribution notices
 
-GeneaCheck Studio 0.7.1 is GPL-3.0-only. The GPL licence in LICENSE applies to the project's original work. No ownership of third-party libraries, fonts or archive content is claimed. Preserve the licence texts in notices/ when distributing binaries. Component versions below describe the Windows build.
+GeneaCheck Studio 0.7.2 is GPL-3.0-only. The GPL licence in LICENSE applies to the project's original work. No ownership of third-party libraries, fonts or archive content is claimed. Preserve the licence texts in notices/ when distributing binaries. Component versions below describe the Windows build.
 
 ## Runtime
 

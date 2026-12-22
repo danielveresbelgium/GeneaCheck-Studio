@@ -10,4 +10,4 @@ if errorlevel 1 (
     uv pip install --python .venv\Scripts\python.exe pyinstaller==6.22.3 || exit /b 1
   )
 )
-.venv\Scripts\python.exe -m PyInstaller --distpath dist\0.7.1 --add-data "examples/welcome.ged:examples" --collect-all pypdfium2_raw --collect-data docx --icon assets/geneacheck.ico --version-file version_info.txt --add-data "assets/geneacheck.ico:assets" --windowed --onedir --name GeneaCheck --log-level WARN main.py
+.venv\Scripts\python.exe -m PyInstaller --distpath dist\0.7.2 --add-data "examples/welcome.ged:examples" --collect-all pypdfium2_raw --collect-data docx --icon assets/geneacheck.ico --version-file version_info.txt --add-data "assets/geneacheck.ico:assets" --windowed --onedir --name GeneaCheck --log-level WARN main.py

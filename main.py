@@ -167,6 +167,11 @@ if __name__ == "__main__":
     sys.excepthook = error
     window = Window()
     window.show()
+    if len(sys.argv)==3 and sys.argv[1]=="--review-check":
+        from app.review_checks import exercise
+        sys.excepthook=sys.__excepthook__
+        exercise(window,sys.argv[2])
+        sys.exit(0)
     if "--smoke-test" in sys.argv:
         try:
             smoke(window)

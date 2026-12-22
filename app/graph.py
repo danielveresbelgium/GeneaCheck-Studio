@@ -7,6 +7,52 @@ from collections import defaultdict
 import re
 
 
+def tree_actions(menu):
+    groups = [
+        [(2, "Set as root|Als startpunt")],
+        [(0, "View person|Persoon bekijken"), (1, "Edit person|Persoon bewerken")],
+        [
+            (3, "View parents|Ouders bekijken"),
+            (4, "View partners|Partners bekijken"),
+            (5, "View children|Kinderen bekijken"),
+            ("siblings", "View siblings|Broers en zussen bekijken"),
+        ],
+        [(k, titles[k]) for k in ("father", "mother", "parents")]
+        + [
+            ("partner", "Add spouse / partner|Echtgenoot of partner toevoegen"),
+            ("child", titles["child"]),
+            ("sibling", titles["sibling"]),
+        ],
+        [
+            ("link", titles["link"]),
+            ("join", titles["join"]),
+            ("research", "AI Research|AI-onderzoek"),
+            (9, "Review findings|Bevindingen bekijken"),
+        ],
+        [("remove", titles["remove"]), ("delete", titles["delete"])],
+    ]
+    actions = {}
+    for i, group in enumerate(groups):
+        if i:
+            menu.addSeparator()
+        icon = menu.style().standardIcon(
+            [
+                QStyle.SP_DirHomeIcon,
+                QStyle.SP_FileIcon,
+                QStyle.SP_DirOpenIcon,
+                QStyle.SP_FileDialogNewFolder,
+                QStyle.SP_FileLinkIcon,
+                QStyle.SP_TrashIcon,
+            ][i]
+        )
+        for key, label in group:
+            title = t(label)
+            actions[
+                menu.addAction(icon, title if key == "research" else title.capitalize())
+            ] = key
+    return actions
+
+
 def choices(tree):
     return [
         (
@@ -905,35 +951,49 @@ class Graph:
         self.select(i)
         n = self.tree.roots[i]
         menu = QMenu(self.w)
-        options = [
-            "View person|Persoon bekijken",
-            "Edit person|Persoon bewerken",
-            "Set as root|Als startpunt",
-            "View parents|Ouders bekijken",
-            "View partners|Partners bekijken",
-            "View children|Kinderen bekijken",
-            "Add parent|Ouder toevoegen",
-            "Add partner|Partner toevoegen",
-            "Add child|Kind toevoegen",
-            "Review findings|Bevindingen bekijken",
-        ]
-        keys = [
-            "father",
-            "mother",
-            "parents",
-            "spouse",
-            "sibling",
-            "link",
-            "join",
-            "remove",
-            "delete",
-        ]
-        options.extend(titles[k] for k in keys)
-        actions = [menu.addAction(t(k)) for k in options]
+        actions = tree_actions(menu)
         a = menu.exec(pos)
         if not a:
             return
-        j = actions.index(a)
+        j = actions[a]
+        if j == "research":
+            from . import assistant
+
+            return assistant.run(self.w, lambda: assistant.launch(self.w, n.id))
+        if j == "siblings":
+            from .relations import Families
+
+            peers = Families(self.tree).siblings(n)
+            labels = {
+                "sibling": "Sibling|Broer of zus",
+                "full sibling": "Full sibling|Volle broer of zus",
+                "half sibling": "Half-sibling|Halfbroer of halfzus",
+            }
+            if not peers:
+                return QMessageBox.information(
+                    self.w,
+                    t("Siblings|Broers en zussen"),
+                    t("No known siblings.|Geen bekende broers of zussen."),
+                )
+            dlg = QDialog(self.w)
+            dlg.setWindowTitle(t("View siblings|Broers en zussen bekijken"))
+            box = QVBoxLayout(dlg)
+            items = QListWidget()
+            box.addWidget(items)
+            people = [p for p in ordered(self.tree, "INDI") if p in peers]
+            items.addItems(
+                [
+                    join([name(self.tree, p), years(p), t(labels[peers[p]])])
+                    for p in people
+                ]
+            )
+            items.setCurrentRow(0)
+            items.itemDoubleClicked.connect(lambda *_: dlg.accept())
+            button(box, "Set as root|Als startpunt", dlg.accept)
+            dlg.resize(550, 340)
+            if dlg.exec() and items.currentRow() >= 0:
+                self.setRoot(people[items.currentRow()].i)
+            return
         if j == 0:
             QMessageBox.information(
                 self.w,
@@ -953,9 +1013,7 @@ class Graph:
         elif j == 9:
             self.review(i)
         else:
-            self.expand(
-                i, keys[j - 10] if j >= 10 else ["parent", "partner", "child"][j - 6]
-            )
+            self.expand(i, j)
 
     def expand(self, i, key):
         if action(self.w, self.tree.roots[i].id, key):

@@ -160,7 +160,7 @@ class Expansion(unittest.TestCase):
         d.inputs[0].setText("Ada")
         d.inputs[1].setText("Hart")
         self.assertTrue(d.warning.text())
-        self.assertTrue(choices(w.tree)[0][1].startswith("Ann"))
+        self.assertTrue(choices(w.tree)[0][1].startswith("Ash, Ann"))
         d.close()
         w.close()
 

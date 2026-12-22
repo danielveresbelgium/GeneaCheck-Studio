@@ -1,6 +1,6 @@
 """Display keys only. Never reorder Tree.roots or a record's children."""
 
-import unicodedata, re
+import unicodedata
 
 
 def fold(text):
@@ -13,20 +13,40 @@ def fold(text):
     )
 
 
+def parts(entry):
+    if not entry:
+        return "", ""
+    pieces = entry.value.split("/")
+    surname = (pieces[1].strip() if len(pieces) > 1 else "") or entry.val(
+        "SURN"
+    ).strip()
+    prefix = entry.val("SPFX").strip()
+    given = entry.val("GIVN").strip() or pieces[0].strip()
+    if len(pieces) == 1 and surname and not entry.val("GIVN"):
+        given = given.removesuffix(surname).strip().removesuffix(prefix).strip()
+    if prefix and not (fold(surname) + " ").startswith(fold(prefix) + " "):
+        surname = (prefix + " " + surname).strip()
+    suffix = (pieces[2].strip() if len(pieces) > 2 else "") or entry.val("NSFX")
+    return surname, " ".join(filter(None, [given, suffix]))
+
+
+def display(entry):
+    return ", ".join(filter(None, parts(entry)))
+
+
+def aliases(n):
+    for entry in n.all("NAME"):
+        surname, given = parts(entry)
+        yield display(entry)
+        yield given + " " + surname
+        yield surname + " " + given
+        yield entry.value.replace("/", "")
+
+
 def person(n):
     if n is None or n.tag != "INDI":
         return 1, "", "", ""
-    entry = n.get("NAME")
-    if not entry:
-        return 1, "", "", ""
-    pieces = entry.value.split("/")
-    given = entry.val("GIVN") or pieces[0]
-    surname = pieces[1] if len(pieces) > 1 else entry.val("SURN")
-    prefix = entry.val("SPFX")
-    if prefix and not fold(surname).startswith(fold(prefix) + " "):
-        surname = prefix + " " + surname
-    if not surname and not entry.val("GIVN") and len(pieces) == 1:
-        given, _, surname = given.strip().rpartition(" ")
+    surname, given = parts(n.get("NAME"))
     full = fold(given + " " + surname)
     if full in ("", "unknown", "onbekend", "n.n.", "nn", "unnamed") or not any(
         c.isalpha() for c in full

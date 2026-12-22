@@ -1,16 +1,19 @@
-# GeneaCheck Studio 0.7.1
+# GeneaCheck Studio 0.7.2
 
-This Windows x64 maintenance release introduces a family-tree and checkmark icon and places Settings below the navigation list in both English and Dutch. Existing pages retain their order. No new research features or project schema changes.
+- People, families and selectors use surname-first names. Search either order. The tree menu adds sibling navigation and research for the selected person.
+- The workspace and dialog now share a sortable review table, evidence details and separate research outcomes and review decisions.
+- Delete individual results, entire saved requests, rejected results or all results. Undo restores results. Imported records and provenance stay intact.
+- Family context resolves both directions of GEDCOM links and marks withheld relatives. Source selection no longer fills record titles, URLs or access dates. Review remains mandatory.
 
 ## Install
 
-Download **GeneaCheck-Studio-0.7.1-Windows-x64.zip**. Compare its PowerShell Get-FileHash SHA-256 result with the published checksum. Extract the whole ZIP, then start **GeneaCheck/GeneaCheck.exe**. Keep the _internal directory beside the executable. No Python installation is required. Existing versions can remain installed separately. Make an independent backup before working with valuable projects.
+Download **GeneaCheck-Studio-0.7.2-Windows-x64.zip**. Compare its PowerShell Get-FileHash SHA-256 result with the published checksum. Extract the whole ZIP, then start **GeneaCheck/GeneaCheck.exe**. Keep the _internal directory beside the executable. No Python installation is required. Existing versions can remain installed separately. Make an independent backup before working with valuable projects.
 
 The source ZIP and GitHub source archives are for developers. The five .tar.xz files contain corresponding Qt library sources. Windows users only need the Windows ZIP.
 
 ## Verification
 
-127 automated tests passed using fictional projects. Coverage includes GEDCOM import and export, project history, family editing, document output, provider configuration, mock research, controlled import and sidebar layout. Both Explorer shell icon sizes were checked. See the English and Dutch guides for workflows.
+135 automated tests passed using fictional projects. Coverage includes GEDCOM import and export, project history, family editing, document output, provider configuration, mock research, controlled import and sidebar layout. A local llama.cpp chat with Qwen3.8-27B returned a traceable synthetic proposal. No live archive search was used to verify this release. See the English and Dutch guides for workflows.
 
 ## Limitations
 

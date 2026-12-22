@@ -86,7 +86,7 @@ def request(parent, cfg, body=None, timeout_ms=None, *, archive_query=None):
             )
         )
         req.setRawHeader(
-            b"User-Agent", b"GeneaCheck-Studio/0.7.1 (Windows desktop; person search)"
+            b"User-Agent", b"GeneaCheck-Studio/0.7.2 (Windows desktop; person search)"
         )
     if key:
         req.setRawHeader(b"Authorization", b"Bearer " + key.encode("ascii"))
@@ -204,6 +204,7 @@ class OpenArchives(ManualSource):
         OpenArchives.last = time.monotonic()
         data = request(parent, dict(url=self.endpoint, timeout=20), archive_query=query)
         out = []
+        self.returned=len(data["response"]["docs"])
         for doc in data["response"]["docs"][:5]:
             url = doc.get("url", "")
             if urlsplit(url).hostname not in (

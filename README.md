@@ -26,8 +26,8 @@ The examples and screenshots use fictional families. Deliberate errors illustrat
 
 ## Install on Windows
 
-1. Download **GeneaCheck-Studio-0.7.1-Windows-x64.zip** and the matching SHA-256 file from the [release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v0.7.1).
-2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-0.7.1-Windows-x64.zip -Algorithm SHA256` and compare the result with the published digest.
+1. Download **GeneaCheck-Studio-0.7.2-Windows-x64.zip** and the matching SHA-256 file from the [release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v0.7.2).
+2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-0.7.2-Windows-x64.zip -Algorithm SHA256` and compare the result with the published digest.
 3. Extract the entire archive to a writable folder. Open **GeneaCheck.exe** inside the GeneaCheck folder. Keep the adjacent **_internal** folder intact. For a desktop shortcut, create it from that executable to inherit the icon.
 
 Tested on Windows 11 x64 with standard Windows fonts. No separate Python installation, GPU, login or internet connection is required for core use. Allow space for project revisions, backups and any managed documents. The executable is unsigned.
@@ -47,6 +47,14 @@ Under **Research Sources**, websites start in manual mode. Automated research de
 
 Use **AI Research** to choose a person, scope and question. Supply an authorized excerpt and locator. Review the transmission preview, then compare any resulting claim with the original evidence. **AI-generated discoveries require human review.** Accepting a proposal and approving the final import are separate decisions. A matching name or a model response cannot establish identity.
 
+## Research review in 0.7.2
+
+Right-click a tree card to explore siblings or research that person. Check the family scope before sending a request. In Discoveries, search either name order and filter outcomes separately from review decisions. Expand technical details only when needed. A configured archive is a research destination. A source citation needs independently checked evidence.
+
+![Discoveries with synthetic family and evidence](screenshots/04-discoveries.png)
+
+Deleting research results preserves imported facts and citations. Undo restores the previous revision. Saved context, raw model output and historical revisions can contain personal information.
+
 ## Privacy and limitations
 
 - Windows DPAPI protects saved provider keys. Enter credentials only in the key field. Projects, backups, documents and exports may contain sensitive information and are not encrypted by this feature.
@@ -63,7 +71,7 @@ On Windows x64, install Python 3.13 or uv. From the extracted source tree run:
 .\Install.bat
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 .\Build.bat
-.\dist\0.7.1\GeneaCheck\GeneaCheck.exe --smoke-test
+.\dist\0.7.2\GeneaCheck\GeneaCheck.exe --smoke-test
 ```
 
 Run `.\.venv\Scripts\python.exe make_icon.py` to regenerate the PNG and ICO from the SVG. Build.bat produces the runtime directory. Include the guides, licence and notices when redistributing it.

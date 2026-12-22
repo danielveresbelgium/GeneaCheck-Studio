@@ -12,7 +12,7 @@ from .library import Library
 from .ordering import fold, ordered, key as record_key
 
 from . import assistant
-VERSION = "0.7.1"
+VERSION = "0.7.2"
 pages.extend(["Documents|Documenten", "Research|Onderzoek"])
 pages.extend(["AI Research|AI-onderzoek","Discoveries|Ontdekkingen"])
 steps = [
@@ -248,7 +248,9 @@ class Window(QMainWindow):
 
     def render(self, page):
         if self.host.count():
-            self.host.takeAt(0).widget().deleteLater()
+            previous=self.host.takeAt(0).widget()
+            previous.hide()
+            previous.deleteLater()
         panel = QWidget()
         self.host.addWidget(panel)
         box = QVBoxLayout(panel)
@@ -269,11 +271,7 @@ class Window(QMainWindow):
             label(box,t("Review evidence before adding facts. External searches require approval.|Controleer het bewijs. Bevestig elke externe zoekactie."))
             primary(box,"AI Research Assistant|AI-onderzoeksassistent",lambda:assistant.run(self,lambda:assistant.launch(self)))
             button(box,"Research Discoveries|Onderzoeksvoorstellen",lambda:assistant.discover(self))
-            summary=QListWidget()
-            for entry in p.marks.get("_discoveries",[]):
-                summary.addItem("    •    ".join([entry["target"],entry["claim"]["kind"],entry["status"],assistant.r.grade(entry)]))
-            summary.itemDoubleClicked.connect(lambda *_:assistant.discover(self))
-            box.addWidget(summary)
+            self.discoveries=assistant.workspace(self,panel,box)
             return
         if page == 7:
             heading(box, t(pages[7]))
@@ -540,7 +538,11 @@ class Window(QMainWindow):
                     )
                 else:
                     vals.extend([r.val("AUTH"), r.val("PUBL")])
-                if q and q in r.line.body.casefold() + " ".join(
+                from .ordering import aliases
+                people = [r] if page==1 else [tree.find(a.value) for a in r.kids if a.tag in ("HUSB","WIFE","CHIL")]
+                if q and any(fold(q) in fold(alias) for person in people if person for alias in aliases(person)):
+                    rows.append((r.i,vals))
+                elif q and q in r.line.body.casefold() + " ".join(
                     n.value.casefold() for n in r.walk()
                 ):
                     rows.append((r.i, vals))
@@ -639,6 +641,14 @@ class Window(QMainWindow):
                 cell = QTableWidgetItem(str(v))
                 cell.setToolTip(str(v))
                 a.setItem(n, j, cell)
+                if page in (1,2) and j==0:
+                    from .names import NameDelegate
+                    if n==0:
+                        a.setItemDelegateForColumn(0,NameDelegate(a))
+                    from .ordering import parts
+                    record=tree.roots[key]
+                    members=[record] if page==1 else [tree.find(x.value) for x in record.kids if x.tag in ("HUSB","WIFE")]
+                    cell.setData(Qt.UserRole+1,[parts(m.get("NAME"))[0] if m else "" for m in members])
                 if j == 0 and page in (0, 3, 4):
                     cell.setForeground(
                         QColor(

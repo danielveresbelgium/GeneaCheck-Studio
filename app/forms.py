@@ -54,6 +54,21 @@ def picker(layout, choices, current):
     if current and c.findData(current) < 0:
         c.addItem(t("Unlinked entry|Onbekende koppeling"), current)
     c.setCurrentIndex(max(0, c.findData(current)))
+    # Keep display labels concise while matching either name order.
+    for i in range(1, c.count()):
+        text = c.itemText(i)
+        surname, sep, given = text.split(" · ")[0].partition(", ")
+        c.setItemData(
+            i, text + (" " + given + " " + surname if sep else ""), Qt.UserRole + 1
+        )
+
+    class NameCompletion(QCompleter):
+        def pathFromIndex(self, index):
+            return index.data(Qt.DisplayRole)
+
+    c.setCompleter(NameCompletion(c.model(), c))
+    c.completer().setCaseSensitivity(Qt.CaseInsensitive)
+    c.completer().setCompletionRole(Qt.UserRole + 1)
     c.completer().setFilterMode(Qt.MatchContains)
     c.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
     layout.addWidget(c, 1)

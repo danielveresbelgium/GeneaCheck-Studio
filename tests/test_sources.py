@@ -106,6 +106,10 @@ class Sources(unittest.TestCase):
         c = d.links[2][1]
         c.addItems([str(j) for j in range(120)])
         c.setMaxVisibleItems(8)
+        # Qt can still be painting a temporary animation window at the first event.
+        effect = Qt.UIEffect.UI_AnimateCombo
+        self.addCleanup(app.setEffectEnabled, effect, app.isEffectEnabled(effect))
+        app.setEffectEnabled(effect, False)
         c.showPopup()
         app.processEvents()
         a = c.view().verticalScrollBar()
