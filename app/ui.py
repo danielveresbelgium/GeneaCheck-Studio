@@ -390,7 +390,11 @@ class Window(QMainWindow):
             self.library = Library(self, box, mode)
             return
         if page == 8:
-            self.graph = Graph(self, box)
+            QApplication.setOverrideCursor(Qt.WaitCursor)
+            try:
+                self.graph = Graph(self, box)
+            finally:
+                QApplication.restoreOverrideCursor()
             return
         if page in (1, 2):
             primary(

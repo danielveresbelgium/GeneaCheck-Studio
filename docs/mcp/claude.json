@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "geneacheck": {
+      "command": "D:/GeneaCheck Studio/geneacheck-mcp.exe",
+      "args": [
+        "--project",
+        "D:/Family History/Zoë test.gcs"
+      ]
+    }
+  }
+}

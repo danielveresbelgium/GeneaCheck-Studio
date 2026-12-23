@@ -881,7 +881,8 @@ def workspace(w, d, b, modal=False):
             if plan[2]
             else 'assistant.i_verified_these_additions',
         ):
-            r.commit(p, indices, plan, True, True)
+            from .api import reviewed_import
+            reviewed_import(p, indices, plan)
             if modal:
                 d.accept()
             else:
@@ -970,3 +971,4 @@ def selected_person(w):
             n.id if n.tag == "INDI" else n.val("HUSB") or n.val("WIFE") or n.val("CHIL")
         )
     return ""
+

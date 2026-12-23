@@ -1,4 +1,5 @@
 from .i18n import reference
+from .locking import serialized
 import csv
 import io
 import json
@@ -65,7 +66,7 @@ class Project:
         meta = dict(name=name.strip(), author=author.strip(), description=description.strip())
         return cls(path, metadata=meta)
 
-    def __init__(self, path, source=None, *, metadata=None):
+    def __init__(self, path, source=None, *, metadata=None, readonly=False):
         self.path = Path(path)
         if metadata:
             s = "0 HEAD\n1 GEDC\n2 VERS 7.0\n1 SOUR GeneaCheck\n0 TRLR\n"
@@ -80,7 +81,7 @@ class Project:
             self.path.touch(exist_ok=False)
         elif not self.path.is_file():
             raise FileNotFoundError(path)
-        self.db = db = sqlite3.connect(path)
+        self.db = db = sqlite3.connect(self.path.as_uri()+"?mode=ro", uri=True) if readonly else sqlite3.connect(path)
         db.execute("pragma trusted_schema=off")
         if source or metadata:
             db.executescript("""create table meta(source,original,head);
@@ -95,11 +96,13 @@ class Project:
             if metadata:
                 db.execute("update revisions set label=?,marks=?", ("New Project", json.dumps({"_project": metadata})))
             db.commit()
+        self._snapshot = db.execute("pragma data_version").fetchone()
         self.source, data, self.head = db.execute("select * from meta").fetchone()
         _, self.codec, self.bom = decode(data)
         self.load()
 
-    def load(self):
+    def load(self, *, reuse=None):
+
         self.head = self.db.execute("select head from meta").fetchone()[0]
         self.s, m, c = self.db.execute(
             "select content,marks,settings from revisions where id=?", (self.head,)
@@ -110,8 +113,9 @@ class Project:
         self.research = workspace(self.marks)
         self.settings = limits | json.loads(c)
         self.saved_settings = c
-        self.rs = parse(self.s)
-        self.results = check(self.rs, self.settings)
+        if reuse is None or reuse != (self.s,self.settings):
+            self.rs = parse(self.s)
+            self.results = check(self.rs, self.settings)
 
     def save(self):
         """Check committed state through an independent read-only connection."""
@@ -136,7 +140,7 @@ class Project:
 
         target = Path(path).absolute()
         folder = target.with_name(target.name + ".documents")
-        if target.suffix.lower() != ".gcs" or target.resolve() == Path(self.source).resolve():
+        if target.suffix.lower() != ".gcs" or target.resolve() == Path(self.source).absolute():
             raise ValueError(reference('message.choose_a_new_gcs_project_name'))
         if target.exists() or folder.exists() or target.is_symlink() or folder.is_symlink():
             raise FileExistsError(target)
@@ -162,17 +166,17 @@ class Project:
                                 continue
                             src = document_path(self, item)
                             if (len(Path(item["path"]).parts) != 2 or ":" in item["path"]
-                                    or not src.parent.name.endswith(".documents")
+                                    or src.parent.name != self.path.name + ".documents"
                                     or src.resolve().parent.parent != self.path.resolve().parent
                                     or src.resolve().parent != src.parent.absolute()
-                                    or src.is_symlink()):
+                                    or src.is_symlink() or src.stat().st_nlink != 1):
                                 raise ValueError(reference('message.invalid_managed_document_path'))
                             dest = media / src.name
                             if dest not in copied:
                                 copyfile(src, dest)
                                 copied[dest] = digest(dest)
                             if copied[dest] != item["sha"]:
-                                from .widgets import t
+                                from .i18n import translate as t
                                 raise ValueError(t("project.doc_changed").format(file=src.name))
                             item["path"] = str(Path(folder.name) / src.name)
                             changed = True
@@ -198,6 +202,7 @@ class Project:
             "select id,stamp,label from revisions order by id"
         ).fetchall()
 
+    @serialized
     def change(self, label="", s=None, marks=None, settings=None, step=0, verify=None, critical=None):
         if self.path.name=="snapshot.gcs" and (self.path.parent/"info.json").is_file():
             raise ValueError("project.protected")
@@ -210,7 +215,12 @@ class Project:
                 reference('project.conversion_blocked_tags_dates_and_links_may')
             )
         s.encode(self.codec)
-        records = parse(s)
+        # Only the single-call external submission host owns this fresh snapshot.
+        # No GEDCOM changes, mutation callbacks, history jumps or settings edits.
+        reuse = getattr(self, "_fresh_submission", False) and s == self.s and not (
+            step or verify or critical or settings is not None
+        )
+        records = self.rs if reuse else parse(s)
         if s != self.s:
             removed = {r[0].id for r in self.rs if r[0].tag == "SOUR" and r[0].id} - {
                 r[0].id for r in records if r[0].tag == "SOUR"
@@ -222,7 +232,7 @@ class Project:
                 raise ValueError(
                     reference('project.a_source_is_still_linked_keep_its')
                 )
-        current = check(records, settings or self.settings)
+        current = self.results if reuse else check(records, settings or self.settings)
         if not step:
             marks = dict(self.marks if marks is None else marks)
             if "_project" in self.marks:
@@ -230,6 +240,9 @@ class Project:
             if "_research" in self.marks and "_research" not in marks:
                 marks["_research"] = self.marks["_research"]
             resolved = dict(marks.get("_resolved", {}))
+
+            if audit := getattr(self, "_operation", None):
+                marks["_coreAudit"] = self.marks.get("_coreAudit", []) + [audit]
 
             def identity(item):
                 source = records if isinstance(item, list) else self.rs
@@ -297,11 +310,16 @@ class Project:
                 critical = "batch"
         if critical:
             from . import backups
-            if critical in ("migration", "restore") or backups.read_options()[2]:
+            if getattr(self, "_synchronous", False):
+                self.save()
+                backups.create(self.path, "protective", critical)
+            elif critical in ("migration", "restore") or backups.read_options()[2]:
                 self.save()
                 backups.run_task(lambda: backups.create(self.path, "protective", critical))
         with self.db as db:
             db.execute("begin immediate")
+            if hasattr(self, "_snapshot") and db.execute("pragma data_version").fetchone()!=self._snapshot:
+                raise ValueError("project.reopen_project")
             if db.execute(
                 "select content,marks,settings from revisions join meta on head=id where id=?",
                 (self.head,),
@@ -330,12 +348,12 @@ class Project:
                         "select content from revisions where id=?", (target,)
                     ).fetchone()[0]
                 )
-        self.load()
+        self.load(reuse=(s,self.settings) if reuse else None)
 
     def export(self, path, lang=0):
         p = Path(path)
         ext = p.suffix.lower()
-        if ":" in p.name or p.resolve() == Path(self.source).resolve():
+        if ":" in p.name or p.resolve() == Path(self.source).absolute():
             raise ValueError('project.protected')
         from .report import translate
         tr = lambda s: translate(s, lang)

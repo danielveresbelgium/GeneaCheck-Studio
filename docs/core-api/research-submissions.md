@@ -1,0 +1,9 @@
+# External research
+
+Use context on one deceased person. Depth defaults to zero and is capped at two. Existing records are assertions of the project. Pending claims are unconfirmed. Missing checks and unresolved links are distinct. Withheld living relatives cannot be assumed absent. history summarizes objective, date, status and outcome. discoveries filters by target and status and includes the original claim, evidence and external metadata.
+
+Submit one Submission per proposed fact, relationship, correction or lead. Include supporting Evidence and additional consulted sources. Use the exact class labels in app.research.classes. Origin record or user and status accessed require the actual access date. Use ai, project, hypothesis or suggestion for other origins. The access statement is supplied by the researcher. It does not certify authenticity. Only an explicit human review can authorize use. Confidence is advisory. Supply no credentials or private URL tokens.
+
+Claim string fields are kind, value, date, place, quote, identity, conflict, missing and interpretation. Omitted fields default to empty. Quote must be verbatim. See app.research.kinds for supported tags. Hypotheses, corrections, inaccessible sources, weak matches and conflicts remain review material. A supported grade requires corroboration, a historical source or publication and quoted values. Never infer truth from a score.
+
+submit appends Pending under _discoveries. Use review with Pending and claim to edit, Rejected to decline, or Accepted with verification to record human review. Child and spouse require slot. Siblings require family. Re-read the revision after every step. Prepare import, review the exact diff, approve and apply. Import rechecks evidence, duplicates and the plan, creates the source and citation and retains provenance. delete_results preserves imported history under _importedResearch. See tests/test_api.py for the full offline GUI exercise.

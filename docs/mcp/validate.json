@@ -1,0 +1,25 @@
+{
+  "submission": {
+    "target": "@A@",
+    "objective": "Father",
+    "date": "2026-12-22",
+    "provider": "Synthetic fixture",
+    "summary": "SYNTHETIC TEST DATA ONLY",
+    "outcome": "found",
+    "claim": {
+      "kind": "father",
+      "value": "Peter Hart",
+      "quote": "Zoë Hart, daughter of Peter Hart",
+      "identity": "Birth year 1830 and Demo match the synthetic register"
+    },
+    "evidence": {
+      "name": "Synthetic register",
+      "reference": "SYNTHETIC TEST DATA p.3",
+      "text": "Demo, 1830. Zoë Hart, daughter of Peter Hart",
+      "classification": "Original historical record",
+      "access": "2026-12-22",
+      "status": "accessed",
+      "origin": "record"
+    }
+  }
+}

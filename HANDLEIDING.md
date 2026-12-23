@@ -1,4 +1,8 @@
-# GeneaCheck Studio 0.8.0
+# GeneaCheck Studio 0.9.3 RC1 · Extern onderzoek
+
+Open een lokaal project en raadpleeg de [MCP-handleiding](docs/mcp/README.md). De standaardinstelling laat alleen lezen toe. Met --submit kan een vertrouwde toepassing een voorstel voorleggen. Sluit het project en open het opnieuw na een externe indiening. Selecteer een onderzoeksresultaat en scrol onder het overzicht naar de volledige samenvatting, alle geraadpleegde bronnen, transcripties, tegenstrijdigheden en vervolgstappen. Controleer zelf het origineel. Een afgerond onderzoek kan nog steeds onzeker bewijs opleveren. Alleen de gebruiker mag een voorstel aanvaarden en de import bevestigen. Met Onderzoeksrapport opslaan maakt u een UTF-8-tekstbestand. Bewaar dit vertrouwelijk.
+
+Kies Instellingen → Een AI-client verbinden (MCP). Kies eerst een oefenbestand en laat alle vakjes leeg. Kopieer de configuratie en volg de instructies voor de client. De client start de server. Vraag project_info op en controleer de aantallen.
 
 ## Beginnen zonder GEDCOM-bestand
 
@@ -123,3 +127,4 @@ GEDCOM bewaart de stamboom, bronvermeldingen, citaties en bestaande mediaverwijz
 5. Vernieuw het voorbeeld en lees de waarschuwingen. PDF en diagrammen tonen de opmaak. Andere voorbeelden vatten de inhoud samen. Kies een nieuwe bestandsnaam. Bewaar veelgebruikte instellingen en controleer de privacy telkens opnieuw.
 
 Volledige stamboomgegevens in GEDCOM en JSON bevatten ook privégegevens. Bewaar voor herstel het project en de documentenmap. Rapporten kunnen delen van het onderzoek bevatten. Er wordt niets automatisch gepubliceerd.
+

@@ -1,4 +1,23 @@
+# 0.9.3 RC1 · 2026-12-23
+
+Filtered source access, SQLite sidecar checks, CLI capability limits, Settings configuration helper, Dutch detail labels, tree wait cursor and refreshed PDFium. Core v1 and existing project format preserved.
+
+# 0.9.2 · Phase 3 development
+
+Local stdio MCP server, Core v1 scoped views, separate outcome and evidence grade, submission provenance, structured validation issues, historical name matching, expanded research context, bilingual report display and text export. Reuse unchanged genealogy checks within CLI and MCP submission transactions. No schema migration.
+
 # Change log
+
+## 0.9.1 · Phase 2 development
+
+- Added the local bilingual Windows CLI, Core v1 filters and pending discovery submission with dry run and repeat detection.
+- Coordinated project writes with OS locks and stale snapshot checks. Added packaged integration tests, synthetic fixtures and benchmarks.
+- Retained the existing project schema, GUI review and backup policies. No public release.
+
+
+## 0.9.0 · Core API
+
+Added Core v1, scoped discovery submission, revision-bound approvals and transactional provenance. Shared report labels no longer load widgets. Existing SQLite schema and original GEDCOM bytes remain unchanged.
 
 ## 0.8.0
 

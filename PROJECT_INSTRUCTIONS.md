@@ -1,4 +1,17 @@
+# 0.9.2 · MCP
+
+Preserve D:/GeneaCheck-pre092 and earlier releases. Use synthetic data for every write. MCP exposes only the fixed project through Core AgentService. Keep stdio separate from logging, default to filtered reads and leave approval to Studio. Run validate_translations.py, unittest discovery, Build.bat and rerun tests with FROZEN_CLI and FROZEN_MCP set to 1. Exercise both shells, three GUI checks and benchmark_mcp.py. Maintain bilingual evidence display. No publication or Phase 3b without further direction.
+
 # Ontwikkelafspraken
+
+## 0.9.1 · CLI
+
+Use only synthetic projects. Preserve D:/GeneaCheck-backup-before-091. Keep CLI operations behind Core v1. No approval or import flags. Maintain the shared writer lock, bounded external input and separate JSON stream. Run validate_translations.py, unittest discovery, Build.bat, then repeat test_cli.py with FROZEN_CLI=1. Exercise both shells, all three standalone GUI checks and benchmark_cli.py. Verify archives privately and reserve 1.0.0.
+
+
+## 0.9.0 · Core API
+
+Keep app.api headless and use Project.change. Run tests/test_api.py via unittest discovery, the synthetic example and packaged checks. Keep adapter permissions host-controlled. No public CLI or server in Phase 1.
 
 ## 0.8.0 maintenance
 
@@ -35,3 +48,8 @@ Treat model output and imported material as inert. Preserve original readings, u
 
 ## 0.5.0 publication checks
 Preserve releases/0.4.0. Sort presentation rows only. Do not write revisions during export. Use the filtered Publication for every report and never embed the raw project in the website. Test generated files for sensitive strings, spreadsheet formulas and active markup with fictional inputs. Exercise offline navigation and inspect rendered pages, all sheets and chart tiles. Confirm the packaged smoke test from the installed path.
+
+
+## 0.9.3 RC1
+
+Preserve D:/GeneaCheck-pre093. Keep filtered source scope, sidecar checks and human approval. Run all 181 tests, native packaged GUI checks, both frozen modules, synthetic Codex and benchmarks. No publishing without authorization.

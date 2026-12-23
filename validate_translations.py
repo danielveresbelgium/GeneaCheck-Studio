@@ -6,7 +6,7 @@ def unused():
     import ast
     from app.i18n import BASE
     tokens = set()
-    for path in [*BASE.glob("*.py"),BASE.parent/"main.py"]:
+    for path in [*BASE.glob("*.py"),BASE.parent/"main.py",BASE.parent/"cli.py"]:
         for node in ast.walk(ast.parse(path.read_bytes())):
             if isinstance(node,ast.Constant) and isinstance(node.value,str):
                 tokens.update(node.value.split(";"))

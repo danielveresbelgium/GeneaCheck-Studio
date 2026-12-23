@@ -1,0 +1,399 @@
+"""Core v1 external research service. Only explicit projections cross this boundary."""
+
+from functools import cached_property
+from itertools import islice
+from pathlib import Path
+import time, os
+from .api import Core, DEFAULT, Tree, Families, external_submission, require, research
+from .ordering import historical, tokens, fold, parts
+from .submission import Invalid, issue
+
+
+def visible(n, living):
+    return n and n.tag == "INDI" and (living or research.deceased(n))
+
+
+class View:
+    def __init__(self, c, living=False, reports=False):
+        self.c = c
+        self.living = living
+        self.reports = reports
+        c._need("person", "family", "source", "research", "project")
+
+    @cached_property
+    def tree(self):
+        return Tree(self.c._p)
+
+    @cached_property
+    def graph(self):
+        return Families(self.tree)
+
+    def allowed(self, n):
+        return visible(n, self.living) and self.tree.find(n.id) == n
+
+    def find(self, x, tag="INDI"):
+        n = self.tree.find(x)
+        if not n or n.tag != tag or tag == "INDI" and not self.allowed(n):
+            raise KeyError()
+        return n
+
+    def person(self, n):
+        return dict(
+            id=n.id,
+            name=n.val("NAME")[:250],
+            events=[
+                dict(type=e.tag, date=e.val("DATE")[:150], place=e.val("PLAC")[:250])
+                for e in n.kids
+                if e.tag in ("BIRT", "BAPM", "CHR", "DEAT", "BURI", "RESI")
+            ][:30],
+        )
+
+    def members(self, f):
+        for n, child in self.graph.members[f]:
+            if self.allowed(n):
+                yield dict(
+                    id=n.id,
+                    name=n.val("NAME")[:250],
+                    role="child" if child else "partner",
+                )
+
+    def relatives(self, n, role, depth, limit):
+        queue = [(n, 0)]
+        seen = {n}
+        for parent, d in queue:
+            if d >= depth:
+                continue
+            for m, k, f in self.graph.relatives(parent):
+                if (
+                    not self.allowed(m)
+                    or role
+                    and not k.endswith(role)
+                    or d
+                    and k != (role or "parent")
+                ):
+                    continue
+                yield dict(
+                    id=m.id,
+                    name=m.val("NAME")[:250],
+                    via=parent.id,
+                    role=k,
+                    family=f.id if f else None,
+                    generation=d + 1,
+                )
+                if (
+                    k in ("child", "parent")
+                    and k == (role or "parent")
+                    and m not in seen
+                    and len(queue) <= limit
+                ):
+                    queue.append((m, d + 1))
+                    seen.add(m)
+
+    def alternatives(self, n):
+        def keys(person):
+            return {
+                (tuple(tokens(surname)), token)
+                for surname, given in map(parts, person.all("NAME"))
+                if surname
+                for token in tokens(given)
+            }
+
+        names = keys(n)
+        if not names:
+            return
+        for m in self.tree.kind("INDI"):
+            if n == m or not self.allowed(m):
+                continue
+            if names.intersection(keys(m)):
+                dates = lambda p: {
+                    e.tag: e.val("DATE")
+                    for e in p.kids
+                    if e.tag in ("BIRT", "DEAT", "BURI", "CHR", "BAPM")
+                    and e.val("DATE")
+                }
+                left, right = dates(n), dates(m)
+                yield dict(
+                    **self.person(m),
+                    reason="name variant only",
+                    different_dates={
+                        k: [v, right[k]]
+                        for k, v in left.items()
+                        if right.get(k, v) != v
+                    },
+                )
+
+    def history(self, x):
+        for h in self.c.discovery_index(x):
+            if self.allowed(self.tree.find(h["target"])):
+                if not self.reports:
+                    h.pop("objective", None)
+                    if h["outcome"] not in (
+                        "found",
+                        "inconclusive",
+                        "completed",
+                        "unknown",
+                        "conflicting",
+                        "none",
+                    ):
+                        h["outcome"] = "withheld"
+                yield h
+
+    @cached_property
+    def visible_sources(self):
+        # A report grant alone must not reveal hidden people's source titles.
+        return {entry["source"] for n in self.tree.kind("INDI")
+                if self.allowed(n) for entry in self.evidence(n)}
+
+    def source_allowed(self, ident):
+        return self.living or ident in self.visible_sources
+
+    def evidence(self, n):
+        from .archive import addresses
+
+        for k, r in addresses(n):
+            if r.tag == "SOUR" and (s := self.tree.find(r.value)) and s.tag == "SOUR":
+                yield dict(
+                    source=s.id,
+                    address=k,
+                    **(
+                        dict(title=s.val("TITL")[:300], page=r.val("PAGE")[:300])
+                        if self.reports
+                        else {}
+                    ),
+                )
+
+    def context(self, x, depth, limit):
+        n = self.find(x)
+        take = lambda rows: list(islice(rows, limit))
+        history = take(self.history(x))
+        candidates = take(self.alternatives(n))
+        findings = [
+            dict(code=f["code"], severity=f["severity"]) for f in self.c.validate(x)
+        ][:limit]
+        reported = (
+            [
+                self.c.discovery(h["id"])
+                .get("external", {})
+                .get("conflicts", "")[:1000]
+                for h in history
+            ]
+            if self.reports
+            else []
+        )
+        repeated = []
+        for tag in ("BIRT", "DEAT", "BAPM", "CHR", "BURI"):
+            dates = list(
+                dict.fromkeys(e.val("DATE")[:150] for e in n.all(tag) if e.val("DATE"))
+            )
+            if len(dates) > 1:
+                repeated.append(dict(event=tag, dates=dates[:limit]))
+        return dict(
+            differing_event_dates=repeated,
+            reported_conflicts=list(filter(None, reported)),
+            person=self.person(n),
+            relationships=take(self.relatives(n, "", depth, limit)),
+            citations=take(self.evidence(n)),
+            history=history,
+            objectives=[h["objective"] for h in history if h.get("objective")],
+            candidates=candidates,
+            conflicts=[
+                dict(id=m["id"], dates=m["different_dates"])
+                for m in candidates
+                if m["different_dates"]
+            ],
+            findings=findings,
+            missing=[k for k in ("BIRT", "DEAT") if not n.get(k)]
+            + (
+                []
+                if any(k == "parent" for _, k, _ in self.graph.relatives(n))
+                else ["parent"]
+            ),
+        )
+
+    def read(
+        self,
+        name,
+        id="",
+        query="",
+        depth=1,
+        role="",
+        limit=12,
+        offset=0,
+        fuzzy=0,
+        objective="",
+    ):
+        def page(rows):
+            items = list(islice(rows, offset, offset + limit + 1))
+            return dict(
+                items=items[:limit],
+                next_offset=offset + limit if len(items) > limit else None,
+            )
+
+        if name == "project_integrity":
+            return dict(integrity=self.c.integrity())
+        if name == "person_search":
+            return page(
+                dict(id=n.id, name=n.val("NAME")[:250], match=h)
+                for n in self.tree.kind("INDI")
+                if self.allowed(n) and (h := historical(n, query, fuzzy))
+            )
+        if name == "family_search":
+            self.find(id)
+            return page(
+                dict(id=f.id, child=k) for f, k in self.graph.links[self.find(id)]
+            )
+        if name == "family_get":
+            result = page(self.members(self.find(id, "FAM")))
+            if offset == 0 and not result["items"]:
+                raise KeyError()
+            return result
+        if name == "source_search" and self.reports:
+            return page(
+                dict(id=s.id, title=s.val("TITL")[:300])
+                for s in self.tree.kind("SOUR")
+                if self.source_allowed(s.id) and fold(query) in fold(s.val("TITL"))
+            )
+        if name in ("source_get", "source_citations") and self.reports and not self.source_allowed(id):
+            raise KeyError()
+        if name == "source_get" and self.reports:
+            return dict(id=id, title=self.find(id, "SOUR").val("TITL")[:500])
+        if name == "source_citations" and self.reports:
+            self.find(id, "SOUR")
+            return page(
+                dict(owner=a["owner"], address=a["address"])
+                for a in self.c.citations(id)
+                if self.allowed(self.tree.find(a["owner"]))
+            )
+        if name == "discovery_get" and self.reports:
+            row = self.c.discovery(id)
+            self.find(row["target"])
+            row.pop("verification", None)
+            return row
+        if name == "discovery_list":
+            if id:
+                self.find(id)
+            return page(self.history(id))
+        if name == "validate_project":
+
+            def valid(f):
+                n = self.tree.find(f["entities"][0])
+                return self.allowed(n) or n and n.tag == "FAM" and any(self.members(n))
+
+            return page({**f, "params": {}} for f in self.c.validate(id) if valid(f))
+        n = self.find(id)
+        if name == "person_get":
+            return self.person(n)
+        if name == "person_relationships":
+            return page(self.relatives(n, role, depth, offset + limit))
+        if name == "person_sources":
+            return page(self.evidence(n))
+        if name == "person_possible_duplicates":
+            return page(self.alternatives(n))
+        if name == "research_context":
+            return dict(objective=objective, **self.context(id, depth, limit))
+        raise PermissionError()
+
+
+class AgentService:
+    def __init__(self, path: Path, submit=False, living=False, reports=False):
+        if (
+            not path.is_absolute()
+            or path.suffix.lower() != ".gcs"
+            or ".." in path.parts
+            or path.drive.startswith("\\")
+            or ":" in str(path)[2:]
+        ):
+            raise ValueError()
+        if os.name == "nt":
+            import ctypes
+
+            if len(path.drive) != 2 or ctypes.windll.kernel32.GetDriveTypeW(
+                path.anchor
+            ) not in (2, 3):
+                raise PermissionError()
+        if (
+            any(
+                p.is_symlink() or p.is_junction() or os.path.isreserved(p.name)
+                for p in [*reversed(path.parents), path]
+            )
+            or path.stat().st_nlink != 1
+        ):
+            raise PermissionError()
+        self.path = path.resolve(strict=True)
+        if self.path != path or not path.is_file():
+            raise ValueError()
+        self.identity = path.stat()
+        self.submit = (
+            submit
+            and os.access(path, os.W_OK)
+            and os.access(path.parent, os.W_OK)
+            and not (
+                path.name == "snapshot.gcs" and (path.parent / "info.json").is_file()
+            )
+        )
+        self.living = living
+        self.reports = reports
+        self.open(False).close()
+
+    def open(self, write):
+        # SQLite may access sidecars even for a read. Recheck for every lease.
+        for suffix in ("-wal", "-shm", "-journal", ".documents", ".backups"):
+            side = self.path.with_name(self.path.name + suffix)
+            if side.is_symlink() or side.is_junction() or (
+                side.is_file() and side.stat().st_nlink != 1
+            ):
+                raise PermissionError()
+        if (
+            not os.path.samestat(self.identity, self.path.stat())
+            or self.path.resolve() != self.path
+            or self.path.stat().st_nlink != 1
+        ):
+            raise PermissionError()
+        return Core(self.path, DEFAULT, "MCP", readonly=not write)
+
+    def call(self, name, args, client=""):
+        write = name == "research_submit"
+        if write and not self.submit:
+            raise PermissionError()
+        data = (
+            external_submission(args["submission"])
+            if write or name == "research_validate_submission"
+            else None
+        )
+        start = time.perf_counter()
+        with self.open(write) as c:
+            view = View(c, self.living, self.reports)
+            if data:
+                try:
+                    view.find(data.target)
+                except KeyError:
+                    raise Invalid(
+                        [issue("$.target", "unavailable", "visible person ID")]
+                    )
+                if write and args["revision"] != c.revision():
+                    raise ValueError("stale_revision")
+                result = c.submit(
+                    data, dry_run=not write, unique=True, client=client[:100]
+                )
+                if write:
+                    result["status"] = "Pending"
+            elif name == "project_info":
+                result = c.project()
+                result.pop("metadata")
+                result.update(
+                    submit_enabled=self.submit,
+                    writable=self.submit and os.access(self.path, os.W_OK),
+                    include_living=self.living,
+                    reports=self.reports,
+                )
+            else:
+                result = view.read(name, **args)
+            revision = c.revision()
+            lease_start = c._lease_start
+        return dict(
+            ok=True,
+            data=result,
+            revision=revision,
+            lease_upper_ms=round((time.perf_counter() - lease_start) * 1000, 2),
+            access_ms=round((time.perf_counter() - start) * 1000, 2),
+        )

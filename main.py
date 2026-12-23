@@ -189,6 +189,12 @@ if __name__ == "__main__":
         from app.project_checks import exercise
         try:
             exercise(window, Path(sys.argv[2]))
+            from PySide6.QtNetwork import QSslSocket
+            import ssl
+            Path(sys.argv[2], "tls.txt").write_text(
+                f"{QSslSocket.activeBackend()} | {QSslSocket.sslLibraryVersionString()} | {ssl.OPENSSL_VERSION}\n",
+                encoding="utf8",
+            )
         except BaseException:
             import traceback
             Path(sys.argv[2],"failure.txt").write_text(traceback.format_exc(),encoding="utf8")

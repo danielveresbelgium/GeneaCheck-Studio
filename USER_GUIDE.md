@@ -1,4 +1,11 @@
-# GeneaCheck Studio 0.8.0
+# GeneaCheck Studio 0.9.3 RC1
+
+## External research
+
+In Settings choose Connect an AI client (MCP). For a first connection use a synthetic copy and leave every permission unchecked. Copy the entry and follow the host-specific instructions. The client launches the server. Check project_info before sharing more.
+
+Open a local project explicitly. Follow the [MCP guide](docs/mcp/README.md) to give a client read-only access. Enable pending submissions only for a trusted host. Close or reopen your project after a client submission to refresh its revision. In Research Discoveries select a row and scroll below the overview for the full summary, consulted sources, quoted material, competing interpretations, next steps and submission details. Source access and identity are supplied by the researcher. Check the original independently. The outcome describes the investigation. The evidence grade describes the claim. Save research report writes UTF-8 text. Only a human reviewer can accept and confirm the import. Keep reports private.
+
 
 ## Start without an existing tree
 
@@ -139,3 +146,4 @@ GEDCOM contains the tree, supported source fields, citations and existing media 
 5. Refresh preview. PDF and charts show rendered output. Other previews summarize content. Check warnings and use a new filename. Save a preset to reuse layout options and check privacy again on each run. Nothing is published automatically.
 
 Complete tree data sends all records to GEDCOM or JSON without privacy filtering. Keep these files private. Reports can include selected research details, but retain the project and document directory for recovery.
+

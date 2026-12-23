@@ -1,0 +1,7 @@
+# Core API v1
+
+Studio uses Project, research and the shared reviewed import service. CLI calls Core. The stdio executable uses the official [Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.x), a closed tool registry, Core AgentService and View, then the same Project, Tree, Families, archive, validation and research functions. There is one SQLite project. No CLI subprocess, listener, browsing, provider invocation or alternate store.
+
+The [latest specification](https://modelcontextprotocol.io/specification/latest) includes 2026-07-28. This build uses SDK 1.30.0 and negotiates the initialization-based versions 2024-11-05, 2025-03-26, 2025-06-18 and 2025-11-25. Require a compatible host. No claim of 2026-only support. Tools are advertised via tools/list. Each tools/call returns structuredContent plus JSON text. Protocol stdout is reserved. The executable closes on EOF.
+
+A startup snapshot validates the project and closes. Each call checks file identity, acquires the shared reader or exclusive writer lease and opens a fresh snapshot. Submission checks the base revision, fingerprint and target inside that lease. Project.change validates the saved head and data_version under BEGIN IMMEDIATE. External submissions reuse parsed records and checks for identical genealogy and settings. The complete revision is still stored. The reuse flag is cleared in finally. No cross-call cache and no migration. GUI changes require the normal reviewer workflow. A window open during an external commit must reopen its project.

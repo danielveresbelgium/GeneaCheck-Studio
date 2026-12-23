@@ -32,6 +32,13 @@ def require(ok, msg="Invalid or unsupported discovery"):
         raise ValueError(msg)
 
 
+def deceased(n):
+    return any(
+            e.value == "Y" or e.val("DATE") or e.val("PLAC")
+            for e in n.all("DEAT") + n.all("BURI")
+        )
+
+
 def context(p, target, depth=0, living=False, notes=False, limit=12):
     tree = Tree(p)
     root = person(tree, target)
@@ -47,10 +54,7 @@ def context(p, target, depth=0, living=False, notes=False, limit=12):
             continue
         seen.add(i)
         n = tree.roots[i]
-        if not living and not any(
-            e.value == "Y" or e.val("DATE") or e.val("PLAC")
-            for e in n.all("DEAT") + n.all("BURI")
-        ):
+        if not living and not deceased(n):
             require(i != root.i, reference('message.possibly_living_explicit_permission_required'))
             continue
         if d < depth:
@@ -345,7 +349,7 @@ def preview(p, indices):
     seen = set()
     updated = list(rows)
     text = p.s
-    from .widgets import t
+    from .i18n import translate as t
     warnings = []
     for idx in indices:
         row = rows[idx]

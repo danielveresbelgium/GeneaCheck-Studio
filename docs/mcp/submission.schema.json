@@ -1,0 +1,250 @@
+{
+  "type": "object",
+  "properties": {
+    "target": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "objective": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "provider": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "date": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "outcome": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "uncertainties": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "conflicts": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "next_steps": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "model": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "person",
+            "father",
+            "mother",
+            "spouse",
+            "child",
+            "sibling",
+            "BIRT",
+            "BAPM",
+            "DEAT",
+            "BURI",
+            "OCCU",
+            "NAME",
+            "source",
+            "conflict",
+            "correction",
+            "witness",
+            "hypothesis"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "place": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "identity": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "conflict": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "missing": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "interpretation": {
+          "type": "string",
+          "maxLength": 3000
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "reference": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "classification": {
+          "enum": [
+            "Original historical record",
+            "Historical record transcription",
+            "Published genealogical research",
+            "User-created online family tree",
+            "Unverified secondary information",
+            "AI-generated hypothesis"
+          ]
+        },
+        "access": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "status": {
+          "enum": [
+            "accessed",
+            "unverified",
+            "inaccessible",
+            "not_accessed"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "record",
+            "user",
+            "ai",
+            "project",
+            "hypothesis",
+            "suggestion"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "reference",
+        "text",
+        "classification",
+        "access"
+      ],
+      "additionalProperties": false
+    },
+    "consulted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "classification": {
+            "enum": [
+              "Original historical record",
+              "Historical record transcription",
+              "Published genealogical research",
+              "User-created online family tree",
+              "Unverified secondary information",
+              "AI-generated hypothesis"
+            ]
+          },
+          "access": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "status": {
+            "enum": [
+              "accessed",
+              "unverified",
+              "inaccessible",
+              "not_accessed"
+            ]
+          },
+          "origin": {
+            "enum": [
+              "record",
+              "user",
+              "ai",
+              "project",
+              "hypothesis",
+              "suggestion"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "reference",
+          "text",
+          "classification",
+          "access"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100
+    },
+    "confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "target",
+    "objective",
+    "provider",
+    "date",
+    "claim",
+    "evidence"
+  ],
+  "additionalProperties": false
+}

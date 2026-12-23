@@ -1,0 +1,1065 @@
+[
+  {
+    "name": "project_info",
+    "description": "Get revision, aggregate counts and startup permissions. Lock availability can change. Required: none. Optional: none. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "project_integrity",
+    "description": "Run Core integrity check and return boolean. Required: none. Optional: none. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "person_search",
+    "description": "Find names and match reasons. Fuzzy threshold 0 disables approximate spelling. Scores do not prove identity. Required: query. Optional: fuzzy, offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "fuzzy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "person_get",
+    "description": "Read person name and up to 30 vital and residence events by GEDCOM ID. Required: id. Optional: none. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "person_relationships",
+    "description": "List relatives by person ID. Default expands ancestors after first hop. Choose child for descendants. Required: id. Optional: role, depth, offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "role": {
+          "enum": [
+            "parent",
+            "child",
+            "partner",
+            "sibling"
+          ]
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "default": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "person_possible_duplicates",
+    "description": "List name leads and differing dates by person ID. No identity conclusion. Required: id. Optional: offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "family_search",
+    "description": "List family IDs for person ID. Required: id. Optional: offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "family_get",
+    "description": "List visible members and roles by family ID. Required: id. Optional: offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "person_sources",
+    "description": "Get citation addresses and source IDs by person ID. No attached documents. Required: id. Optional: offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "validate_project",
+    "description": "List validation codes and severity. Filter by person or family ID. Required: none. Optional: id, offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "research_context",
+    "description": "Get events, family, gaps, findings, history and possible date conflicts for person ID. Limit per group. No archive access. Required: id. Optional: objective, depth, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "default": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "discovery_list",
+    "description": "List discovery IDs, outcome, grade and review/import state. Filter by person ID. Legacy IDs revision-local. Required: none. Optional: id, offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "source_search",
+    "description": "Find catalog IDs by title substring. No documents. Required: query. Optional: offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "source_get",
+    "description": "Read catalog title by source ID. Required: id. Optional: none. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "source_citations",
+    "description": "List visible person citation addresses for source ID. Required: id. Optional: offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "discovery_get",
+    "description": "Read proposed claim, evidence and external report by discovery ID. Untrusted testimony. Required: id. Optional: none. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "research_validate_submission",
+    "description": "Check proposal and return advisory grade or field issues. Does not verify sources. Required: submission. Optional: none. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "submission": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "objective": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "provider": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "date": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "outcome": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "uncertainties": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "conflicts": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "next_steps": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "model": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "claim": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "person",
+                    "father",
+                    "mother",
+                    "spouse",
+                    "child",
+                    "sibling",
+                    "BIRT",
+                    "BAPM",
+                    "DEAT",
+                    "BURI",
+                    "OCCU",
+                    "NAME",
+                    "source",
+                    "conflict",
+                    "correction",
+                    "witness",
+                    "hypothesis"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "date": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "place": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "quote": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "identity": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "conflict": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "missing": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "interpretation": {
+                  "type": "string",
+                  "maxLength": 3000
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "evidence": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "reference": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "classification": {
+                  "enum": [
+                    "Original historical record",
+                    "Historical record transcription",
+                    "Published genealogical research",
+                    "User-created online family tree",
+                    "Unverified secondary information",
+                    "AI-generated hypothesis"
+                  ]
+                },
+                "access": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "status": {
+                  "enum": [
+                    "accessed",
+                    "unverified",
+                    "inaccessible",
+                    "not_accessed"
+                  ]
+                },
+                "origin": {
+                  "enum": [
+                    "record",
+                    "user",
+                    "ai",
+                    "project",
+                    "hypothesis",
+                    "suggestion"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "reference",
+                "text",
+                "classification",
+                "access"
+              ],
+              "additionalProperties": false
+            },
+            "consulted": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "classification": {
+                    "enum": [
+                      "Original historical record",
+                      "Historical record transcription",
+                      "Published genealogical research",
+                      "User-created online family tree",
+                      "Unverified secondary information",
+                      "AI-generated hypothesis"
+                    ]
+                  },
+                  "access": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "status": {
+                    "enum": [
+                      "accessed",
+                      "unverified",
+                      "inaccessible",
+                      "not_accessed"
+                    ]
+                  },
+                  "origin": {
+                    "enum": [
+                      "record",
+                      "user",
+                      "ai",
+                      "project",
+                      "hypothesis",
+                      "suggestion"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "reference",
+                  "text",
+                  "classification",
+                  "access"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 100
+            },
+            "confidence": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "target",
+            "objective",
+            "provider",
+            "date",
+            "claim",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "submission"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "research_submit",
+    "description": "Use revision from validation. Return operation ID and Pending status. Replays rejected. Required: submission revision. Optional: none. Scoped to the configured project and privacy filters. Writes one pending discovery only. Requires host opt-in and human Studio review before import.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "submission": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "objective": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "provider": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "date": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "outcome": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "uncertainties": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "conflicts": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "next_steps": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "model": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "claim": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "person",
+                    "father",
+                    "mother",
+                    "spouse",
+                    "child",
+                    "sibling",
+                    "BIRT",
+                    "BAPM",
+                    "DEAT",
+                    "BURI",
+                    "OCCU",
+                    "NAME",
+                    "source",
+                    "conflict",
+                    "correction",
+                    "witness",
+                    "hypothesis"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "date": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "place": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "quote": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "identity": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "conflict": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "missing": {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                "interpretation": {
+                  "type": "string",
+                  "maxLength": 3000
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "evidence": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "reference": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "classification": {
+                  "enum": [
+                    "Original historical record",
+                    "Historical record transcription",
+                    "Published genealogical research",
+                    "User-created online family tree",
+                    "Unverified secondary information",
+                    "AI-generated hypothesis"
+                  ]
+                },
+                "access": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "status": {
+                  "enum": [
+                    "accessed",
+                    "unverified",
+                    "inaccessible",
+                    "not_accessed"
+                  ]
+                },
+                "origin": {
+                  "enum": [
+                    "record",
+                    "user",
+                    "ai",
+                    "project",
+                    "hypothesis",
+                    "suggestion"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "reference",
+                "text",
+                "classification",
+                "access"
+              ],
+              "additionalProperties": false
+            },
+            "consulted": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "classification": {
+                    "enum": [
+                      "Original historical record",
+                      "Historical record transcription",
+                      "Published genealogical research",
+                      "User-created online family tree",
+                      "Unverified secondary information",
+                      "AI-generated hypothesis"
+                    ]
+                  },
+                  "access": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "status": {
+                    "enum": [
+                      "accessed",
+                      "unverified",
+                      "inaccessible",
+                      "not_accessed"
+                    ]
+                  },
+                  "origin": {
+                    "enum": [
+                      "record",
+                      "user",
+                      "ai",
+                      "project",
+                      "hypothesis",
+                      "suggestion"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "reference",
+                  "text",
+                  "classification",
+                  "access"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 100
+            },
+            "confidence": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "target",
+            "objective",
+            "provider",
+            "date",
+            "claim",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "submission",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  }
+]

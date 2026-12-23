@@ -1,0 +1,42 @@
+1000 startup 0.957 86.0 None
+1000 list 0.002 86.0 None
+1000 person_search 0.135 88.0 0.13103
+1000 family_get 0.165 88.1 0.16061
+1000 research_context 0.143 88.1 0.13752
+1000 research_validate_submission 0.14 88.2 0.13521
+1000 research_submit 0.152 88.2 0.14668
+1000 CLI --version 0.207 29.5
+1000 CLI project revision 0.344 45.3
+1000 CLI person search Ba --limit 10 0.384 44.9
+1000 CLI family show @F1@ 0.34 44.9
+1000 CLI research context @I1@ --objective Father 0.368 45.3
+1000 CLI research submit --file - --dry-run 0.35 45.3
+1000 CLI research submit --file - 0.37 44.4
+10000 startup 2.281 210.7 None
+10000 list 0.002 210.7 None
+10000 person_search 1.522 212.6 1.4937
+10000 family_get 1.738 212.8 1.69909
+10000 research_context 1.721 213.0 1.6828599999999998
+10000 research_validate_submission 1.782 213.1 1.7494
+10000 research_submit 1.864 213.1 1.8333599999999999
+10000 CLI --version 0.209 29.5
+10000 CLI project revision 1.668 169.7
+10000 CLI person search Ba --limit 10 2.231 169.3
+10000 CLI family show @F1@ 1.747 169.4
+10000 CLI research context @I1@ --objective Father 1.978 169.7
+10000 CLI research submit --file - --dry-run 1.749 169.7
+10000 CLI research submit --file - 1.828 168.8
+50000 startup 13.011 679.1 None
+50000 list 0.002 679.1 None
+50000 person_search 13.212 680.8 13.07176
+50000 family_get 13.637 681.3 13.45915
+50000 research_context 14.107 681.6 13.927620000000001
+50000 research_validate_submission 14.134 681.6 13.99014
+50000 research_submit 14.457 681.9 14.30176
+50000 CLI --version 0.208 29.5
+50000 CLI project revision 12.843 638.1
+50000 CLI person search Ba --limit 10 15.69 637.7
+50000 CLI family show @F1@ 12.919 637.8
+50000 CLI research context @I1@ --objective Father 14.931 638.1
+50000 CLI research submit --file - --dry-run 13.544 638.0
+50000 CLI research submit --file - 14.044 637.1

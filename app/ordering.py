@@ -70,3 +70,49 @@ def ordered(tree, kind=None):
     if kind:
         return sorted(tree.kind(kind), key=lambda r: key(tree, r))
     return sorted(tree.roots, key=lambda r: (r.tag, key(tree, r)))
+
+
+_VARIANTS = {
+    token: group[0]
+    for group in (
+        ("gillis", "egidius", "aegidius", "gilles"),
+        ("jan", "johannes", "joannes"),
+        ("hubert", "hubertus"),
+        ("vink", "vinck", "vincke"),
+    )
+    for token in group
+}
+
+
+def tokens(value):
+    import re
+
+    return [_VARIANTS.get(x, x) for x in re.findall(r"\w+", fold(value))]
+
+
+def historical(n, query, fuzzy=0):
+    from difflib import SequenceMatcher
+
+    q = fold(query)
+    values = (
+        list(aliases(n))
+        + [a.value for a in n.all("ALIA") if not a.value.startswith("@")]
+        + [a.val("NICK") for a in n.all("NAME")]
+    )
+    if any(q == fold(v) for v in values):
+        return dict(reason="normalized", score=1)
+    if any(q in fold(v) for v in values):
+        return dict(reason="substring", score=0.95)
+    parts = tokens(query)
+    if not parts:
+        return None
+    for v in values:
+        words = tokens(v)
+        if all(x in words for x in parts):
+            return dict(reason="historical tokens", score=0.88)
+    if fuzzy:
+        score = max(
+            (SequenceMatcher(None, q, fold(v)[:256]).ratio() for v in values), default=0
+        )
+        if score >= fuzzy:
+            return dict(reason="fuzzy", score=round(score, 3))

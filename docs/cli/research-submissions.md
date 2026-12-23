@@ -1,0 +1,11 @@
+# Submit one proposal
+
+Use [discovery.json](examples/discovery.json) only with the synthetic fixture. Send UTF-8 JSON with unique keys, at most 1 MiB, at most 100 consulted sources and at most 65,536 characters per string. Unknown fields fail. Use --file - for stdin. Use --dry-run before submitting. A valid proposal may still be unverified.
+
+Required fields are target (exact GEDCOM ID), objective, provider, date (ISO date), evidence and claim. Optional strings are summary, outcome, uncertainties, conflicts and next_steps. confidence is null or a number from 0 to 1. consulted is an array of additional evidence objects.
+
+Evidence requires name, reference, text, classification and access. Use an actual ISO access date for accessed material and an empty string when unavailable. Optional status defaults to unverified. Other choices are accessed, inaccessible and not_accessed. Optional origin defaults to suggestion. Other choices are record, user, ai, project and hypothesis. Optional url must be HTTP(S) without credentials, query or fragment. Never include secrets. Classification is one of Original historical record, Historical record transcription, Published genealogical research, User-created online family tree, Unverified secondary information or AI-generated hypothesis.
+
+Claim requires kind. Supported values are person, father, mother, spouse, child, sibling, BIRT, BAPM, DEAT, BURI, OCCU, NAME, source, conflict, correction, witness and hypothesis. Other strings are value, date, place, quote, identity, conflict, missing and interpretation. Omitted strings default to empty. Maximum 3,000 characters, reduced to 200 for value, date and place. Use literal names in value or event date and place. Quote a contiguous excerpt verbatim. Explain corroboration in identity. Preserve alternative readings separately. Corrections and hypotheses remain leads.
+
+A successful submission creates a Pending review entry. Access and origin are researcher assertions. Neither a grade nor a confidence score certifies authenticity. A repeat with the same target, normalized claim, source reference and source name returns duplicate_submission while its fingerprint remains present. Check history before retrying. Edited claims, separate sources, deleted entries and undone revisions can require manual duplicate review.

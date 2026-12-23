@@ -118,6 +118,8 @@ def scheduled(w):
 
 
 def settings(w, box):
+    from .mcp_setup import Setup
+    button(box, "setup.title", lambda: Setup(w).exec())
     g = QGroupBox(t("management.backups"))
     box.addWidget(g)
     v = QVBoxLayout(g)

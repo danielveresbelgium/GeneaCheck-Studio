@@ -1,4 +1,15 @@
-# GeneaCheck Studio 0.8.0 architecture
+# GeneaCheck Studio 0.9.3 architecture
+
+Studio, CLI and the local [MCP adapter](docs/mcp/architecture.md) share Core API v1 and one project. Settings renders configuration in memory. Filtered MCP source lookups require a visible personal citation. CLI sessions reject approval and application capabilities at construction.
+
+## 0.9.1 · Command adapter
+
+cli.py parses a bounded verb table with argparse and serializes a versioned result. Only app.api opens sessions or interprets genealogical operations. Core uses Project, research and Families. app.locking coordinates CLI sessions with Project.change. See [locking](docs/cli/project-locking.md) and [privacy](docs/cli/permissions.md). GeneaCheck.spec collects separate console and windowed entry points with shared runtime files. The console analysis excludes PySide6. A future host should bind Core directly and own its authorization, lifetime and disclosure policy.
+
+
+## 0.9.0 · Core API
+
+Studio and Core share the reviewed import, domain modules, SQLite revisions and managed files. See [the boundary and safeguards](docs/core-api/permissions.md).
 
 ## Project lifecycle and recovery
 

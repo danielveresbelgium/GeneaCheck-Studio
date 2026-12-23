@@ -1,12 +1,19 @@
+**[Download version 1.0.0, complete sources and notices](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.0)**
+
 <p align="center"><img src="assets/geneacheck.png" width="104" alt="GeneaCheck Studio tree and checkmark"></p>
+
+Windows requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
 
-**A Windows genealogy workbench for checking family trees, comparing evidence and reviewing changes.** Start a new project or import a GEDCOM into a separate project, investigate possible mistakes, and export a reviewed copy. The core workflow works offline in English and Dutch.
 
-[Download for Windows x64](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
+**1.0.0 · Core API v1 · Windows 11 x64 · executable build 0.9.3 RC3**
 
-![Family tree with a newly reviewed parent and Settings anchored at the bottom of the sidebar](screenshots/07-family.png)
+[Quick start](QUICKSTART.md) · [Snel aan de slag](QUICKSTART-NL.md) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
+
+GeneaCheck Studio helps genealogists check a family tree, compare evidence and review proposed changes. Start with a new project or import GEDCOM into a separate file. You can work offline without Codex, Claude, Python or an AI model.
+
+![Checking a fictional family with conflicting dates](docs/screens/tree.png)
 
 ## What you can do
 
@@ -16,18 +23,14 @@
 - Prepare archive searches, compare documentary evidence and approve selected discoveries in one operation.
 - Export GEDCOM, PDF, Word, Excel, CSV, Markdown, HTML, JSON and tree charts in SVG, PNG or PDF. Available formats depend on the report.
 
-| Research assistant | Evidence comparison |
-|---|---|
-| ![Research objectives and privacy controls](screenshots/03-assistant.png) | ![Comparing a proposal with a register entry](screenshots/05-evidence.png) |
+[Discovery review](docs/screens/review.png) · [Nederlandse beoordeling](docs/screens/review-nl.png) · [Instellingen](docs/screens/settings-nl.png)
 
-[Providers](screenshots/01-providers.png) · [Research sources](screenshots/02-sources.png) · [Discoveries](screenshots/04-discoveries.png) · [Import preview](screenshots/06-preview.png)
+Screenshots show fictional records with deliberate errors. To investigate a duplicate, compare dates, relatives and original sources. Keep uncertain identities separate. Record the archive, page or image number in Sources and attach a citation to the relevant fact.
 
-The examples and screenshots use fictional families. Deliberate errors illustrate the checks.
+## Install on Windows 11 x64
 
-## Install on Windows
-
-1. Download **GeneaCheck-Studio-0.8.0-Windows-x64.zip** and the matching SHA-256 file from the [release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v0.8.0).
-2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-0.8.0-Windows-x64.zip -Algorithm SHA256` and compare the result with the published digest.
+1. Obtain the [Windows package and checksums](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.0). A clean Windows machine still needs verification.
+2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-1.0.0-Windows-x64.zip -Algorithm SHA256` and compare every character. These files are unsigned. SmartScreen may warn you. Stop if uncertain and leave protection enabled.
 3. Extract the entire archive to a writable folder. Open **GeneaCheck.exe** inside the GeneaCheck folder. Keep the adjacent **_internal** folder intact. For a desktop shortcut, create it from that executable to inherit the icon.
 
 Tested on Windows 11 x64 with standard Windows fonts. No separate Python installation, GPU, login or internet connection is required for core use. Allow space for project revisions, backups and any managed documents. The executable is unsigned.
@@ -45,6 +48,12 @@ Edits are saved as revisions. Settings → Backups defaults to one scheduled cop
 
 English is the default. Choose Nederlands or install another JSON pack through Settings → Translation folder and restart. See [Contributing translations](TRANSLATING.md).
 
+## Optional CLI and AI clients
+
+Open PowerShell in the extracted folder. Run `.\geneacheck-cli.exe --version` and then `.\geneacheck-cli.exe --project "C:\Trees\Example.gcs" project info` with your test path. The [CLI](docs/cli/README.md) runs with your Windows permissions. Raw commands can disclose the whole project.
+
+For one local project use **Settings → Connect an AI client (MCP)**. Choose a test copy, keep all boxes clear, then copy the generated entry. Back up your client settings. Merge only that entry into [Codex](docs/mcp/codex-integration.md) or [Claude Desktop](docs/mcp/claude-integration.md) and restart. Claude is documented and untested. Ask for project_info and verify the counts. The client starts the server. Review [privacy](docs/mcp/privacy.md) before granting more access. Wait for writes to finish and reopen Studio after submissions. GeneaCheck cannot control other terminal or file access you give the client.
+
 ## Optional research and AI
 
 Settings is at the bottom of the sidebar. Under **AI Providers**, configure a separately running OpenAI-compatible server. Prefer a local numerical loopback address, such as `http://127.0.0.1:PORT/v1` with the server's actual port. Test the connection, discover models and set the limits. A server may support model listing without supporting chat or images. No model is included.
@@ -57,7 +66,7 @@ Use **AI Research** to choose a person, scope and question. Supply an authorized
 
 Right-click a tree card to explore siblings or research that person. Check the family scope before sending a request. In Discoveries, search either name order and filter outcomes separately from review decisions. Expand technical details only when needed. A configured archive is a research destination. A source citation needs independently checked evidence.
 
-![Discoveries with synthetic family and evidence](screenshots/04-discoveries.png)
+Read the full summary and consulted sources below the overview. Export the report for a second opinion. GeneaCheck does not verify historical claims or guarantee AI accuracy.
 
 Deleting research results preserves imported facts and citations. Undo restores the previous revision. Saved context, raw model output and historical revisions can contain personal information.
 
@@ -71,17 +80,18 @@ Deleting research results preserves imported facts and citations. Undo restores 
 
 ## Build from source
 
-On Windows x64, install Python 3.13 or uv. From the extracted source tree run:
+On Windows x64, install Python 3.14 or uv. For the tested versions use Python 3.14.11 x64 and requirements-lock.txt in a fresh virtual environment. From the extracted source tree run
 
 ```powershell
-.\Install.bat
-.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 .\Build.bat
-.\dist\0.8.0\GeneaCheck\GeneaCheck.exe --smoke-test
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+.\dist\0.9.3\GeneaCheck\GeneaCheck.exe --smoke-test
 ```
 
 Run `.\.venv\Scripts\python.exe make_icon.py` to regenerate the PNG and ICO from the SVG. Build.bat produces the runtime directory. Include the guides, licence and notices when redistributing it.
 
 ## Licence
 
-Copyright © 2026 GeneaCheck Studio contributors. The application code, original artwork and project documentation are licensed under [GNU GPL version 3 only](LICENSE) (GPL-3.0-only), without warranty. Dependencies retain their respective licences. See [Third-party notices](THIRD_PARTY.md) and [licence texts](notices/).
+Copyright © 2026 GeneaCheck Studio contributors. The application code, original artwork and project documentation are licensed under [GNU GPL version 3 only](LICENSE) (GPL-3.0-only), without warranty. Dependencies retain their respective licences. See [Third-party notices](THIRD_PARTY_NOTICES.md) and [licence texts](notices/).
