@@ -832,10 +832,11 @@ class Graph:
             self.cards[i] = c
             self.scene.addItem(c)
             c.setPos(x, y)
-            dark = self.w.dark or i == self.root
+            dark = self.w.dark
+            from .kinship import card_color
             c.setBrush(
                 QColor(
-                    "#0d7166" if i == self.root else "#223c4e" if dark else "#ffffff"
+                    card_color(n.val("SEX"), dark)
                 )
             )
 
@@ -863,7 +864,7 @@ class Graph:
                 years(n) + ("    " + t('graph.root') if i == self.root else ""),
                 12,
                 39,
-                "#c7e9ef" if dark else "#507287",
+                "#c7e9ef" if dark else "#395970",
                 14,
             )
             alerts = self.network.alerts[i]
@@ -891,14 +892,14 @@ class Graph:
                     ),
                     12,
                     73,
-                    "#ffd595" if dark else "#b54727",
+                    "#ffd595" if dark else "#98341d",
                     12,
                 )
             text(
                 "＋" if i in self.closed else "−",
                 185,
                 66,
-                "white" if dark else "#087868",
+                "white" if dark else "#066354",
                 23,
             )
         self.select(self.current if self.current in levels else self.root)
@@ -952,10 +953,18 @@ class Graph:
         n = self.tree.roots[i]
         menu = QMenu(self.w)
         actions = tree_actions(menu)
+        for link in n.all("FAMS") + n.all("FAMC"):
+            family = self.tree.find(link.value)
+            if family and family.tag == "FAM":
+                entry = menu.addAction(t("edit.delete") + " · " + name(self.tree, family) + " " + family.id)
+                actions[entry] = ("family", family.id)
         a = menu.exec(pos)
         if not a:
             return
         j = actions[a]
+        if isinstance(j, tuple) and j[0] == "family":
+            from .widgets import delete_family
+            return delete_family(self.w, j[1])
         if j == "research":
             from . import assistant
 

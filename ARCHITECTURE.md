@@ -1,4 +1,4 @@
-# GeneaCheck Studio 0.9.3 architecture
+# GeneaCheck Studio 1.0.1 architecture
 
 Studio, CLI and the local [MCP adapter](docs/mcp/architecture.md) share Core API v1 and one project. Settings renders configuration in memory. Filtered MCP source lookups require a visible personal citation. CLI sessions reject approval and application capabilities at construction.
 

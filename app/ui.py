@@ -404,6 +404,7 @@ class Window(QMainWindow):
             )
             if page == 2:
                 button(bar, 'forms.add_child_alt', lambda: self.create("child"))
+                button(bar, 'edit.delete', self.deleteFamily)
             if page == 1:
                 button(
                     bar, 'ui.delete_person', lambda: self.create("delete")
@@ -470,6 +471,16 @@ class Window(QMainWindow):
             self.review.addItems(list(map(t, states[:3])))
             self.review.hide()
         self.table = a = QTableWidget()
+        if page == 2:
+            a.setContextMenuPolicy(Qt.CustomContextMenu)
+            def familyMenu(pos):
+                index = a.rowAt(pos.y())
+                if index >= 0:
+                    a.selectRow(index)
+                    menu = QMenu(a)
+                    menu.addAction(t("edit.delete"), self.deleteFamily)
+                    menu.exec(a.viewport().mapToGlobal(pos))
+            a.customContextMenuRequested.connect(familyMenu)
         box.addWidget(a, 1)
         a.setShowGrid(False)
         a.verticalHeader().hide()
@@ -721,6 +732,12 @@ class Window(QMainWindow):
             if rows
             else t('ui.no_matching_entries')
         )
+
+    def deleteFamily(self):
+        index = self.table.currentRow()
+        if index >= 0:
+            from .widgets import delete_family
+            delete_family(self, self.tree.roots[self.rows[index][0]].id)
 
     def create(self, rel):
         index = self.table.currentRow() if rel else -1

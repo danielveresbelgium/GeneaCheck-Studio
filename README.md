@@ -1,13 +1,22 @@
-**[Download version 1.0.0, complete sources and notices](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.0)**
+**[Download GeneaCheck Studio 1.0.1, source and compliance files](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.1)**
 
 <p align="center"><img src="assets/geneacheck.png" width="104" alt="GeneaCheck Studio tree and checkmark"></p>
 
-Windows requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
+Studio 1.0.1 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
 
+**Known issue in 1.0.1** — In the interactive family tree, clicking **Actions** displays `name 'QCursor' is not defined`. This issue is scheduled for 1.0.2. In 1.0.1, right-click the person’s card to open the context menu.
 
-**1.0.0 · Core API v1 · Windows 11 x64 · executable build 0.9.3 RC3**
+## Changes in 1.0.1
+
+* Delete Family is available in Families and the tree context menu. Review the members and details before confirming. Family events and attached citations are removed, project evidence is detached, and individual records and independent sources remain.
+* Person merges retain the chosen record's administrative timestamp when both exist. Preview shows omitted values. Alternative names, linked evidence and compatible annotations remain. Conflicting privacy restrictions still require review.
+* Tree cards use recorded SEX values. Blue indicates M, pink F and grey any other or absent value. Masked people remain neutral in exported charts.
+* The English and Dutch Advanced GEDCOM Editor shows named links, field descriptions and raw lines. It validates changes and updates reciprocal family links. Use Undo and Redo in Studio after saving.
+
+
+**1.0.1 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
 
 [Quick start](QUICKSTART.md) · [Snel aan de slag](QUICKSTART-NL.md) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
 
@@ -29,8 +38,8 @@ Screenshots show fictional records with deliberate errors. To investigate a dupl
 
 ## Install on Windows 11 x64
 
-1. Obtain the [Windows package and checksums](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.0). A clean Windows machine still needs verification.
-2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-1.0.0-Windows-x64.zip -Algorithm SHA256` and compare every character. These files are unsigned. SmartScreen may warn you. Stop if uncertain and leave protection enabled.
+1. Obtain the 1.0.1 Windows ZIP and its matching SHA-256 sidecar. A clean Windows machine still needs verification.
+2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-1.0.1-Windows-x64.zip -Algorithm SHA256` and compare every character. These files are unsigned. SmartScreen may warn you. Stop if uncertain and leave protection enabled.
 3. Extract the entire archive to a writable folder. Open **GeneaCheck.exe** inside the GeneaCheck folder. Keep the adjacent **_internal** folder intact. For a desktop shortcut, create it from that executable to inherit the icon.
 
 Tested on Windows 11 x64 with standard Windows fonts. No separate Python installation, GPU, login or internet connection is required for core use. Allow space for project revisions, backups and any managed documents. The executable is unsigned.
@@ -80,17 +89,14 @@ Deleting research results preserves imported facts and citations. Undo restores 
 
 ## Build from source
 
-On Windows x64, install Python 3.14 or uv. For the tested versions use Python 3.14.11 x64 and requirements-lock.txt in a fresh virtual environment. From the extracted source tree run
-
-```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-.\Build.bat
-.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
-.\dist\0.9.3\GeneaCheck\GeneaCheck.exe --smoke-test
-```
+Extract GeneaCheck-Studio-1.0.1-Source.zip separately. Follow [source preparation](SOURCE-ACCESS.md) including the SQLite replacement and patched OpenSSL environment before running Build.bat.
 
 Run `.\.venv\Scripts\python.exe make_icon.py` to regenerate the PNG and ICO from the SVG. Build.bat produces the runtime directory. Include the guides, licence and notices when redistributing it.
+
+
+**GNU libiconv 1.19** © 1999–2026 Free Software Foundation, Inc. The Windows lxml extensions use this library under [LGPL 2.1 or later](notices/libiconv-LGPL-2.1.txt). You may modify the work for your own use and reverse engineer it to debug changes. Follow [RELINK.md](RELINK.md) for replacement.
+
+Keep [codec and AOM patent terms](Compliance/Codec-notices.txt), [nested notices](Compliance/Nested-notices.txt), [Rust notices](Compliance/Rust-notices.txt), all existing notices and [source access](SOURCE-ACCESS.md) with every copy. AOM Patent License 1.0 §1.2.1 requires licensees relying on the grant to make their Necessary Claims available under that licence and reproduce its text with the implementation. The AOM source archive retains PATENTS at its root.
 
 ## Licence
 

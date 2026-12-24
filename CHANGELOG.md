@@ -1,3 +1,18 @@
+# 1.0.1 · 2026-12-24
+
+* Delete Family is available in Families and the tree context menu. Review the members and details before confirming. Family events and attached citations are removed, project evidence is detached, and individual records and independent sources remain.
+* Person merges retain the chosen record's administrative timestamp when both exist. Preview shows omitted values. Alternative names, linked evidence and compatible annotations remain. Conflicting privacy restrictions still require review.
+* Tree cards use recorded SEX values. Blue indicates M, pink F and grey any other or absent value. Masked people remain neutral in exported charts.
+* The English and Dutch Advanced GEDCOM Editor shows named links, field descriptions and raw lines. It validates changes and updates reciprocal family links. Use Undo and Redo in Studio after saving.
+
+Core API v1, the project format and dependency pins are unchanged.
+
+In the interactive family tree, clicking **Actions** displays `name 'QCursor' is not defined`. This issue is scheduled for 1.0.2. In 1.0.1, right-click the person’s card to open the context menu.
+
+# 1.0.0 · 2026-12-23
+
+Updated Studio, CLI and MCP version resources from RC3. Included the matching source package, codec and Rust notices, AOM patent terms and corrected static relinking helper. No feature, dependency or project format changes from RC3.
+
 # 0.9.3 RC1 · 2026-12-23
 
 Filtered source access, SQLite sidecar checks, CLI capability limits, Settings configuration helper, Dutch detail labels, tree wait cursor and refreshed PDFium. Core v1 and existing project format preserved.

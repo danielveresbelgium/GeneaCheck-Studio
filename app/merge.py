@@ -1,6 +1,6 @@
 """Pure merge proposals. A confirmed proposal is rebuilt before the transaction."""
 
-from .i18n import reference
+from .i18n import reference, translate
 from collections import Counter, defaultdict
 from copy import deepcopy
 from datetime import datetime
@@ -105,13 +105,13 @@ class Plan:
                 reference('merge.malformed_person_structure'),
             )
             for n in r.kids:
-                if n.tag.startswith("_") and (a if r == b else b).get(n.tag):
+                if n.tag.startswith("_") and n.tag != "_UID" and (a if r == b else b).get(n.tag):
                     require(
                         all(
                             fingerprint(n) == fingerprint(z)
                             for z in (a if r == b else b).all(n.tag)
                         ),
-                        reference('merge.conflicting_custom_fields_require_expert_review'),
+                        n.tag + ' · ' + translate('merge.conflicting_custom_fields_require_expert_review'),
                     )
         for record in p.rs:
             for l in record:
@@ -128,7 +128,7 @@ class Plan:
             ch = choices.get(key)
             require(
                 ch and ch[0] in ("A", "B", "manual", "both"),
-                reference('merge.choose_a_value_for_every_conflict'),
+                '.'.join(filter(None, key)) + " · " + translate('merge.choose_a_value_for_every_conflict'),
             )
             k, sub = key
             if ch[0] == "both":
@@ -142,7 +142,7 @@ class Plan:
                 value = x if ch[0] == "A" else y if ch[0] == "B" else ch[1].strip()
                 require(
                     value and not re.search(r"[\r\n\x00]", value),
-                    reference('merge.enter_a_verified_value'),
+                    '.'.join(filter(None, key)) + ' · ' + translate('merge.enter_a_verified_value'),
                 )
                 if k == "SEX":
                     require(
@@ -153,7 +153,7 @@ class Plan:
         for k in both:
             require(
                 all(choices[key][0] == "both" for key in self.fields if key[0] == k),
-                reference('merge.preserve_both_complete_events_or_choose_individual'),
+                k + ' · ' + translate('merge.preserve_both_complete_events_or_choose_individual'),
             )
 
         def reconcile(x, y, k, sub=""):
@@ -203,7 +203,7 @@ class Plan:
                     and fingerprint(existing) != fingerprint(child)
                 ):
                     raise ValueError(
-                        reference('merge.incompatible_details_preserve_both_complete_entries_or')
+                        k + "." + child.tag + " · " + translate('merge.incompatible_details_preserve_both_complete_entries_or')
                     )
                 elif not any(fingerprint(child) == fingerprint(z) for z in x.kids):
                     require(
@@ -233,7 +233,7 @@ class Plan:
                 and n == other.get(k)
                 and k not in both
             ):
-                if k == "NAME" and match.value != n.value:
+                if k == "NAME" and fingerprint(match) != fingerprint(n):
                     value = self.selected.get("NAME.", [None, match.value or n.value])[
                         1
                     ]
@@ -251,12 +251,25 @@ class Plan:
                     reconcile(match, n, k)
             elif (
                 match
-                and k in ("CHAN", "RESN", "RFN", "RIN", "UID", "EXID")
+                and k in ("CHAN", "RESN", "RFN", "RIN", "_UID", "CREA")
                 and fingerprint(n) != fingerprint(match)
             ):
-                raise ValueError(
-                    reference('merge.conflicting_administrative_metadata')
-                )
+                # Retain the survivor's singleton administrative fields. Keep
+                # imported timestamps intact and show the omitted value in preview.
+                if k == "RESN":
+                    raise ValueError("RESN · " + translate("edit.privacy"))
+                if k in ("CHAN", "CREA") and not match.get("DATE") and n.get("DATE"):
+                    match.kids.insert(0, n.get("DATE"))
+                else:
+                    self.loss.append((k, "", display(n)))
+                for child in n.kids:
+                    if child.tag == "DATE" and k in ("CHAN", "CREA"):
+                        # Extensions under a date belong to that specific timestamp.
+                        if any(c.tag != "TIME" or c.kids for c in child.kids):
+                            raise ValueError(k + ".DATE · " + translate("merge.conflicting_custom_details"))
+                        continue
+                    if not any(fingerprint(child) == fingerprint(z) for z in match.kids):
+                        match.kids.append(child)
             elif not any(fingerprint(n) == fingerprint(z) for z in originals):
                 target.kids.append(n)
         require(

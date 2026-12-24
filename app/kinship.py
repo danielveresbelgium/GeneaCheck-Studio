@@ -129,3 +129,8 @@ def layout(levels, links, tree):
                 ]
             paths.append(("child", route, ped))
     return coords, paths
+
+
+def card_color(sex, dark):
+    colors = {"M": ("#dceeff", "#223c4e"), "F": ("#ffe4ee", "#512f42")}
+    return colors.get(sex, ("#e9edf0", "#343b41"))[int(bool(dark))]

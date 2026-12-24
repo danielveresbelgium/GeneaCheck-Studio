@@ -45,6 +45,8 @@ labels = (
 
 
 def fieldTitle(k, sub=""):
+    if k in ("CHAN", "CREA", "RFN", "RIN", "_UID"):
+        return k
     return join(
         [
             t(
@@ -218,6 +220,8 @@ class Wizard(QDialog):
     def advance(self):
         try:
             if self.step == 1:
+                if not self.keep.currentData():
+                    raise ValueError(t("wizard.which_person_should_remain"))
                 options = {}
                 for key, (c, w) in self.fields.items():
                     value = "MFUX"[w.currentIndex()] if key[0] == "SEX" else w.text()

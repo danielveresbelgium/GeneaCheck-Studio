@@ -1,4 +1,4 @@
-# GeneaCheck CLI 0.9.3 · Core API v1
+# GeneaCheck CLI 1.0.1 · Core API v1
 
 Keep all three executables, _internal and locales together. Open PowerShell in the extracted GeneaCheck directory as a normal user. Commands run once and close their session. There is no background provider or project selection. Use quoted paths and IDs in both shells.
 
@@ -21,6 +21,6 @@ For a populated example, import [the synthetic GEDCOM](examples/family.ged) in S
 
 GPL-3.0-only. From source, run python cli.py in the repository root with the development environment. Build.bat produces the Windows x64 folder.
 
-## 0.9.3 additions
+## 1.0.1 additions
 
 Person search accepts --fuzzy 0.85 for optional spelling similarity. Research context accepts --depth 1 or 2. JSON submission failures retain exit codes and error.code with additive error.issues. Discovery history includes evidence_grade, review_status and import_status. See [MCP](../mcp/README.md) and [external input](../mcp/submission.schema.json).

@@ -1,4 +1,4 @@
-# GeneaCheck Studio 0.9.3 RC1
+# GeneaCheck Studio 1.0.1
 
 ## External research
 
@@ -147,3 +147,6 @@ GEDCOM contains the tree, supported source fields, citations and existing media 
 
 Complete tree data sends all records to GEDCOM or JSON without privacy filtering. Keep these files private. Reports can include selected research details, but retain the project and document directory for recovery.
 
+## Known issue in 1.0.1
+
+In the interactive family tree, clicking **Actions** displays `name 'QCursor' is not defined`. This issue is scheduled for 1.0.2. In 1.0.1, right-click the person’s card to open the context menu.

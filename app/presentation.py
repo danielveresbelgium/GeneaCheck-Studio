@@ -40,7 +40,7 @@ def name(tree, r):
     if r.tag == "FAM":
         return join(
             [
-                name(tree, tree.find(n.value))
+                name(tree, member) if (member := tree.find(n.value)) and member.tag == "INDI" else n.value
                 for n in r.kids
                 if n.tag in ("HUSB", "WIFE")
             ],

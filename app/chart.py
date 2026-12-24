@@ -1,6 +1,6 @@
 from .i18n import reference
 from .printing import *
-from .kinship import layout
+from .kinship import layout, card_color
 from reportlab.pdfgen import canvas
 from math import ceil
 from reportlab.lib.utils import simpleSplit
@@ -98,7 +98,7 @@ def chart(pub, fmt):
             y,
             222,
             102,
-            "#203c50" if dark else "#f4f9fa",
+            card_color({T("forms.male"): "M", T("forms.female"): "F"}.get(v.get("sex")), dark),
             accent if i == o.root else stroke,
         )
         rect(x, y, 5, 102, accent, accent)

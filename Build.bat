@@ -14,8 +14,8 @@ if errorlevel 1 (
     uv pip install --python .venv\Scripts\python.exe pyinstaller==6.22.3 || exit /b 1
   )
 )
-.venv\Scripts\python.exe -m PyInstaller --noconfirm --distpath dist\0.9.3 --log-level WARN GeneaCheck.spec || exit /b 1
-set "OUT=dist\0.9.3\GeneaCheck"
+.venv\Scripts\python.exe -m PyInstaller --noconfirm --distpath dist\1.0.1 --log-level WARN GeneaCheck.spec || exit /b 1
+set "OUT=dist\1.0.1\GeneaCheck"
 xcopy /I /Y locales\*.json "%OUT%\locales\" || exit /b 1
 xcopy /I /Y assets\geneacheck.png "%OUT%\assets\"
 xcopy /I /Y docs\core-api\*.md "%OUT%\docs\core-api\" || exit /b 1
@@ -30,3 +30,5 @@ for %%F in (README.md TRANSLATING.md SECURITY.md LICENSE THIRD_PARTY.md USER_GUI
 for /R "%OUT%\_internal" %%F in (vcruntime140*.dll msvcp140*.dll api-ms-win-*.dll ucrtbase.dll opengl32sw.dll) do if exist "%%F" del /q "%%F" || exit /b 1
 for %%F in (SOURCE-ACCESS.md COMPONENTS.md Security-assessment.md) do copy /Y %%F "%OUT%\" >nul
 for %%F in (libssl-3.dll libcrypto-3.dll) do copy /Y "%GC_PATCHED_SSL%\%%F" "%OUT%\_internal\%%F" >nul || exit /b 1
+for %%F in (RELINK.md relink.py) do copy /Y %%F "%OUT%\" >nul
+xcopy /E /I /Y Compliance "%OUT%\Compliance" || exit /b 1

@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import json, subprocess, time, ctypes, sys
 from ctypes import wintypes
 
-exe = Path("dist/0.9.3/GeneaCheck/geneacheck-cli.exe").resolve()
+exe = Path("dist/1.0.1/GeneaCheck/geneacheck-cli.exe").resolve()
 
 
 def measure(args, raw=None):
