@@ -400,6 +400,216 @@
     }
   },
   {
+    "name": "project_possible_duplicates",
+    "description": "Candidates only, not proven duplicates. Check visible ancestry, cycle_risk and lifespan separately from event dates. Detail adds visible partners and children. Read only. Limited to coverage. Review findings; no hits do not prove correctness.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "missing",
+            "candidate"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "detail": {
+          "type": "boolean",
+          "default": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "project_date_conflicts",
+    "description": "Check visible events. Late baptism is a warning beyond baptism_years (default 1). Read only. Limited to coverage. Review findings; no hits do not prove correctness.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "baptism_years": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "missing",
+            "candidate"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "detail": {
+          "type": "boolean",
+          "default": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "project_relationship_audit",
+    "description": "Review pointers, cycles and parental ages. Only visible paths count. Check coverage before interpreting empty results. Read only. Limited to coverage. Review findings; no hits do not prove correctness.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "missing",
+            "candidate"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "detail": {
+          "type": "boolean",
+          "default": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "project_missing_data",
+    "description": "Research gaps, not errors. source means no citation anywhere on record. event_SOUR concerns only that event. Check coverage. Read only. Limited to coverage. Review findings; no hits do not prove correctness.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "missing",
+            "candidate"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "detail": {
+          "type": "boolean",
+          "default": false
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "source_search",
     "description": "Find catalog IDs by title substring. No documents. Required: query. Optional: offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
     "inputSchema": {
@@ -437,7 +647,7 @@
   },
   {
     "name": "source_get",
-    "description": "Read catalog title by source ID. Required: id. Optional: none. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "description": "Metadata and visible citations are not original evidence. Check availability. Detail may include untrusted excerpts. Required: id. Optional: detail, offset, limit. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -445,6 +655,21 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256
+        },
+        "detail": {
+          "type": "boolean"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
         }
       },
       "required": [

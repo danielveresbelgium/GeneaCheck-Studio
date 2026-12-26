@@ -186,14 +186,36 @@ def detach(tree, x, fid):
 
 def erase(p, x):
     tree = Tree(p)
-    n = person(tree, x)
-    if x in str(p.research):
-        raise ValueError(
-            reference('expansion.reassign_research_and_document_links_first')
-        )
-    for f in tree.kind("FAM"):
-        if any(v == x for _, v, _ in members(f)):
-            detach(tree, x, f.id)
+    n = tree.find(x) if isinstance(x, str) else None
+    if not n or n.tag != "INDI" or not re.fullmatch(r"@[^@\s]+@", x):
+        raise ValueError(f"INDI {x!r} · missing or ambiguous GEDCOM ID")
+    who = f"{n.val('NAME')} {x}"
+    blockers = []
+    for r in tree.roots:
+        if r is n:
+            continue
+        for v in r.walk():
+            if v.value.strip() != x and not (v.tag in (*roles, "ASSO", "_ASSO", "ALIA", "ANCI", "DESI") and x in v.value):
+                continue
+            status = "GEDCOM pointer"
+            if r.tag == "FAM" and v.tag in roles:
+                back = "FAMC" if v.tag == "CHIL" else "FAMS"
+                status = ("reciprocal" if any(a.value == r.id for a in n.all(back))
+                          else f"missing {back}")
+            blockers.append(f"{r.tag} {r.id} {r.val('NAME')} · {v.tag} -> {x} ({status})")
+    for a in n.walk():
+        if a.tag in ("FAMC", "FAMS"):
+            f = tree.find(a.value)
+            if not f or f.tag != "FAM" or not any(
+                v == x and (k == "CHIL") == (a.tag == "FAMC")
+                for k, v, _ in members(f)
+            ):
+                blockers.append(f"{a.tag} -> {a.value} (missing family or reciprocal role)")
+    for key, data in [*p.research.items(), ("discoveries", p.marks.get("_discoveries", []))]:
+        if x in str(data):
+            blockers.append(f"{key} · {x} · " + reference('expansion.reassign_research_and_document_links_first'))
+    if blockers:
+        raise ValueError(who + "\n" + "\n".join(blockers))
     tree.roots.remove(n)
-    require(all(x not in v.value for r in tree.roots for v in r.walk()))
+    tree.index.pop(x)
     return tree

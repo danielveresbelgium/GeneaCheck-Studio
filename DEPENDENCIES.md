@@ -1,4 +1,4 @@
-# Windows 1.0.1 build inventory
+# Windows 1.0.2 build inventory
 
 Python 3.14.11 x64. Includes transitive and build-only packages. A dash means no non-withdrawn advisory in the PyPI release response on 2026-12-23. This check does not cover embedded native libraries. Retain all applicable notices in notices/ and see THIRD_PARTY_NOTICES.md.
 

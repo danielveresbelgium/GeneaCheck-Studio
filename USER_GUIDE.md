@@ -1,4 +1,8 @@
-# GeneaCheck Studio 1.0.1
+## Studio 1.0.2
+
+Tree Actions opens at the cursor. Deleting a person now requires an independent record. Inspect the reported IDs and roles in the GEDCOM editor. Review and explicitly detach relationships only when intended. Check research references and use Undo or Redo after confirmation. See [MCP tools](docs/mcp/tools.md).
+
+# GeneaCheck Studio 1.0.2
 
 ## External research
 
@@ -147,6 +151,27 @@ GEDCOM contains the tree, supported source fields, citations and existing media 
 
 Complete tree data sends all records to GEDCOM or JSON without privacy filtering. Keep these files private. Reports can include selected research details, but retain the project and document directory for recovery.
 
-## Known issue in 1.0.1
 
-In the interactive family tree, clicking **Actions** displays `name 'QCursor' is not defined`. This issue is scheduled for 1.0.2. In 1.0.1, right-click the person’s card to open the context menu.
+## Install and connect to Unsloth Desktop
+
+Install Microsoft's Visual C++ x64 runtime. Verify the Windows ZIP against its SHA-256 file and extract the entire folder to a new location. Open GeneaCheck.exe and save a copy of a project locally. Close the writer before connecting.
+
+In Unsloth Desktop's MCP settings, add a local stdio server named GeneaCheck. For a single command field use
+
+~~~text
+"C:\Apps\GeneaCheck\geneacheck-mcp.exe" --project "C:\Research\Sample.gcs" --reports
+~~~
+
+For separate fields use the executable as Command and three arguments (`--project`, the absolute project path and optional `--reports`). Replace both paths. Only enable local commands on a trusted local instance whose owner allows stdio. The tested backend checks `UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1`. Leave `--submit` and `--living` off for filtered read-only research.
+
+Save, reconnect, refresh the tool list and enable tools for the chat. Run `project_info` to check revision and rights. Expect 17 tools by default or 21 with reports. Verify that `project_date_conflicts` accepts `baptism_years`. For project_locked, close the other writer. Keep the previous folder and a project backup for rollback.
+## Research across a project
+
+* `project_possible_duplicates` compares names, life spans and visible relatives. Check ancestry paths and cycle warnings before considering a merge. The scan retains up to 32 recent people per name key and can miss pairs.
+* `project_date_conflicts` distinguishes impossible sequences from uncertain dates. A baptism more than one calendar year after the latest possible birth triggers a warning by default. Set `baptism_years` from 0 to 100 for the current call.
+* `project_relationship_audit` checks reciprocal links, family roles, cycles and parental ages.
+* `project_missing_data` separates missing given names from missing surnames. It distinguishes a record without a citation from an event without one. A citation alone does not establish accuracy.
+* With `--reports`, `source_get` retains ID and title and adds paginated citations, metadata and availability indicators. Extended text requires living-person access. Transcriptions may be clipped. The original document remains unopened.
+
+Check coverage, privacy exclusions and revision before interpreting counts. Hidden relatives can conceal a cycle. Follow next_offset until null and restart if the revision changes.
+

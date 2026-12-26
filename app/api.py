@@ -635,7 +635,6 @@ class Core:
         else:
             require(not any(c in json.dumps(v) for c in ("\\n", "\\r", "\\u0000")))
             if kind == "delete":
-                require(x not in str(p.marks.get("_discoveries", [])))
                 tree = expansion.erase(p, x)
             elif kind == "detach":
                 expansion.detach(tree, x, v["family"])

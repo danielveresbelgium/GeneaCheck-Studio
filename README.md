@@ -1,12 +1,33 @@
-**[Download GeneaCheck Studio 1.0.1, source and compliance files](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.1)**
-
 <p align="center"><img src="assets/geneacheck.png" width="104" alt="GeneaCheck Studio tree and checkmark"></p>
 
-Studio 1.0.1 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
+Studio 1.0.2 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
 
-**Known issue in 1.0.1** — In the interactive family tree, clicking **Actions** displays `name 'QCursor' is not defined`. This issue is scheduled for 1.0.2. In 1.0.1, right-click the person’s card to open the context menu.
+[Download 1.0.2](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.2) · [Unsloth Desktop setup](USER_GUIDE.md#install-and-connect-to-unsloth-desktop)
+
+## Changes in 1.0.2
+
+The family tree **Actions** button opens its menu at the cursor again. Before deleting a person, Studio identifies blocking family roles, research links and incoming GEDCOM references, including one-sided and nested links. Review the reported IDs before detaching anything. Confirmed deletions preserve Undo/Redo and the integrity of remaining records.
+
+## Research across a project
+
+* `project_possible_duplicates` compares names, life spans and visible relatives. Check ancestry paths and cycle warnings before considering a merge. The scan retains up to 32 recent people per name key and can miss pairs.
+* `project_date_conflicts` distinguishes impossible sequences from uncertain dates. A baptism more than one calendar year after the latest possible birth triggers a warning by default. Set `baptism_years` from 0 to 100 for the current call.
+* `project_relationship_audit` checks reciprocal links, family roles, cycles and parental ages.
+* `project_missing_data` separates missing given names from missing surnames. It distinguishes a record without a citation from an event without one. A citation alone does not establish accuracy.
+* With `--reports`, `source_get` retains ID and title and adds paginated citations, metadata and availability indicators. Extended text requires living-person access. Transcriptions may be clipped. The original document remains unopened.
+
+Check coverage, privacy exclusions and revision before interpreting counts. Hidden relatives can conceal a cycle. Follow next_offset until null and restart if the revision changes.
+
+## Muse Glimmer 1.5 30B field test
+
+| Measurement | 1.0.1 | First 1.0.2 build | 1.0.2 QA |
+|---|---:|---:|---:|
+| Context used | 44.6k | 29.7k | 37.8k |
+| Generation (tokens/s) | 61.1 | 55.4 | 56.6 |
+
+In this task the QA build used 15.2% less context than 1.0.1 and produced a more complete and reliable research report according to the tester. The project revisions differed by one deleted person. These observations apply to this run only. Other workloads and hardware can yield different results.
 
 ## Changes in 1.0.1
 
@@ -16,7 +37,7 @@ Studio 1.0.1 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/rele
 * The English and Dutch Advanced GEDCOM Editor shows named links, field descriptions and raw lines. It validates changes and updates reciprocal family links. Use Undo and Redo in Studio after saving.
 
 
-**1.0.1 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
+**1.0.2 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
 
 [Quick start](QUICKSTART.md) · [Snel aan de slag](QUICKSTART-NL.md) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
 
@@ -38,8 +59,8 @@ Screenshots show fictional records with deliberate errors. To investigate a dupl
 
 ## Install on Windows 11 x64
 
-1. Obtain the 1.0.1 Windows ZIP and its matching SHA-256 sidecar. A clean Windows machine still needs verification.
-2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-1.0.1-Windows-x64.zip -Algorithm SHA256` and compare every character. These files are unsigned. SmartScreen may warn you. Stop if uncertain and leave protection enabled.
+1. Obtain the 1.0.2 Windows ZIP and its matching SHA-256 sidecar. A clean Windows machine still needs verification.
+2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-1.0.2-Windows-x64.zip -Algorithm SHA256` and compare every character. These files are unsigned. SmartScreen may warn you. Stop if uncertain and leave protection enabled.
 3. Extract the entire archive to a writable folder. Open **GeneaCheck.exe** inside the GeneaCheck folder. Keep the adjacent **_internal** folder intact. For a desktop shortcut, create it from that executable to inherit the icon.
 
 Tested on Windows 11 x64 with standard Windows fonts. No separate Python installation, GPU, login or internet connection is required for core use. Allow space for project revisions, backups and any managed documents. The executable is unsigned.
@@ -89,7 +110,7 @@ Deleting research results preserves imported facts and citations. Undo restores 
 
 ## Build from source
 
-Extract GeneaCheck-Studio-1.0.1-Source.zip separately. Follow [source preparation](SOURCE-ACCESS.md) including the SQLite replacement and patched OpenSSL environment before running Build.bat.
+Extract GeneaCheck-Studio-1.0.2-Source.zip separately. Follow [source preparation](SOURCE-ACCESS.md) including the SQLite replacement and patched OpenSSL environment before running Build.bat.
 
 Run `.\.venv\Scripts\python.exe make_icon.py` to regenerate the PNG and ICO from the SVG. Build.bat produces the runtime directory. Include the guides, licence and notices when redistributing it.
 

@@ -1,3 +1,17 @@
+# 1.0.2 · 2026-12-26
+
+The family tree **Actions** button opens its menu at the cursor again. Before deleting a person, Studio identifies blocking family roles, research links and incoming GEDCOM references, including one-sided and nested links. Review the reported IDs before detaching anything. Confirmed deletions preserve Undo/Redo and the integrity of remaining records.
+
+## Research across a project
+
+* `project_possible_duplicates` compares names, life spans and visible relatives. Check ancestry paths and cycle warnings before considering a merge. The scan retains up to 32 recent people per name key and can miss pairs.
+* `project_date_conflicts` distinguishes impossible sequences from uncertain dates. A baptism more than one calendar year after the latest possible birth triggers a warning by default. Set `baptism_years` from 0 to 100 for the current call.
+* `project_relationship_audit` checks reciprocal links, family roles, cycles and parental ages.
+* `project_missing_data` separates missing given names from missing surnames. It distinguishes a record without a citation from an event without one. A citation alone does not establish accuracy.
+* With `--reports`, `source_get` retains ID and title and adds paginated citations, metadata and availability indicators. Extended text requires living-person access. Transcriptions may be clipped. The original document remains unopened.
+
+Check coverage, privacy exclusions and revision before interpreting counts. Hidden relatives can conceal a cycle. Follow next_offset until null and restart if the revision changes.
+
 # 1.0.1 · 2026-12-24
 
 * Delete Family is available in Families and the tree context menu. Review the members and details before confirming. Family events and attached citations are removed, project evidence is detached, and individual records and independent sources remain.
@@ -6,8 +20,6 @@
 * The English and Dutch Advanced GEDCOM Editor shows named links, field descriptions and raw lines. It validates changes and updates reciprocal family links. Use Undo and Redo in Studio after saving.
 
 Core API v1, the project format and dependency pins are unchanged.
-
-In the interactive family tree, clicking **Actions** displays `name 'QCursor' is not defined`. This issue is scheduled for 1.0.2. In 1.0.1, right-click the person’s card to open the context menu.
 
 # 1.0.0 · 2026-12-23
 
@@ -93,3 +105,6 @@ Added Core v1, scoped discovery submission, revision-bound approvals and transac
 
 ## 0.1.0
 Initial local Windows release with GEDCOM line storage, SQLite revisions, checks, two languages, technical record editing and verified export.
+
+
+Additional 1.0.2 QA: configurable baptism delay, coverage reasons, visible ancestry across mixed families, lifespan comparison, name components and event citation scope.

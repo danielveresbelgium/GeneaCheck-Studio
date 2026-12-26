@@ -1,4 +1,10 @@
-# GeneaCheck Studio 1.0.1 · Extern onderzoek
+# 1.0.2 · Windows x64
+
+Open GeneaCheck.exe in de uitgepakte map GeneaCheck. In de boom opent Acties het menu bij de muisaanwijzer. Controleer vóór verwijderen de naam en het GEDCOM-ID. Bij een blokkade geeft het venster het verwijzende record en veld aan. FAMC hoort bij een kind, FAMS bij een partner. Controleer HUSB, WIFE en CHIL aan de gezinskant. Beoordeel een ontbrekende tegenverwijzing eerst in de GEDCOM-editor. Ontkoppel een geldige relatie uitsluitend als u dat zelf wilt. Controleer ook onderzoek en documenten. Bevestig daarna opnieuw. Gebruik Ongedaan maken en Opnieuw voor de revisies.
+
+Zie [Unsloth en projectonderzoek](docs/mcp/onderzoek-102.md).
+
+# GeneaCheck Studio 1.0.2 · Extern onderzoek
 
 Open een lokaal project en raadpleeg de [MCP-handleiding](docs/mcp/README.md). De standaardinstelling laat alleen lezen toe. Met --submit kan een vertrouwde toepassing een voorstel voorleggen. Sluit het project en open het opnieuw na een externe indiening. Selecteer een onderzoeksresultaat en scrol onder het overzicht naar de volledige samenvatting, alle geraadpleegde bronnen, transcripties, tegenstrijdigheden en vervolgstappen. Controleer zelf het origineel. Een afgerond onderzoek kan nog steeds onzeker bewijs opleveren. Alleen de gebruiker mag een voorstel aanvaarden en de import bevestigen. Met Onderzoeksrapport opslaan maakt u een UTF-8-tekstbestand. Bewaar dit vertrouwelijk.
 
@@ -128,6 +134,3 @@ GEDCOM bewaart de stamboom, bronvermeldingen, citaties en bestaande mediaverwijz
 
 Volledige stamboomgegevens in GEDCOM en JSON bevatten ook privégegevens. Bewaar voor herstel het project en de documentenmap. Rapporten kunnen delen van het onderzoek bevatten. Er wordt niets automatisch gepubliceerd.
 
-## Bekend probleem in 1.0.1
-
-De knop **Acties** in de stamboom geeft de foutmelding `name 'QCursor' is not defined`. De oplossing is gepland voor 1.0.2. Klik in 1.0.1 met de rechtermuisknop op de persoonskaart om het menu te openen.

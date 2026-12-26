@@ -3,7 +3,7 @@
 One UTF-8 object per invocation with --format json, including usage errors. Read stdout independently of stderr. Fields are language independent. Optional domain fields can be absent, explicit null means unavailable, [] means no results and empty strings preserve blank GEDCOM fields.
 
 ```json
-{"api":1,"version":"1.0.1","ok":true,"exit":0,"revision":1,"page":null,"data":{"revision":1},"error":null}
+{"api":1,"version":"1.0.2","ok":true,"exit":0,"revision":1,"page":null,"data":{"revision":1},"error":null}
 ```
 
 revision is the integer head when known, otherwise null. page is null or {offset,limit,count} with integer values. error is null or {code,key} with stable string identifiers. Failed validation may retain data for inspection. Check exit before consuming results.

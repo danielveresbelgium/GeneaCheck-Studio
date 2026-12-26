@@ -1,6 +1,6 @@
-# 1.0.2 · Planned fix
+# 1.0.2 · Released
 
-In the interactive family tree, clicking **Actions** displays `name 'QCursor' is not defined`. This issue is scheduled for 1.0.2. In 1.0.1, right-click the person’s card to open the context menu.
+The tree Actions menu opens at the cursor again. In 1.0.1, right-click the person’s card to open the context menu.
 
 # Roadmap
 

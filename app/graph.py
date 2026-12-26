@@ -2,7 +2,7 @@ from .forms import *
 from .network import Network, create
 from .matching import canonical, dictionary
 from PySide6.QtCore import QTimer, QRectF, QPointF
-from PySide6.QtGui import QPen, QPainterPath, QPainter, QBrush
+from PySide6.QtGui import QCursor, QPen, QPainterPath, QPainter, QBrush
 from collections import defaultdict
 import re
 
@@ -523,6 +523,8 @@ def action(w, x, rel, fid=""):
     tree = Tree(w.p)
     n = tree.find(x)
     try:
+        if rel == "delete" and (not n or n.tag != "INDI"):
+            raise ValueError(f"INDI {x!r} · missing or ambiguous GEDCOM ID")
         require((fid and rel == "child" and not x) or (n and n.tag == "INDI"))
         title = t(titles[rel])
         if rel == "remove":
@@ -561,6 +563,7 @@ def action(w, x, rel, fid=""):
             detach(tree, x, fs[choices.index(value)].id)
             return commit(w, tree, title)
         if rel == "delete":
+            proposed = erase(w.p, x)
             details = []
             for r in tree.roots:
                 if (
@@ -617,7 +620,7 @@ def action(w, x, rel, fid=""):
             msg.setInformativeText("\n".join(summary))
             msg.setDetailedText("\n\n".join(details))
             msg.setDefaultButton(QMessageBox.Cancel)
-            return msg.exec() == QMessageBox.Yes and commit(w, erase(w.p, x), title)
+            return msg.exec() == QMessageBox.Yes and commit(w, proposed, title)
         link = rel == "link"
         if link:
             options = ["father", "mother", "partner", "child", "sibling", "join"]
@@ -718,7 +721,7 @@ class Graph:
         self.selected.setWordWrap(False)
         controls.addStretch()
         button(controls, 'graph.edit_person', lambda: self.edit(self.current))
-        button(
+        self.actions_button = button(
             controls,
             'graph.actions',
             lambda: self.menu(self.current, QCursor.pos()),

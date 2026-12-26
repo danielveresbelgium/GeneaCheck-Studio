@@ -488,7 +488,7 @@
   "graph.create_family": "Create Family",
   "graph.create_new_person": "Create New Person",
   "graph.delete_person": "Delete Person",
-  "graph.delete_this_person_their_facts_notes_citations": "Delete this person, their facts, notes, citations and family links from the project? Shared records remain. Review details for families, sources, documents, research and references.",
+  "graph.delete_this_person_their_facts_notes_citations": "Delete this person, their facts, notes and citations? Shared records remain. Review the details before confirming.",
   "graph.descendants": "Descendants",
   "graph.divorce_date": "Divorce date",
   "graph.divorce_place": "Divorce place",

@@ -1,4 +1,4 @@
-# GeneaCheck CLI 1.0.1 · Core API v1
+# GeneaCheck CLI 1.0.2 · Core API v1
 
 Keep all three executables, _internal and locales together. Open PowerShell in the extracted GeneaCheck directory as a normal user. Commands run once and close their session. There is no background provider or project selection. Use quoted paths and IDs in both shells.
 

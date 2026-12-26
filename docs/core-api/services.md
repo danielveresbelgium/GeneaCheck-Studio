@@ -54,3 +54,20 @@ backups lists metadata. backup returns the new ID for manual or protective sets.
 ## Additions in application 0.9.1
 
 Core accepts readonly=True for an existing absolute project path. CLI origin coordinates shared read or exclusive write leases. revision() returns the head. search additionally accepts birth, death and birthplace text filters. events(xref) selects event records. scoped(xref, objective) restricts context to one deceased person and matches pending questions. discovery_index(target, status, objective, outcome, date) accepts optional exact filters. discovery(ident) selects a review projection and preview_discovery(row) grades it without an approval. external_submission(data) decodes a bounded JSON object supplied by a trusted host. submit(data, dry_run=True, unique=True) validates and checks for existing fingerprints. Omit dry_run to save Pending and retain the operation id. The original submit defaults remain compatible. Short-lived leases must span validation and persistence. No schema migration.
+
+## 1.0.2 · Scoped research
+
+Use app.agent.AgentService with a fixed absolute local project path. The host chooses living, reports and submit at startup. app.audit consumes a Core View inside the existing read lease. It uses Families, check.span, ordering.tokens and archive.addresses. No transport or Qt import is required. Do not expose host flags as tool inputs.
+
+~~~python
+from pathlib import Path
+from app.agent import AgentService
+service = AgentService(Path("D:/Testdata/Voorbeeld.gcs"), reports=True)
+page = service.call("project_date_conflicts", {"severity":"warning","limit":5})
+print(page["revision"], page["data"]["by_code"])
+~~~
+
+See [contracts and examples](../mcp/onderzoek-102.md) and [input schemas](../mcp/tools.json). The MCP adapter validates the schema. Direct callers must respect the same limits. Legacy Core.duplicates retains its existing scoring algorithm. The scoped scan uses only visible name blocks. Core.prepare("delete", id=...) and the GUI share expansion.erase. ValueError identifies blocking references. Explicit detach is separate. Approval, apply, revision history and integrity checks are unchanged.
+
+
+AgentService.call("project_date_conflicts", {"baptism_years": 1}) accepts 0–100 calendar years per call. Private ancestry never crosses a hidden person. See [coverage, source and relationship semantics](../mcp/onderzoek-102.md).

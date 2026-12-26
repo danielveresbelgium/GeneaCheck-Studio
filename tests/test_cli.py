@@ -8,7 +8,7 @@ from app.locking import lease, Locked
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "docs/cli/examples"
 SAMPLE = (EXAMPLES / "discovery.json").read_bytes()
-EXE = Path(os.environ.get("TEST_BIN", ROOT / "dist/1.0.1/GeneaCheck")) / "geneacheck-cli.exe"
+EXE = Path(os.environ.get("TEST_BIN", ROOT / "dist/1.0.2/GeneaCheck")) / "geneacheck-cli.exe"
 
 
 class Console(unittest.TestCase):

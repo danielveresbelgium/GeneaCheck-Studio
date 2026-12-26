@@ -1,4 +1,4 @@
-# 1.0.1 | Replace GNU libiconv in lxml on Windows x64
+# 1.0.2 | Replace GNU libiconv in lxml on Windows x64
 
 The lxml 6.2.1 source in Sources/lxml-6.2.1.tar.gz sets the Windows static dependency versions in pyproject.toml. The Windows recipe builds the archive consumed as iconv_a.lib. The relevant replacement unit in the frozen package is the lxml extension set. No freestanding iconv DLL is required.
 
@@ -58,5 +58,5 @@ Install uv separately or use py -3.14 -m venv and that environment's python -m p
 
 The original wheel printed 0x20ac. The locally built wheel printed 0x2603 with the same probe. A private Studio copy with all seven replacements passed --smoke-test. The release retains the original wheel. Independent compilation on another system remains outstanding.
 
-To use the modified extension without rebuilding Studio, extract a fresh private copy of the Windows ZIP. With that copy closed, replace the seven lxml PYD files listed in Compliance/Native-provenance.csv under GeneaCheck/_internal/lxml, preserving subdirectories and ABI filenames. Use the corresponding files from the build environment's Lib/site-packages/lxml directory. Do not mix ABI versions. Test the copy on synthetic data. Original package hashes no longer apply to that private copy. Alternatively follow 1.0.1 SOURCE-ACCESS.md and install your replacement wheel after the lockfile installation and before freezing. Use the original release files for rollback.
+To use the modified extension without rebuilding Studio, extract a fresh private copy of the Windows ZIP. With that copy closed, replace the seven lxml PYD files listed in Compliance/Native-provenance.csv under GeneaCheck/_internal/lxml, preserving subdirectories and ABI filenames. Use the corresponding files from the build environment's Lib/site-packages/lxml directory. Do not mix ABI versions. Test the copy on synthetic data. Original package hashes no longer apply to that private copy. Alternatively follow 1.0.2 SOURCE-ACCESS.md and install your replacement wheel after the lockfile installation and before freezing. Use the original release files for rollback.
 

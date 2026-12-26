@@ -488,7 +488,7 @@
   "graph.create_family": "Gezin maken",
   "graph.create_new_person": "Nieuwe persoon maken",
   "graph.delete_person": "Persoon wissen",
-  "graph.delete_this_person_their_facts_notes_citations": "Persoon, feiten, notities, citaten en gezinskoppelingen wissen? Gedeelde gegevens blijven. Bekijk details voor gezinnen, bronnen, documenten, onderzoek en verwijzingen.",
+  "graph.delete_this_person_their_facts_notes_citations": "Deze persoon met feiten, notities en citaten verwijderen? Gedeelde records blijven behouden. Bekijk de details voordat u bevestigt.",
   "graph.descendants": "Nakomelingen",
   "graph.divorce_date": "Echtscheidingsdatum",
   "graph.divorce_place": "Plaats van scheiding",

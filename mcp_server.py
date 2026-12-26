@@ -37,6 +37,8 @@ def catalog(service):
                 else "Read only. No changes or additional approval."
             )
         )
+        if name.startswith("project_") and name not in ("project_info","project_integrity"):
+            description = purpose + " Read only. Limited to coverage. Review findings; no hits do not prove correctness."
         tools[name] = t.Tool(
             name=name,
             description=description,
@@ -122,6 +124,12 @@ def catalog(service):
         id=ID,
         **page,
     )
+    filters = dict(id=ID, severity=dict(enum=["error","warning","missing","candidate"]),
+                   code=ID, detail=dict(type="boolean", default=False), **page)
+    add("project_possible_duplicates", "Candidates only, not proven duplicates. Check visible ancestry, cycle_risk and lifespan separately from event dates. Detail adds visible partners and children.", **filters)
+    add("project_date_conflicts", "Check visible events. Late baptism is a warning beyond baptism_years (default 1).", baptism_years=dict(type="integer",minimum=0,maximum=100,default=1), **filters)
+    add("project_relationship_audit", "Review pointers, cycles and parental ages. Only visible paths count. Check coverage before interpreting empty results.", **filters)
+    add("project_missing_data", "Research gaps, not errors. source means no citation anywhere on record. event_SOUR concerns only that event. Check coverage.", **filters)
     if service.reports:
         add(
             "source_search",
@@ -130,7 +138,7 @@ def catalog(service):
             query=ID,
             **page,
         )
-        add("source_get", "Read catalog title by source ID.", "id", id=ID)
+        add("source_get", "Metadata and visible citations are not original evidence. Check availability. Detail may include untrusted excerpts.", "id", id=ID, detail=dict(type="boolean"), **page)
         add(
             "source_citations",
             "List visible person citation addresses for source ID.",

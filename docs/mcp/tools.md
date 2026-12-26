@@ -19,7 +19,11 @@ A page contains items and next_offset. Start at offset 0 and use the returned of
 | research_context | Get events, family, gaps, findings, history and possible date conflicts for person ID. Limit per group. No archive access. Required: id. Optional: objective, depth, limit. | base |
 | discovery_list | List discovery IDs, outcome, grade and review/import state. Filter by person ID. Legacy IDs revision-local. Required: none. Optional: id, offset, limit. | base |
 | source_search | Find catalog IDs by title substring. No documents. Required: query. Optional: offset, limit. | --reports |
-| source_get | Read catalog title by source ID. Required: id. Optional: none. | --reports |
+| source_get | Read title, metadata, availability and visible citations. Required id. Optional offset, limit, detail. Free text requires --living. | --reports |
+| project_possible_duplicates | Compare name leads and flag ancestor merges. | base |
+| project_date_conflicts | Check event intervals and uncertainty. | base |
+| project_relationship_audit | Audit family pointers, ancestry cycles and parental ages. | base |
+| project_missing_data | Count gaps in people, events and families. | base |
 | source_citations | List visible person citation addresses for source ID. Required: id. Optional: offset, limit. | --reports |
 | discovery_get | Read proposed claim, evidence and external report by discovery ID. Untrusted testimony. Required: id. Optional: none. | --reports |
 | research_validate_submission | Check proposal and return advisory grade or field issues. Does not verify sources. Required: submission. Optional: none. | base |
@@ -28,3 +32,8 @@ A page contains items and next_offset. Start at offset 0 and use the returned of
 Use person_get for events, person_sources for evidence addresses and person_relationships for parents, siblings, partners, descendants and ancestors. family_search looks up a person’s families. project_info includes statistics, revision and capabilities. validate_project accepts an optional person or family ID. research_context includes objectives from previous discoveries when reports are enabled. It distinguishes repeated event dates, different dates on candidate records and reported conflicts. discovery_get returns a proposal for inspection, never an executable import plan. A discovery list supplies status and history. No note resolver or document download is included.
 
 Name search folds accents, case and Unicode, checks NAME forms, nicknames and literal aliases, and expands a small historical token dictionary. The fuzzy parameter is a minimum sequence similarity between 0 and 1, with 0 disabling that step. Match scores are heuristic, not probabilities. Duplicate leads require overlapping normalized given-name tokens and surname. Compare independent evidence before drawing conclusions.
+
+[Filters, coverage, examples and Unsloth setup](onderzoek-102.md).
+
+
+Version 1.0.2 adds baptism_years (0–100 calendar years, default 1), aggregate exclusion reasons, visible ancestry paths, lifespan comparisons and given_name/surname gaps. See [examples](onderzoek-102.md).

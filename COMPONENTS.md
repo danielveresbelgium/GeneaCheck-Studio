@@ -1,4 +1,4 @@
-# 1.0.1 distribution matrix
+# 1.0.2 distribution matrix
 
 Studio remains GPL-3.0-only. See LICENSE, DEPENDENCIES.md (all 48 pins including build tools), Native-files.csv (84 payload files), notices/ and SOURCE-ACCESS.md. The source index gives hashes and locations. Keep notices with the binaries. The older RC2 directory name in notices refers to the same Qt archives.
 

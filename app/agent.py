@@ -221,7 +221,11 @@ class View:
         offset=0,
         fuzzy=0,
         objective="",
+        severity="", code="", detail=False, baptism_years=1,
     ):
+        from .audit import AUDITS, scan, source
+        if name in AUDITS:
+            return scan(self, name, id, severity, code, detail, offset, limit, baptism_years)
         def page(rows):
             items = list(islice(rows, offset, offset + limit + 1))
             return dict(
@@ -256,7 +260,7 @@ class View:
         if name in ("source_get", "source_citations") and self.reports and not self.source_allowed(id):
             raise KeyError()
         if name == "source_get" and self.reports:
-            return dict(id=id, title=self.find(id, "SOUR").val("TITL")[:500])
+            return source(self, self.find(id, "SOUR"), detail, offset, limit)
         if name == "source_citations" and self.reports:
             self.find(id, "SOUR")
             return page(

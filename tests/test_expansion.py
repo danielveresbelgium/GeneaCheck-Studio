@@ -164,6 +164,38 @@ class Expansion(unittest.TestCase):
         d.close()
         w.close()
 
+    def test_actions_dispatch(self):
+        from app import graph
+        from unittest.mock import patch
+        from PySide6.QtCore import QPoint
+
+        w = Window()
+        self.addCleanup(w.close)
+        w.select(self.p)
+        w.nav.setCurrentRow(8)
+        g = w.graph
+        keys = list(graph.tree_actions(graph.QMenu(w)).values())
+        self.assertEqual(len(set(keys)), 19)
+
+        class Picker(graph.QMenu):
+            def exec(self, pos):
+                return [a for a in self.actions() if not a.isSeparator()][index]
+
+        for index, key in enumerate(keys):
+            with self.subTest(key=key), patch.object(graph,"QMenu",Picker), patch.object(
+                    graph,"QMessageBox") as messages, patch("app.assistant.run") as research:
+                target = {1:"edit",2:"setRoot",3:"setRoot",4:"setRoot",5:"setRoot",9:"review"}.get(key,"expand")
+                with patch.object(g,target) as dispatch:
+                    g.menu(g.root, QPoint(10,10))
+                    if key in (0,"siblings"):
+                        messages.information.assert_called_once()
+                    elif key=="research":
+                        research.assert_called_once()
+                    elif target=="expand":
+                        dispatch.assert_called_once_with(g.root,key)
+                    else:
+                        dispatch.assert_called_once()
+
     def test_gui(self):
         w = Window()
         w.select(Project(self.dir / "gui", w.examplePath()))
@@ -216,6 +248,13 @@ class Expansion(unittest.TestCase):
         click(f, "Kind toevoegen")
         self.assertEqual(self.p.head, 4)
         self.assertEqual(len(Tree(self.p).find("@F1@").all("CHIL")), 2)
+        from unittest.mock import patch
+        with patch.object(QMessageBox, "exec", return_value=QMessageBox.Yes), patch.object(QMessageBox, "warning") as warn:
+            action(w, "@I2@", "delete")
+            self.assertIn("@F1@", str(warn.call_args))
+        tree = Tree(self.p)
+        detach(tree, "@I2@", "@F1@")
+        self.p.change("detach", validate(tree)[0])
         for response in (QMessageBox.Cancel, QMessageBox.Yes):
             QTimer.singleShot(
                 50, lambda: self.app.activeModalWidget().button(response).click()

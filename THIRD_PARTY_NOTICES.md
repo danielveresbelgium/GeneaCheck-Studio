@@ -1,6 +1,6 @@
 # Distribution notices
 
-GeneaCheck Studio 1.0.0 is GPL-3.0-only. The GPL licence in LICENSE applies to the project's original work. No ownership of third-party libraries, fonts or archive content is claimed. Preserve the licence texts in notices/ when distributing binaries. Component versions below describe the Windows build.
+GeneaCheck Studio 1.0.2 is GPL-3.0-only. The GPL licence in LICENSE applies to the project's original work. No ownership of third-party libraries, fonts or archive content is claimed. Preserve the licence texts in notices/ when distributing binaries. Component versions below describe the Windows build.
 
 
 **GNU libiconv 1.19** © 1999–2026 Free Software Foundation, Inc. The Windows lxml extensions use this library under [LGPL 2.1 or later](notices/libiconv-LGPL-2.1.txt). You may modify the work for your own use and reverse engineer it to debug changes. Follow [RELINK.md](RELINK.md) for replacement.
@@ -38,5 +38,5 @@ The official Python MCP SDK 1.30.0 is MIT licensed. See notices/mcp for installe
 
 
 
-See [1.0.0 component terms](COMPONENTS.md) and [source access](SOURCE-ACCESS.md). OpenSSL modifications are documented there.
+See [1.0.2 component terms](COMPONENTS.md) and [source access](SOURCE-ACCESS.md). OpenSSL modifications are documented there.
 

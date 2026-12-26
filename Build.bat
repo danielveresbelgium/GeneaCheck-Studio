@@ -4,18 +4,19 @@ if not defined GC_PATCHED_SSL (
   echo Set GC_PATCHED_SSL to the patched build per SOURCE-ACCESS.md
   exit /b 1
 )
-if not exist .venv\Scripts\python.exe call Install.bat
-.venv\Scripts\python.exe -m PyInstaller --version >nul 2>nul
+if not defined GC_PYTHON set "GC_PYTHON=.venv\Scripts\python.exe"
+if not exist "%GC_PYTHON%" call Install.bat
+"%GC_PYTHON%" -m PyInstaller --version >nul 2>nul
 if errorlevel 1 (
   where uv >nul 2>nul
   if errorlevel 1 (
-    .venv\Scripts\python.exe -m pip install pyinstaller==6.22.3 || exit /b 1
+    "%GC_PYTHON%" -m pip install pyinstaller==6.22.3 || exit /b 1
   ) else (
     uv pip install --python .venv\Scripts\python.exe pyinstaller==6.22.3 || exit /b 1
   )
 )
-.venv\Scripts\python.exe -m PyInstaller --noconfirm --distpath dist\1.0.1 --log-level WARN GeneaCheck.spec || exit /b 1
-set "OUT=dist\1.0.1\GeneaCheck"
+"%GC_PYTHON%" -m PyInstaller --noconfirm --distpath dist\1.0.2 --log-level WARN GeneaCheck.spec || exit /b 1
+set "OUT=dist\1.0.2\GeneaCheck"
 xcopy /I /Y locales\*.json "%OUT%\locales\" || exit /b 1
 xcopy /I /Y assets\geneacheck.png "%OUT%\assets\"
 xcopy /I /Y docs\core-api\*.md "%OUT%\docs\core-api\" || exit /b 1

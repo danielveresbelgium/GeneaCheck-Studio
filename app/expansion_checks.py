@@ -66,6 +66,22 @@ def exercise(w, temp, capture=None):
 
     QTimer.singleShot(100, menu)
     g.menu(g.root, w.mapToGlobal(QPoint(260, 80)))
+    from PySide6.QtGui import QCursor
+    from .graph import tree_actions
+    expected = QCursor.pos()
+    observed = []
+    def inspect_actions():
+        popup = a.activePopupWidget()
+        if isinstance(popup, QMenu):
+            observed.append((popup.geometry(), len(popup.actions())))
+            popup.close()
+    QTimer.singleShot(100, inspect_actions)
+    g.actions_button.click()
+    assert observed and observed[0][1] >= len(tree_actions(QMenu()))
+    screen = a.screenAt(expected)
+    if screen and screen.availableGeometry().contains(observed[0][0]):
+        rect = observed[0][0]
+        assert rect.adjusted(-8, -8, 8, 8).contains(expected)
     zoom = g.view.transform().m11()
 
     def add(key, values):
