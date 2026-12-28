@@ -33,13 +33,13 @@ def require(ok, msg="Invalid or unsupported discovery"):
 
 
 def deceased(n):
-    return any(
-            e.value == "Y" or e.val("DATE") or e.val("PLAC")
-            for e in n.all("DEAT") + n.all("BURI")
-        )
+    from .privacy import Policy
+    return Policy().allows(n)
 
 
-def context(p, target, depth=0, living=False, notes=False, limit=12):
+def context(p, target, depth=0, living=False, notes=False, limit=12, policy=None):
+    from .privacy import Policy
+    policy = policy or Policy()
     tree = Tree(p)
     root = person(tree, target)
     from .relations import Families
@@ -54,7 +54,7 @@ def context(p, target, depth=0, living=False, notes=False, limit=12):
             continue
         seen.add(i)
         n = tree.roots[i]
-        if not living and not deceased(n):
+        if not living and not policy.allows(n):
             require(i != root.i, reference('message.possibly_living_explicit_permission_required'))
             continue
         if d < depth:
@@ -324,7 +324,8 @@ def duplicate(tree, families, row):
         )
         return any(
             rel.endswith(role)
-            and fold(x["value"].replace("/", "")) in {fold(a) for a in aliases(m)}
+            and (row.get("parent_id") == m.id or
+                 fold(x["value"].replace("/", "")) in {fold(a) for a in aliases(m)})
             for m, rel, _ in families.relatives(n)
         )
     if k in ("NAME", "OCCU"):
@@ -337,6 +338,33 @@ def duplicate(tree, families, row):
             (a.val("DATE"), a.val("PLAC")) == (x["date"], x["place"]) for a in n.all(k)
         )
     return False
+
+
+def review_block(tree, families, row):
+    x = row["claim"]
+    target = tree.find(row["target"])
+    if not target or target.tag != "INDI":
+        return "forms.select_a_search_result_first"
+    if duplicate(tree, families, row):
+        return reference("message.relationship_or_fact_already_recorded")
+    parent = row.get("parent_id")
+    if x["kind"] in ("father", "mother"):
+        # Parentheses often contain dates. Never use a shortened name to link.
+        bare = x["value"].partition("(")[0].strip()
+        hits = {hit[0] for hit in candidates(tree, x["value"])}
+        if parent:
+            if parent == target.id or parent not in hits:
+                return "review.wrong"
+        elif target.id in hits or (bare and bare != x["value"].strip()
+                                  and any(i == target.id for i, *_ in candidates(tree, bare))):
+            return "review.wrong"
+        if not x["value"].strip() or x["date"] or x["place"]:
+            return "review.fields"
+    elif parent:
+        return "review.wrong"
+    if outcome(row) != "found":
+        return "review.manual" if outcome(row) == "manual" else "review.proof"
+    return ""
 
 
 def preview(p, indices):
@@ -369,10 +397,8 @@ def preview(p, indices):
         n = person(tree, target)
         from .relations import Families
 
-        require(
-            not duplicate(tree, Families(tree), row),
-            "Relationship or fact already recorded",
-        )
+        block = review_block(tree, Families(tree), row)
+        require(not block, block)
         require(n.val("NAME") == row["anchor"], reference('message.person_changed_review_again'))
         if k in kinds[:6]:
             require(
@@ -380,7 +406,8 @@ def preview(p, indices):
                 "Submit dates as separate events",
             )
             hits = candidates(tree, v)
-            if hits:
+            parent = row.get("parent_id")
+            if hits and not parent:
                 warnings.append(t("ai.duplicate") + str(hits))
             slot = row.get("slot", "")
             if k in ("child", "spouse"):
@@ -406,10 +433,11 @@ def preview(p, indices):
                     "Check existing role",
                 )
             tree, newid = propose(
-                stage, "" if k == "person" else k, target, family, [{}], slot or "HUSB"
+                stage, "" if k == "person" else k, target, family, [parent or {}], slot or "HUSB"
             )
             dest = tree.find(newid)
-            dest.add("NAME", v)
+            if not parent:
+                dest.add("NAME", v)
         elif k in ("NAME", "OCCU"):
             require(
                 v

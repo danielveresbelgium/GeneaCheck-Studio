@@ -65,6 +65,7 @@ def parse(argv):
         if sum(arg.split("=", 1)[0] == flag for arg in argv) > 1:
             raise Usage()
     global_args = Parser(add_help=False)
+    global_args.add_argument("--local-full", action="store_true")
     global_args.add_argument("--project", metavar="FILE.gcs")
     global_args.add_argument("--lang", choices=("en", "nl"), default="en")
     global_args.add_argument("--format", choices=("text", "json"), default="text")
@@ -199,18 +200,42 @@ def read_submission(file):
 
 
 def dispatch(c, a):
+    from app.agent import View
+    if a.group not in (*TAGS, "validate", "discovery", "research"):
+        return query(c, a, None)
+    if a.local_full and a.group == "research":
+        raise Usage()
+    view = View(c, living=a.local_full)
+    return view.redact(query(c, a, view))
+
+
+def query(c, a, view):
     g, v = a.group, a.verb
     x = getattr(a, "id", None) or ""
     if g == "project":
         if v == "integrity":
             return {"valid": c.integrity()}
         info = c.project()
+        policy = api.privacy.load()
+        info.update(privacy_mode=policy.mode, age_threshold=policy.age)
         if v == "stats":
             return info["statistics"]
         if v == "revision":
             return dict(revision=info["revision"])
         return info
     if g in TAGS:
+        def visible(n):
+            if view.living:
+                return True
+            n = view.tree.find(n.id)
+            if not n:
+                return False
+            if n.tag == "INDI":
+                return view.allowed(n)
+            if n.tag == "SOUR":
+                return view.source_allowed(n.id)
+            return any(view.members(n))
+
         if v in ("search", "list"):
             filters = {
                 k: getattr(a, k)
@@ -222,10 +247,21 @@ def dispatch(c, a):
                 TAGS[g],
                 a.offset,
                 a.limit,
+                visible=visible,
                 xref=x,
                 fuzzy=getattr(a, "fuzzy", 0),
                 **filters,
             )
+        if not view.living:
+            n = view.tree.find(x)
+            if not n or not visible(n):
+                raise ValueError("unavailable")
+            if v == "duplicates":
+                return [d for d in c.duplicates(x) if all(map(view.entity_allowed, d["ids"]))]
+            if v == "citations":
+                return [r for r in c.citations(x) if view.entity_allowed(r["owner"])]
+            if v in ROLES or v == "relatives":
+                return list(view.relatives(view.find(x), ROLES.get(v, ""), getattr(a, "depth", 1), a.offset + a.limit))
         if v == "show":
             return c.get(x, TAGS[g])
         if v == "events":
@@ -246,18 +282,19 @@ def dispatch(c, a):
                     entities=d["ids"],
                     params=dict(score=d["score"]),
                 )
-                for d in c.duplicates(x)
+                for d in c.duplicates(x) if view.living or all(map(view.entity_allowed, d["ids"]))
             ]
         if x:
             c.get(x, TAGS[v])
-        return c.validate(x)
+        return [r for r in c.validate(x) if view.living or all(map(view.entity_allowed, r["entities"]))]
     if g == "research":
+        if x and v != "submit":
+            if not view.allowed(view.tree.find(x)):
+                raise ValueError('unavailable')
         if v == "submit":
             return c.submit(read_submission(a.file), dry_run=a.dry_run, unique=True)
         if v == "context":
-            from app.agent import View
-
-            return c.scoped(x, a.objective) | View(c).context(x, a.depth, 12)
+            return c.scoped(x, a.objective) | view.context(x, a.depth, 12)
         if v == "missing":
             return c.context(x)["missing"]
         history = c.history(x)
@@ -266,8 +303,11 @@ def dispatch(c, a):
         return sorted({r["objective"] for r in history if r["objective"]})
     if g == "discovery":
         if v == "list":
-            return c.discovery_index(a.target, a.status, a.objective, a.outcome, a.date)
+            return [r for r in c.discovery_index(a.target, a.status, a.objective, a.outcome, a.date)
+                    if view.living or view.allowed(view.tree.find(r["target"]))]
         row = c.discovery(x)
+        if not view.living:
+            view.find(row["target"])
         if v == "show":
             return row
         if v == "preview":
@@ -431,3 +471,4 @@ if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     sys.exit(main())
+

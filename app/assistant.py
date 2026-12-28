@@ -335,7 +335,10 @@ def launch(w, target="", doc=None):
     depth.setEnabled(False)
     scope.currentIndexChanged.connect(lambda i: depth.setEnabled(i == 4))
     bar.addWidget(depth)
+    from . import privacy
+    policy = privacy.load()
     living = QCheckBox(t('assistant.include_possibly_living_people'))
+    living.setEnabled(policy.mode == 'unrestricted')
     notes = QCheckBox(t('assistant.include_personal_notes'))
     remote = QCheckBox(t('assistant.allow_remote_processing'))
     for c in (living, notes, remote):
@@ -664,8 +667,9 @@ def launch(w, target="", doc=None):
                 p,
                 target,
                 depth.value() if depth.isEnabled() else scope.currentIndex(),
-                living.isChecked(),
+                living.isChecked() and policy.mode == 'unrestricted',
                 notes.isChecked(),
+                policy=privacy.Policy('historical' if policy.mode != 'strict' else 'strict', policy.age),
             ),
             evidence=e["text"],
             classification=e["class"],
@@ -833,10 +837,39 @@ def workspace(w, d, b, modal=False):
             layout = form.itemAt(0).layout()
             layout.replaceWidget(old, family)
             kind = item["claim"]["kind"]
+            if kind in ("mother", "father"):
+                from .graph import selectPerson
+                from .forms import chosen
+
+                form.addWidget(QLabel(t("review.who")))
+                child = selectPerson(form, view.tree, item["target"])
+                child.setObjectName("reviewChild")
+                child.setEnabled(status == "Pending")
+                parent = QComboBox()
+                parent.setObjectName("reviewParent")
+                parent.setPlaceholderText(t("forms.select_a_person"))
+                layout.addRow(t("review.parent"), parent)
+
+                def matches(value):
+                    previous = parent.currentData() if parent.count() else item.get("parent_id")
+                    parent.clear()
+                    parent.addItem(t("review.new"), "")
+                    for ident, label, birth in r.candidates(view.tree, value):
+                        parent.addItem(f"{label} · {birth} · {ident}", ident)
+                    # Require an explicit choice when a matching person exists.
+                    parent.setCurrentIndex(parent.findData(previous) if previous
+                                           else (0 if parent.count() == 1 else -1))
+
+                matches(item["claim"]["value"])
+                fields.controls["value"].textChanged.connect(matches)
+                child.currentIndexChanged.connect(lambda: family.setEnabled(
+                    child.currentData() == item["target"]))
             layout.setRowVisible(family, kind in r.kinds[1:6])
             layout.setRowVisible(slot, kind in ("child", "spouse"))
             fields.controls["verification"].setObjectName("verification")
             old.hide()
+            for field in ("date", "place", "value", "identity"):
+                fields.controls[field].setObjectName("review_" + field)
             fields.read["family"] = family.currentData
             accept = primary(box, 'assistant.confirm_review', modal.accept)
             if status == "Accepted":
@@ -854,15 +887,24 @@ def workspace(w, d, b, modal=False):
             for k in ("family", "slot", "verification"):
                 item[k] = v.pop(k)
             item["claim"].update(v)
+            r.validate(item["claim"], item["evidence"])
+            if kind in ("mother", "father"):
+                target_id = chosen(child)
+                r.require(target_id, "forms.select_a_search_result_first")
+                r.require(parent.currentIndex() >= 0, "review.wrong")
+                if target_id != item["target"]:
+                    item.setdefault("original_target", item["target"])
+                    item.update(target=target_id, family="", verification="")
+                item["parent_id"] = parent.currentData()
             item["anchor"] = r.person(Tree(p), item["target"]).val("NAME")
             if status == "Accepted":
+                block = r.review_block(view.tree, view.families, item)
                 r.require(
-                    r.grade(item).startswith("Supported")
+                    not block
                     and item["verification"].strip()
-                    and not r.duplicate(view.tree, view.families, item)
                     and (kind != "sibling" or item["family"])
                     and (kind not in ("spouse", "child") or item["slot"]),
-                    "Insufficient evidence or verification",
+                    block or "review.confirm",
                 )
         item["status"] = status
         r.review(p, rows)

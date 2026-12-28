@@ -19,7 +19,7 @@ A page contains items and next_offset. Start at offset 0 and use the returned of
 | research_context | Get events, family, gaps, findings, history and possible date conflicts for person ID. Limit per group. No archive access. Required: id. Optional: objective, depth, limit. | base |
 | discovery_list | List discovery IDs, outcome, grade and review/import state. Filter by person ID. Legacy IDs revision-local. Required: none. Optional: id, offset, limit. | base |
 | source_search | Find catalog IDs by title substring. No documents. Required: query. Optional: offset, limit. | --reports |
-| source_get | Read title, metadata, availability and visible citations. Required id. Optional offset, limit, detail. Free text requires --living. | --reports |
+| source_get | Read title, metadata, availability and visible citations. Required id. Optional offset, limit, detail. Free text requires unrestricted mode. | --reports |
 | project_possible_duplicates | Compare name leads and flag ancestor merges. | base |
 | project_date_conflicts | Check event intervals and uncertainty. | base |
 | project_relationship_audit | Audit family pointers, ancestry cycles and parental ages. | base |
@@ -36,4 +36,4 @@ Name search folds accents, case and Unicode, checks NAME forms, nicknames and li
 [Filters, coverage, examples and Unsloth setup](onderzoek-102.md).
 
 
-Version 1.0.2 adds baptism_years (0–100 calendar years, default 1), aggregate exclusion reasons, visible ancestry paths, lifespan comparisons and given_name/surname gaps. See [examples](onderzoek-102.md).
+Version 1.0.3 adds baptism_years (0–100 calendar years, default 1), aggregate exclusion reasons, visible ancestry paths, lifespan comparisons and given_name/surname gaps. See [examples](onderzoek-102.md).

@@ -8,7 +8,7 @@ from uuid import uuid4
 from copy import deepcopy, copy
 from contextlib import contextmanager
 from .locking import lease, Locked
-from itertools import islice
+
 import json, difflib, sqlite3
 from . import archive, backups, expansion, research, i18n
 from .tree import Tree
@@ -16,7 +16,7 @@ from .labels import titles
 from .contracts import Finding, Record, Relationship, Result, error
 from .project import Project
 from .relations import Families
-from .ordering import aliases, fold, person
+from .ordering import historical, fold, person
 from .core import parse, decode, version
 
 VERSION = 1
@@ -101,7 +101,22 @@ def reviewed_import(p, indices, plan):
         research.commit(p, indices, plan, True, True)
 
 
+from . import privacy
+
+
+def privacy_review(project, policy=None):
+    policy = policy or privacy.load()
+    tree = Tree(project)
+    for n in tree.kind("INDI"):
+        if tree.find(n.id) != n or not policy.allows(n):
+            yield n.id, n.val("NAME"), ("ambiguous" if tree.find(n.id) != n else policy.classify(n))
+
+
+
 class Core:
+    def privacy_review(self, policy=None):
+        return privacy_review(self._p, policy)
+
     def __init__(
         self,
         path: Path,
@@ -280,30 +295,17 @@ class Core:
         death="",
         birthplace="",
         fuzzy=0,
+        visible=None,
     ) -> list[Record]:
         self._need({"INDI": "person", "FAM": "family", "SOUR": "source"}[tag])
         require(0 <= offset and 0 < limit <= 500 and 0 <= fuzzy <= 1)
-        from .ordering import historical
-
         rows = Tree(self._p).kind(tag)
-
-        def key(n):
-            return (person(n) if tag == "INDI" else fold(n.val("TITL")), n.id)
-
-        def values(n):
-            return aliases(n) if tag == "INDI" else [n.val("TITL")]
 
         def match(n):
             return (
-                (not xref or n.id == xref)
-                and (
-                    not text
-                    or (
-                        historical(n, text, fuzzy)
-                        if tag == "INDI"
-                        else any(fold(text) in fold(a) for a in values(n))
-                    )
-                )
+                (visible is None or visible(n))
+                and (not xref or n.id == xref)
+                and (tag == "INDI" or not text or fold(text) in fold(n.val("TITL")))
                 and all(
                     not term
                     or any(fold(term) in fold(e.val(field)) for e in n.all(event))
@@ -315,13 +317,26 @@ class Core:
                 )
             )
 
-        return [
-            node(n)
-            | ({"match": historical(n, text, fuzzy)} if text and tag == "INDI" else {})
-            for n in islice(
-                iter(sorted(filter(match, rows), key=key)), offset, offset + limit
-            )
-        ]
+        candidates = filter(match, rows)
+        if text and tag == "INDI":
+            ranked = self.search_names(candidates, text, fuzzy)
+            return [node(n) | {"match": hit} for n, hit in ranked[offset:offset + limit]]
+        key = person if tag == "INDI" else lambda n: fold(n.val("TITL"))
+        ordered = sorted(candidates, key=lambda n: (key(n), n.id))
+        return [node(n) for n in ordered[offset:offset + limit]]
+
+    @staticmethod
+    def search_names(people, query, fuzzy=0):
+        """Rank an already visibility-filtered collection before pagination."""
+        require(0 <= fuzzy <= 1)
+        hits = [(n, h) for n in people if (h := historical(n, query, fuzzy))]
+        return sorted(hits, key=lambda pair: (
+            Core.name_rank(pair[1]), person(pair[0]), pair[0].id
+        ))
+
+    @staticmethod
+    def name_rank(hit):
+        return (hit["reason"] == "fuzzy", -hit["score"])
 
     def events(self, xref):
         from .labels import events
@@ -439,7 +454,7 @@ class Core:
     def context(self, xref: str, depth: int = 0) -> Data:
         self._need("research", "person", "family", "source")
         require(0 <= depth <= 2)
-        recorded = research.context(self._p, xref, depth)
+        recorded = research.context(self._p, xref, depth, policy=privacy.load())
         for row in recorded:
             row["checks"] = [
                 i18n.aliases.get(m, titles.get(m, "core.finding"))
@@ -604,7 +619,7 @@ class Core:
                 and (r["claim"]["kind"] not in ("spouse", "child") or slot)
             )
             tree = Tree(p)
-            require(not research.duplicate(tree, Families(tree), r))
+            require(not research.review_block(tree, Families(tree), r))
         r.update(status=status, verification=verification, slot=slot, family=family)
         with operation(p, self._origin, "review", [r["target"]], True) as result:
             research.review(p, rows)

@@ -1,6 +1,5 @@
 # 0.8.0 audit and implementation sequence
 
-Local distribution without .git. Full sibling snapshot D:\GeneaCheck-pre090-20261222214711 verified by Robocopy comparison.
 
 Window reads revision SQL and owns dialogs, scheduling and editing. Project already serves as SQLite repository and transaction manager. Original bytes, parsed records and revision text have distinct roles. Tree and expansion build detached person and family changes. Families resolves links. check, matching and merge handle findings, candidate scoring and conflict plans. archive owns SOUR, citation addresses, research and managed documents. assistant handles providers and review while research owns bounded context, evidence validation and controlled imports. Results reads revision marks. publish uses filtered publication. i18n separates legacy labels and external packs.
 

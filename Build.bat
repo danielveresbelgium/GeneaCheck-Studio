@@ -15,8 +15,8 @@ if errorlevel 1 (
     uv pip install --python .venv\Scripts\python.exe pyinstaller==6.22.3 || exit /b 1
   )
 )
-"%GC_PYTHON%" -m PyInstaller --noconfirm --distpath dist\1.0.2 --log-level WARN GeneaCheck.spec || exit /b 1
-set "OUT=dist\1.0.2\GeneaCheck"
+"%GC_PYTHON%" -m PyInstaller --noconfirm --distpath dist\1.0.3 --log-level WARN GeneaCheck.spec || exit /b 1
+set "OUT=dist\1.0.3\GeneaCheck"
 xcopy /I /Y locales\*.json "%OUT%\locales\" || exit /b 1
 xcopy /I /Y assets\geneacheck.png "%OUT%\assets\"
 xcopy /I /Y docs\core-api\*.md "%OUT%\docs\core-api\" || exit /b 1

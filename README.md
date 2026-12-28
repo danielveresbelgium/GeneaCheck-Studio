@@ -1,10 +1,14 @@
 <p align="center"><img src="assets/geneacheck.png" width="104" alt="GeneaCheck Studio tree and checkmark"></p>
 
-Studio 1.0.2 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
+Studio 1.0.3 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
 
-[Download 1.0.2](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.2) · [Unsloth Desktop setup](USER_GUIDE.md#install-and-connect-to-unsloth-desktop)
+[Download 1.0.3](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.3) · [Unsloth Desktop setup](USER_GUIDE.md#install-and-connect-to-unsloth-desktop)
+
+## Changes in 1.0.3
+
+Review the new **Privacy & Research** settings before connecting MCP. Choose strict, historical or unrestricted access and check excluded people locally. Name search now ranks variants and parent review can link an existing person. See [release notes](RELEASE_NOTES.md) and [MCP privacy](docs/mcp/privacy.md).
 
 ## Changes in 1.0.2
 
@@ -37,7 +41,7 @@ In this task the QA build used 15.2% less context than 1.0.1 and produced a more
 * The English and Dutch Advanced GEDCOM Editor shows named links, field descriptions and raw lines. It validates changes and updates reciprocal family links. Use Undo and Redo in Studio after saving.
 
 
-**1.0.2 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
+**1.0.3 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
 
 [Quick start](QUICKSTART.md) · [Snel aan de slag](QUICKSTART-NL.md) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
 
@@ -59,8 +63,8 @@ Screenshots show fictional records with deliberate errors. To investigate a dupl
 
 ## Install on Windows 11 x64
 
-1. Obtain the 1.0.2 Windows ZIP and its matching SHA-256 sidecar. A clean Windows machine still needs verification.
-2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-1.0.2-Windows-x64.zip -Algorithm SHA256` and compare every character. These files are unsigned. SmartScreen may warn you. Stop if uncertain and leave protection enabled.
+1. Obtain the 1.0.3 Windows ZIP and its matching SHA-256 sidecar. A clean Windows machine still needs verification.
+2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-1.0.3-Windows-x64.zip -Algorithm SHA256` and compare every character. These files are unsigned. SmartScreen may warn you. Stop if uncertain and leave protection enabled.
 3. Extract the entire archive to a writable folder. Open **GeneaCheck.exe** inside the GeneaCheck folder. Keep the adjacent **_internal** folder intact. For a desktop shortcut, create it from that executable to inherit the icon.
 
 Tested on Windows 11 x64 with standard Windows fonts. No separate Python installation, GPU, login or internet connection is required for core use. Allow space for project revisions, backups and any managed documents. The executable is unsigned.
@@ -110,7 +114,7 @@ Deleting research results preserves imported facts and citations. Undo restores 
 
 ## Build from source
 
-Extract GeneaCheck-Studio-1.0.2-Source.zip separately. Follow [source preparation](SOURCE-ACCESS.md) including the SQLite replacement and patched OpenSSL environment before running Build.bat.
+Extract GeneaCheck-Studio-1.0.3-Source.zip separately. Follow [source preparation](SOURCE-ACCESS.md) including the SQLite replacement and patched OpenSSL environment before running Build.bat.
 
 Run `.\.venv\Scripts\python.exe make_icon.py` to regenerate the PNG and ICO from the SVG. Build.bat produces the runtime directory. Include the guides, licence and notices when redistributing it.
 

@@ -1,10 +1,18 @@
 # Disclosure choices
 
-Treat tool output as a disclosure to the client and any model, logs or plugins it uses. A cloud client can send personal data to its provider. Obtain permission and check retention before connecting. For sensitive work use an offline client and a minimized copy. The server itself sends no network requests.
+## Privacy and research
 
-By default people need a death or burial marked Y, dated or located. This is a conservative heuristic with imperfect data. Project counts include hidden records. Visible people may reveal names, event dates and places, family links and citation identifiers. No document collection, private notes, original GEDCOM, settings, file paths or reviewer verification text are returned as such. Arbitrary content in normal data fields may still identify others. Treat IDs as sensitive too.
+Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
 
---living overrides the life-status filter. --reports grants free-text access even when --living is absent. Reports, source titles, excerpts and pages can name living people. There is no reliable automatic redaction inside prose. Keep both switches off unless the project has been screened. Submitted material persists in project history and may enter backups. Never include a key, credential or private URL.
+* **Strict privacy** (`strict`) requires recorded death or qualifying burial evidence. Check empty DEAT tags, which count as death unless contradicted by DEAT N.
+* **Historical research** (`historical`) also admits presumed deaths. The latest possible birth, baptism or christening must be at least 120 years ago by default (adjustable from 1 to 999). For a year alone, count from December 31. Unknown and potentially living people stay hidden.
+* **Unrestricted local research** (`unrestricted`) includes living and unknown people. An MCP host can forward results to cloud services. Use only with permission and a trusted client.
+
+First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Pin `--privacy strict` for sensitive projects and remove legacy `--living`, which always wins. Review free text separately because partial names and indirect clues can remain.
+
+The shared Core policy classifies people as deceased, presumed deceased, potentially living or unknown. Studio shows ambiguous IDs and exclusions locally. Filtered queries limit family members, citations, sources, validation results, discoveries and research context. Matching hidden names and IDs are masked in returned text. This is a safeguard, not guaranteed anonymization. Report exports retain separate masking controls and use strict classification when research is unrestricted.
+
+MCP accepts `--privacy strict`, `--privacy historical` or `--privacy unrestricted` for one process. With no override it reads the saved profile at startup. The legacy `--living` switch remains equivalent to unrestricted access even alongside an explicit mode. Report and submission permissions remain independent. CLI project info exposes the policy. The CLI accepts `--local-full` for local inspection outside the research command group.
 
 
-With reports enabled and living people filtered, source lookup requires a citation on a visible individual. Unlinked and family-only sources are withheld. Shared titles may still contain private text.
+Only enable `--reports` after screening free text. Treat client logs and saved submissions as sensitive. The local exclusion list is unavailable through MCP.

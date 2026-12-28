@@ -1,4 +1,13 @@
-# GeneaCheck Studio 1.0.2 · Local MCP
+# GeneaCheck Studio 1.0.3 · Local MCP
+
+Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
+
+* **Strict privacy** (`strict`) requires recorded death or qualifying burial evidence. Check empty DEAT tags, which count as death unless contradicted by DEAT N.
+* **Historical research** (`historical`) also admits presumed deaths. The latest possible birth, baptism or christening must be at least 120 years ago by default (adjustable from 1 to 999). For a year alone, count from December 31. Unknown and potentially living people stay hidden.
+* **Unrestricted local research** (`unrestricted`) includes living and unknown people. An MCP host can forward results to cloud services. Use only with permission and a trusted client.
+
+First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Pin `--privacy strict` for sensitive projects and remove legacy `--living`, which always wins. Review free text separately because partial names and indirect clues can remain.
+
 Use a compatible desktop client to ask focused questions about one project. Studio retains the decision to accept or import a discovery. Start with a synthetic project.
 
 1. [Install](installation.md) and [choose permissions](configuration.md).

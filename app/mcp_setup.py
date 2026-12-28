@@ -40,6 +40,10 @@ class Setup(QDialog):
         client.addItems(["Codex","Claude Desktop"])
         box.addWidget(client)
         options = [QCheckBox(t(key)) for key in ("setup.submit","setup.living","setup.reports")]
+        from .privacy_ui import warning
+        notice = QLabel(warning())
+        notice.setWordWrap(True)
+        box.addWidget(notice)
         for option in options:
             box.addWidget(option)
         output = QPlainTextEdit(readOnly=True)

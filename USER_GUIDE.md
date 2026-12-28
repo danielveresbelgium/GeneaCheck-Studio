@@ -1,8 +1,17 @@
-## Studio 1.0.2
+## Studio 1.0.3
+
+Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
+
+* **Strict privacy** (`strict`) requires recorded death or qualifying burial evidence. Check empty DEAT tags, which count as death unless contradicted by DEAT N.
+* **Historical research** (`historical`) also admits presumed deaths. The latest possible birth, baptism or christening must be at least 120 years ago by default (adjustable from 1 to 999). For a year alone, count from December 31. Unknown and potentially living people stay hidden.
+* **Unrestricted local research** (`unrestricted`) includes living and unknown people. An MCP host can forward results to cloud services. Use only with permission and a trusted client.
+
+First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Pin `--privacy strict` for sensitive projects and remove legacy `--living`, which always wins. Review free text separately because partial names and indirect clues can remain.
+
 
 Tree Actions opens at the cursor. Deleting a person now requires an independent record. Inspect the reported IDs and roles in the GEDCOM editor. Review and explicitly detach relationships only when intended. Check research references and use Undo or Redo after confirmation. See [MCP tools](docs/mcp/tools.md).
 
-# GeneaCheck Studio 1.0.2
+# GeneaCheck Studio 1.0.3
 
 ## External research
 
@@ -162,7 +171,7 @@ In Unsloth Desktop's MCP settings, add a local stdio server named GeneaCheck. Fo
 "C:\Apps\GeneaCheck\geneacheck-mcp.exe" --project "C:\Research\Sample.gcs" --reports
 ~~~
 
-For separate fields use the executable as Command and three arguments (`--project`, the absolute project path and optional `--reports`). Replace both paths. Only enable local commands on a trusted local instance whose owner allows stdio. The tested backend checks `UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1`. Leave `--submit` and `--living` off for filtered read-only research.
+For separate fields use the executable as Command and three arguments (`--project`, the absolute project path and optional `--reports`). Replace both paths. Only enable local commands on a trusted local instance whose owner allows stdio. The tested backend checks `UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1`. Use `--privacy strict` without `--submit` or `--living` for strict read-only research.
 
 Save, reconnect, refresh the tool list and enable tools for the chat. Run `project_info` to check revision and rights. Expect 17 tools by default or 21 with reports. Verify that `project_date_conflicts` accepts `baptism_years`. For project_locked, close the other writer. Keep the previous folder and a project backup for rollback.
 ## Research across a project

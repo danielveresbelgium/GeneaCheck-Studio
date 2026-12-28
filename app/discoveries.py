@@ -336,8 +336,9 @@ def report(tree, families, item):
     section("discoveries.proposed_changes")
     if item["status"] == "Imported":
         line("discoveries.imported", summary(item))
-    elif result == "found" and n and not r.duplicate(tree, families, item):
+    elif result == "found" and n and not r.review_block(tree, families, item):
         line(
+            "review.linked" if item.get("parent_id") else
             "discoveries.new_person_and_relationship"
             if x["kind"] in r.kinds[1:6]
             else "discoveries.addition",
@@ -345,7 +346,7 @@ def report(tree, families, item):
         )
         line("discoveries.new_source_and_citation", source(e))
     else:
-        if n and result == "found":
+        if n and r.duplicate(tree, families, item):
             line("", t("discoveries.already_recorded"))
         line(
             "",
@@ -465,6 +466,9 @@ class Results(QWidget):
         a.itemSelectionChanged.connect(self.show_row)
         a.currentCellChanged.connect(self.show_row)
         self.buttons = {}
+        self.reason = QLabel()
+        self.reason.setWordWrap(True)
+        box.addWidget(self.reason)
         self.actions = row(box)
         self.deletions = row(box)
 
@@ -622,13 +626,21 @@ class Results(QWidget):
             )
 
         def valid(x):
-            return (
-                r.outcome(x) == "found"
-                and not r.duplicate(self.tree, self.families, x)
-                and bool(self.tree.find(x["target"]))
-            )
+            return not r.review_block(self.tree, self.families, x)
 
         editable = len(ids) == 1 and item["status"] != "Imported"
+        block = r.review_block(self.tree, self.families, item) if editable else "review.one"
+        why = t("review.blocked") + " — " + t(block) if block else t("review.preview")
+        if editable and block == "review.wrong" and (item["claim"]["date"] or item["claim"]["place"]):
+            why += " " + t("review.fields")
+        if editable and block != "review.manual" and r.outcome(item) == "manual":
+            why += " " + t("review.manual")
+        if editable and block == "review.proof":
+            why = t("message.insufficient_evidence_or_verification") + " — " + t(block)
+        self.reason.setText(why)
+        if "accept" in self.buttons:
+            self.buttons["accept"].setToolTip(why)
+            self.buttons["import"].setToolTip(t("review.preview"))
         for key, b in self.buttons.items():
             b.setEnabled(
                 bool(

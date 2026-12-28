@@ -1,5 +1,14 @@
 # First family in GeneaCheck Studio
 
+Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
+
+* **Strict privacy** (`strict`) requires recorded death or qualifying burial evidence. Check empty DEAT tags, which count as death unless contradicted by DEAT N.
+* **Historical research** (`historical`) also admits presumed deaths. The latest possible birth, baptism or christening must be at least 120 years ago by default (adjustable from 1 to 999). For a year alone, count from December 31. Unknown and potentially living people stay hidden.
+* **Unrestricted local research** (`unrestricted`) includes living and unknown people. An MCP host can forward results to cloud services. Use only with permission and a trusted client.
+
+First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Pin `--privacy strict` for sensitive projects and remove legacy `--living`, which always wins. Review free text separately because partial names and indirect clues can remain.
+
+
 1. Check the ZIP as described in [README](README.md), extract everything and start GeneaCheck.exe. Keep a separate copy of your original records.
 2. Choose New Project, give it a name and a local folder, then Add First Person. Or choose Open GEDCOM and save a new .gcs project. Practice with docs/cli/examples/family.ged.
 3. Select People or Families to correct names and dates. Use Family Tree to check parents. Under Sources record the archive reference and cite the fact. Keep linked documents in place.

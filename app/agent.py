@@ -1,22 +1,24 @@
 """Core v1 external research service. Only explicit projections cross this boundary."""
 
+from . import privacy
 from functools import cached_property
 from itertools import islice
 from pathlib import Path
 import time, os
 from .api import Core, DEFAULT, Tree, Families, external_submission, require, research
-from .ordering import historical, tokens, fold, parts
+from .ordering import tokens, fold, parts
 from .submission import Invalid, issue
 
 
-def visible(n, living):
-    return n and n.tag == "INDI" and (living or research.deceased(n))
+def visible(n, living, policy=None):
+    return n and n.tag == "INDI" and (living or (policy or privacy.load()).allows(n))
 
 
 class View:
-    def __init__(self, c, living=False, reports=False):
+    def __init__(self, c, living=False, reports=False, policy=None):
         self.c = c
-        self.living = living
+        self.policy = policy or privacy.effective(living)
+        self.living = self.policy.mode == 'unrestricted'
         self.reports = reports
         c._need("person", "family", "source", "research", "project")
 
@@ -29,13 +31,46 @@ class View:
         return Families(self.tree)
 
     def allowed(self, n):
-        return visible(n, self.living) and self.tree.find(n.id) == n
+        return visible(n, self.living, self.policy) and self.tree.find(n.id) == n
 
     def find(self, x, tag="INDI"):
         n = self.tree.find(x)
         if not n or n.tag != tag or tag == "INDI" and not self.allowed(n):
             raise KeyError()
         return n
+
+    def entity_allowed(self, ident):
+        n = self.tree.find(ident)
+        if n and n.tag == "FAM":
+            members = self.graph.members[n]
+            return bool(members) and all(self.allowed(p) for p, _ in members)
+        return self.allowed(n)
+
+    def redact(self, data):
+        if self.living:
+            return data
+        import re
+        terms = set()
+        for n in self.tree.kind("INDI"):
+            if not self.allowed(n):
+                if n.id:
+                    terms.add(n.id)
+                for name in n.all("NAME"):
+                    raw = name.value.strip()
+                    terms.update([raw, raw.replace("/", "").strip()])
+        terms.discard("")
+        if not terms:
+            return data
+        pattern = re.compile("|".join(map(re.escape, sorted(terms, key=len, reverse=True))), re.I)
+        def clean(v):
+            if isinstance(v, str):
+                return pattern.sub("[…]", v)
+            if isinstance(v, dict):
+                return {k: clean(item) for k, item in v.items()}
+            if isinstance(v, (list, tuple)):
+                return [clean(item) for item in v]
+            return v
+        return clean(data)
 
     def person(self, n):
         return dict(
@@ -139,6 +174,11 @@ class View:
                 yield h
 
     @cached_property
+    def withheld_sources(self):
+        return {r.value for n in self.tree.kind("INDI") if not self.allowed(n)
+                for r in n.walk() if r.tag == "SOUR"}
+
+    @cached_property
     def visible_sources(self):
         # A report grant alone must not reveal hidden people's source titles.
         return {entry["source"] for n in self.tree.kind("INDI")
@@ -151,7 +191,7 @@ class View:
         from .archive import addresses
 
         for k, r in addresses(n):
-            if r.tag == "SOUR" and (s := self.tree.find(r.value)) and s.tag == "SOUR":
+            if r.tag == "SOUR" and (self.living or r.value not in self.withheld_sources) and (s := self.tree.find(r.value)) and s.tag == "SOUR":
                 yield dict(
                     source=s.id,
                     address=k,
@@ -205,7 +245,7 @@ class View:
             missing=[k for k in ("BIRT", "DEAT") if not n.get(k)]
             + (
                 []
-                if any(k == "parent" for _, k, _ in self.graph.relatives(n))
+                if any(k == "parent" and self.allowed(m) for m, k, _ in self.graph.relatives(n))
                 else ["parent"]
             ),
         )
@@ -238,8 +278,7 @@ class View:
         if name == "person_search":
             return page(
                 dict(id=n.id, name=n.val("NAME")[:250], match=h)
-                for n in self.tree.kind("INDI")
-                if self.allowed(n) and (h := historical(n, query, fuzzy))
+                for n, h in self.c.search_names(filter(self.allowed, self.tree.kind("INDI")), query, fuzzy)
             )
         if name == "family_search":
             self.find(id)
@@ -280,8 +319,7 @@ class View:
         if name == "validate_project":
 
             def valid(f):
-                n = self.tree.find(f["entities"][0])
-                return self.allowed(n) or n and n.tag == "FAM" and any(self.members(n))
+                return all(self.entity_allowed(i) for i in f["entities"])
 
             return page({**f, "params": {}} for f in self.c.validate(id) if valid(f))
         n = self.find(id)
@@ -299,7 +337,8 @@ class View:
 
 
 class AgentService:
-    def __init__(self, path: Path, submit=False, living=False, reports=False):
+    def __init__(self, path: Path, submit=False, living=False, reports=False, mode=None):
+        policy = privacy.effective(living, mode)
         if (
             not path.is_absolute()
             or path.suffix.lower() != ".gcs"
@@ -335,7 +374,8 @@ class AgentService:
                 path.name == "snapshot.gcs" and (path.parent / "info.json").is_file()
             )
         )
-        self.living = living
+        self.policy = policy
+        self.living = self.policy.mode == 'unrestricted'
         self.reports = reports
         self.open(False).close()
 
@@ -366,7 +406,7 @@ class AgentService:
         )
         start = time.perf_counter()
         with self.open(write) as c:
-            view = View(c, self.living, self.reports)
+            view = View(c, self.living, self.reports, self.policy)
             if data:
                 try:
                     view.find(data.target)
@@ -388,6 +428,7 @@ class AgentService:
                     submit_enabled=self.submit,
                     writable=self.submit and os.access(self.path, os.W_OK),
                     include_living=self.living,
+                    privacy_mode=self.policy.mode, age_threshold=self.policy.age,
                     reports=self.reports,
                 )
             else:
@@ -396,7 +437,7 @@ class AgentService:
             lease_start = c._lease_start
         return dict(
             ok=True,
-            data=result,
+            data=result if name == "project_info" else view.redact(result),
             revision=revision,
             lease_upper_ms=round((time.perf_counter() - lease_start) * 1000, 2),
             access_ms=round((time.perf_counter() - start) * 1000, 2),

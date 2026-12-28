@@ -8,7 +8,7 @@ from app.locking import lease, Locked
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "docs/cli/examples"
 SAMPLE = (EXAMPLES / "discovery.json").read_bytes()
-EXE = Path(os.environ.get("TEST_BIN", ROOT / "dist/1.0.2/GeneaCheck")) / "geneacheck-cli.exe"
+EXE = Path(os.environ.get("TEST_BIN", ROOT / "dist/1.0.3/GeneaCheck")) / "geneacheck-cli.exe"
 
 
 class Console(unittest.TestCase):
@@ -100,7 +100,9 @@ class Console(unittest.TestCase):
             "research objectives @A@",
             "research history @A@",
         ):
-            self.call(*args.split())
+            self.call(*args.split(), *(["--local-full"] if "@B@" in args or "@S@" in args else []))
+        self.assertEqual(self.call("person", "search", "--id", "@Z@")["data"], [])
+        self.call("family", "parents", "@B@", code=6)
         r = self.call(
             "person",
             "search",
@@ -117,13 +119,14 @@ class Console(unittest.TestCase):
         self.assertEqual(r["page"]["count"], 1)
         self.assertIn("Zoë", str(r))
         self.assertEqual(
-            self.call("person", "search", "--id", "@Z@")["data"][0]["id"], "@Z@"
+            self.call("person", "search", "--id", "@Z@", "--local-full")["data"][0]["id"], "@Z@"
         )
         self.assertEqual(
-            self.call("family", "ancestors", "@B@", "--depth", "2")["data"][0]["id"],
+            self.call("family", "ancestors", "@B@", "--depth", "2", "--local-full")["data"][0]["id"],
             "@A@",
         )
-        self.assertEqual(self.call("source", "list")["data"][0]["id"], "@S@")
+        self.assertEqual(self.call("source", "list")["data"], [])
+        self.assertEqual(self.call("source", "list", "--local-full")["data"][0]["id"], "@S@")
         self.call("research", "context", "@B@", "--objective", "Parents", code=6)
 
     def test_input(self):
@@ -220,6 +223,7 @@ class Console(unittest.TestCase):
         from PySide6.QtCore import QTimer
         from PySide6.QtWidgets import QCheckBox, QLineEdit, QPushButton
 
+        self.assertEqual(self.call("person", "search", "Hart, Zoe")["data"][0]["id"], "@A@")
         self.assertEqual(self.call("person", "search", "Zoë")["data"][0]["id"], "@A@")
         self.assertFalse(self.call("family", "parents", "@A@")["data"])
         self.call("research", "missing", "@A@")

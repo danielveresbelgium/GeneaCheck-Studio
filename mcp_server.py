@@ -270,11 +270,13 @@ if __name__ == "__main__":
     logging.disable(logging.CRITICAL)
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--project", type=Path, required=True)
+    from app.privacy import MODES
+    parser.add_argument("--privacy", choices=MODES)
     for flag in ("submit", "living", "reports"):
         parser.add_argument("--" + flag, action="store_true")
     args = parser.parse_args()
     try:
-        service = AgentService(args.project, args.submit, args.living, args.reports)
+        service = AgentService(args.project, args.submit, args.living, args.reports, args.privacy)
     except Locked:
         sys.exit("project_locked")
     except Exception:

@@ -61,13 +61,8 @@ def combine(*s):
 
 
 def uncertain(r):
-    d = r.get("DEAT")
-    if not d or d.value.upper() == "N":
-        return True
-    when = span(d.val("DATE"))
-    if when:
-        return when[1] >= date.today()
-    return d.value.upper() != "Y" or bool(d.val("DATE"))
+    from .privacy import load
+    return not load().allows(r)
 
 
 def fullname(r):
@@ -141,7 +136,12 @@ class Publication:
         self.eventrows = []
         everyone = ordered(tree, "INDI")
         families = ordered(tree, "FAM")
-        self.uncertain = {r.i for r in everyone if uncertain(r) or protected(r)}
+        from .privacy import load
+        policy = load()
+        if policy.mode == 'unrestricted':
+            from .privacy import Policy
+            policy = Policy()
+        self.uncertain = {r.i for r in everyone if not policy.allows(r) or protected(r)}
         self.sensitive = {
             r.i
             for r in everyone

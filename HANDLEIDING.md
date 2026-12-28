@@ -1,10 +1,21 @@
-# 1.0.2 · Windows x64
+# 1.0.3 · Windows x64
+
+Open **Privacy en onderzoek** in de instellingen. Bekijk de uitgesloten personen en redenen lokaal, sla de keuze op en herstart MCP. Controleer in `project_info` de waarden `privacy_mode` en `age_threshold`. De keuze geldt voor alle projecten in het Windows-profiel en verandert de GEDCOM-gegevens niet.
+
+* **Strikte privacy** gebruikt geregistreerd overlijden of een onderbouwde begrafenis. Controleer lege DEAT-regels. Ook die tellen als overlijden, tenzij DEAT N dit tegenspreekt.
+* **Historisch onderzoek** toont ook vermoedelijk overleden personen. Zelfs de laatst mogelijke geboorte of doop moet de grens halen (standaard 120 jaar, instelbaar van 1 tot 999). Bij alleen een jaartal telt 31 december. Mogelijk levende personen en personen met onbekende status blijven verborgen.
+* **Onbeperkt lokaal onderzoek** toont ook levende personen. Een MCP-client kan gegevens doorsturen naar een clouddienst. Gebruik dit alleen met toestemming.
+
+Een leeg Studio-profiel begint in de historische modus. Bestaande profielen zonder keuze starten strikt. Bij onleesbare instellingen geldt de strikte modus. Gebruik voor gevoelige projecten `--privacy strict` en verwijder `--living`, want dat heeft altijd voorrang. Controleer vrije tekst afzonderlijk.
+
+Zoek ook op omgekeerde naamvolgorde, roepnamen en alternatieve schrijfwijzen. Controleer bij een voorgestelde ouder eerst het kind. Kies expliciet een bestaande ouder of een nieuwe persoon. Lees bij een geblokkeerde actie de reden naast het voorbeeld.
+
 
 Open GeneaCheck.exe in de uitgepakte map GeneaCheck. In de boom opent Acties het menu bij de muisaanwijzer. Controleer vóór verwijderen de naam en het GEDCOM-ID. Bij een blokkade geeft het venster het verwijzende record en veld aan. FAMC hoort bij een kind, FAMS bij een partner. Controleer HUSB, WIFE en CHIL aan de gezinskant. Beoordeel een ontbrekende tegenverwijzing eerst in de GEDCOM-editor. Ontkoppel een geldige relatie uitsluitend als u dat zelf wilt. Controleer ook onderzoek en documenten. Bevestig daarna opnieuw. Gebruik Ongedaan maken en Opnieuw voor de revisies.
 
 Zie [Unsloth en projectonderzoek](docs/mcp/onderzoek-102.md).
 
-# GeneaCheck Studio 1.0.2 · Extern onderzoek
+# GeneaCheck Studio 1.0.3 · Extern onderzoek
 
 Open een lokaal project en raadpleeg de [MCP-handleiding](docs/mcp/README.md). De standaardinstelling laat alleen lezen toe. Met --submit kan een vertrouwde toepassing een voorstel voorleggen. Sluit het project en open het opnieuw na een externe indiening. Selecteer een onderzoeksresultaat en scrol onder het overzicht naar de volledige samenvatting, alle geraadpleegde bronnen, transcripties, tegenstrijdigheden en vervolgstappen. Controleer zelf het origineel. Een afgerond onderzoek kan nog steeds onzeker bewijs opleveren. Alleen de gebruiker mag een voorstel aanvaarden en de import bevestigen. Met Onderzoeksrapport opslaan maakt u een UTF-8-tekstbestand. Bewaar dit vertrouwelijk.
 

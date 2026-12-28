@@ -12,7 +12,8 @@ The example waits for protocol input. In normal use let the host launch it. No s
 |---|---|
 | --project PATH | Required absolute local .gcs path. No UNC, links, alternate streams or parent traversal. |
 | --submit | Allow a pending proposal on a writable project. Omit for read-only access including dry runs. |
-| --living | Include people whose death or burial is uncertain. Omit by default. |
+| --privacy MODE | strict, historical or unrestricted. Defaults to the saved policy. |
+| --living | Legacy unrestricted access. Overrides --privacy and the profile. |
 | --reports | Allow free-text reports, objectives, source titles and citation pages. May disclose third parties. |
 
 Append each desired flag as its own argument after the path. Changing projects or permissions requires restarting with a new host configuration. Set generous startup and tool timeouts for large trees. Example generator:

@@ -1242,5 +1242,17 @@
   "edit.HEAD": "Kop",
   "edit.TRLR": "Bestandseinde",
   "edit.GIVN": "Voornamen",
-  "edit.SURN": "Achternaam"
+  "edit.SURN": "Achternaam",
+  "review.blocked": "Accepteren geblokkeerd",
+  "review.manual": "Controleer de akte en dien geverifieerd bewijs met een letterlijk citaat in.",
+  "review.fields": "Vul voor een ouder alleen de naam in. Wis datum en plaats via Voorstel bewerken.",
+  "review.proof": "Controleer het oorspronkelijke citaat, brontype, vindplaats, identiteit en conflicten. Hypothesen zijn niet importeerbaar.",
+  "review.who": "Onderzocht kind",
+  "review.parent": "Voorgestelde ouder",
+  "review.new": "Nieuwe persoon aanmaken bij import",
+  "review.linked": "Bestaande ouder koppelen",
+  "review.wrong": "Controleer kind en ouder via Voorstel bewerken. Kies verschillende personen en een overeenkomende oudernaam.",
+  "review.one": "Selecteer één nog niet geïmporteerd voorstel.",
+  "review.confirm": "Controleer de identiteit naast de naam, vul de bevestiging in en kies de vereiste familie of rol.",
+  "review.preview": "Accepteren legt de beoordeling vast. Voor het importvoorbeeld zijn geaccepteerde voorstellen nodig. Import vraagt apart akkoord."
 }

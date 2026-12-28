@@ -18,7 +18,7 @@ for size in [100, 10000]:
             pass
         for version in ("1.0.1", "1.0.2"):
             rpc.BIN = (
-                Path("D:/GeneaCheck-Studio")
+                Path(os.environ.get("GC_BUILD_ROOT", ".."))
                 / ("v101" if version == "1.0.1" else "v102")
                 / "dist"
                 / version

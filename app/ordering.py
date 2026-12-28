@@ -90,29 +90,63 @@ def tokens(value):
     return [_VARIANTS.get(x, x) for x in re.findall(r"\w+", fold(value))]
 
 
-def historical(n, query, fuzzy=0):
+def name_text(value):
+    return fold(value.replace("/", " ").replace(",", " "))
+
+
+def registered_names(n):
+    for entry in n.all("NAME"):
+        surname, given = parts(entry)
+        yield given + " " + surname
+        yield surname + " " + given
+        yield entry.value
+        for nick in entry.all("NICK"):
+            yield nick.value
+            yield nick.value + " " + surname
+        for tag in ("FONE", "ROMN", "TRAN"):
+            for variant in entry.all(tag):
+                yield variant.value
+    for alias in n.all("ALIA"):
+        if not alias.value.strip().startswith("@"):
+            yield alias.value
+
+
+def fuzzy_score(query, candidate):
+    """Allow one spelling error, requiring all other words to agree."""
+    from collections import Counter
     from difflib import SequenceMatcher
 
-    q = fold(query)
-    values = (
-        list(aliases(n))
-        + [a.value for a in n.all("ALIA") if not a.value.startswith("@")]
-        + [a.val("NICK") for a in n.all("NAME")]
-    )
-    if any(q == fold(v) for v in values):
-        return dict(reason="normalized", score=1)
-    if any(q in fold(v) for v in values):
-        return dict(reason="substring", score=0.95)
-    parts = tokens(query)
-    if not parts:
+    missing = Counter(query) - Counter(candidate)
+    if missing.total() != 1:
+        return 0
+    word = next(iter(missing))
+    if len(word) < 4 or len(word) > 128:
+        return 0
+    return max((
+        SequenceMatcher(None, word, other, autojunk=False).ratio()
+        for other in (Counter(candidate) - Counter(query))
+        if 4 <= len(other) <= 128 and abs(len(word) - len(other)) <= 2
+    ), default=0)
+
+
+def historical(n, query, fuzzy=0):
+    from collections import Counter
+
+    q = name_text(query)
+    if not q:
         return None
-    for v in values:
-        words = tokens(v)
-        if all(x in words for x in parts):
-            return dict(reason="historical tokens", score=0.88)
+    values = {name_text(v) for v in registered_names(n) if v}
+    words = sorted(q.split())
+    if q in values or any(words == sorted(v.split()) for v in values):
+        return dict(reason="normalized", score=1)
+    if any(q in v for v in values):
+        return dict(reason="substring", score=0.95)
+    wanted = Counter(tokens(q))
+    if not wanted:
+        return None
+    if any(wanted <= Counter(tokens(v)) for v in values):
+        return dict(reason="historical tokens", score=0.88)
     if fuzzy:
-        score = max(
-            (SequenceMatcher(None, q, fold(v)[:256]).ratio() for v in values), default=0
-        )
-        if score >= fuzzy:
+        score = max((fuzzy_score(words, v.split()) for v in values), default=0)
+        if score >= max(0.8, fuzzy):
             return dict(reason="fuzzy", score=round(score, 3))

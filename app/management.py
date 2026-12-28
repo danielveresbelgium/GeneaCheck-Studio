@@ -119,6 +119,10 @@ def scheduled(w):
 
 def settings(w, box):
     from .mcp_setup import Setup
+    from . import privacy_ui
+    privacy_button = QPushButton(privacy_ui.title().replace("&", "&&"))
+    privacy_button.clicked.connect(lambda: privacy_ui.Settings(w).exec())
+    box.addWidget(privacy_button)
     button(box, "setup.title", lambda: Setup(w).exec())
     g = QGroupBox(t("management.backups"))
     box.addWidget(g)

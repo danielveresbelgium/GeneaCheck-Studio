@@ -53,7 +53,7 @@ class Quality(unittest.TestCase):
 
     def test_visible_ancestry(self):
         self.make(
-            "0 @A@ INDI\n1 NAME Jan /Aal/\n1 DEAT\n2 DATE 1584\n0 @B@ INDI\n1 BURI\n2 PLAC Town\n0 @C@ INDI\n1 NAME Johannes /Aal/\n1 BIRT\n2 DATE 1575\n1 DEAT\n2 DATE 1636\n0 @H@ INDI\n1 NAME Secret /Aal/\n1 BIRT\n2 DATE 1450\n0 @L@ INDI\n1 DEAT\n0 @F@ FAM\n1 HUSB @A@\n1 WIFE @H@\n1 CHIL @B@\n0 @G@ FAM\n1 HUSB @B@\n1 CHIL @C@\n0 @K@ FAM\n1 HUSB @L@\n"
+            "0 @A@ INDI\n1 NAME Jan /Aal/\n1 DEAT\n2 DATE 1584\n0 @B@ INDI\n1 BURI\n2 PLAC Town\n0 @C@ INDI\n1 NAME Johannes /Aal/\n1 BIRT\n2 DATE 1575\n1 DEAT\n2 DATE 1636\n0 @H@ INDI\n1 NAME Secret /Aal/\n1 BIRT\n2 DATE 1450\n0 @L@ INDI\n1 DEAT N\n0 @F@ FAM\n1 HUSB @A@\n1 WIFE @H@\n1 CHIL @B@\n0 @G@ FAM\n1 HUSB @B@\n1 CHIL @C@\n0 @K@ FAM\n1 HUSB @L@\n"
         )
         for tool in AUDITS:
             r = self.service.call(tool, dict(detail=True))["data"]

@@ -1242,5 +1242,17 @@
   "edit.HEAD": "Header",
   "edit.TRLR": "End of file",
   "edit.GIVN": "Given names",
-  "edit.SURN": "Surname"
+  "edit.SURN": "Surname",
+  "review.blocked": "Accept unavailable",
+  "review.manual": "Check the original record and submit verified evidence with a literal excerpt.",
+  "review.fields": "For a parent enter only the name. Clear date and place in Edit proposal.",
+  "review.proof": "Check the original excerpt, source type, reference, identity and conflicts. Hypotheses cannot be imported.",
+  "review.who": "Child being researched",
+  "review.parent": "Proposed parent",
+  "review.new": "Create a new person on import",
+  "review.linked": "Link existing parent",
+  "review.wrong": "Check the child and parent in Edit proposal. They must be distinct and the parent name must match.",
+  "review.one": "Select one proposal that has not been imported.",
+  "review.confirm": "Verify identity beyond the name, enter corroboration and choose any required family or role.",
+  "review.preview": "Accept reviews the proposal. Preview imports requires accepted proposals and separate approval."
 }

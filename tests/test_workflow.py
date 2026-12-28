@@ -49,7 +49,7 @@ class Workflow(unittest.TestCase):
 
     def test_search_people_and_family(self):
         w = self.window(1)
-        for q in ("Thomas Bennett", "Bennett, Thomas", "Nell Bennett", "Bennett, Nell"):
+        for q in ("Thomas Bennett", "Bennett Thomas", "Thomas /Bennett/", "Bennett, Thomas", "Nell Bennett", "Bennett, Nell"):
             w.query.setText(q)
             self.assertEqual(len(w.rows), 1)
         w.nav.setCurrentRow(2)

@@ -1,36 +1,27 @@
-# GeneaCheck Studio 1.0.2
+# GeneaCheck Studio 1.0.3
 
-The family tree **Actions** button opens its menu at the cursor again. Before deleting a person, Studio identifies blocking family roles, research links and incoming GEDCOM references, including one-sided and nested links. Review the reported IDs before detaching anything. Confirmed deletions preserve Undo/Redo and the integrity of remaining records.
+Changes since 1.0.2 for Windows 11 x64. Before reconnecting an MCP client, review the profile and startup flags below.
 
-## Research across a project
+## Privacy and research
 
-* `project_possible_duplicates` compares names, life spans and visible relatives. Check ancestry paths and cycle warnings before considering a merge. The scan retains up to 32 recent people per name key and can miss pairs.
-* `project_date_conflicts` distinguishes impossible sequences from uncertain dates. A baptism more than one calendar year after the latest possible birth triggers a warning by default. Set `baptism_years` from 0 to 100 for the current call.
-* `project_relationship_audit` checks reciprocal links, family roles, cycles and parental ages.
-* `project_missing_data` separates missing given names from missing surnames. It distinguishes a record without a citation from an event without one. A citation alone does not establish accuracy.
-* With `--reports`, `source_get` retains ID and title and adds paginated citations, metadata and availability indicators. Extended text requires living-person access. Transcriptions may be clipped. The original document remains unopened.
+Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
 
-Check coverage, privacy exclusions and revision before interpreting counts. Hidden relatives can conceal a cycle. Follow next_offset until null and restart if the revision changes.
+* **Strict privacy** (`strict`) requires recorded death or qualifying burial evidence. Check empty DEAT tags, which count as death unless contradicted by DEAT N.
+* **Historical research** (`historical`) also admits presumed deaths. The latest possible birth, baptism or christening must be at least 120 years ago by default (adjustable from 1 to 999). For a year alone, count from December 31. Unknown and potentially living people stay hidden.
+* **Unrestricted local research** (`unrestricted`) includes living and unknown people. An MCP host can forward results to cloud services. Use only with permission and a trusted client.
 
-## Muse Glimmer 1.5 30B field test
+First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Pin `--privacy strict` for sensitive projects and remove legacy `--living`, which always wins. Review free text separately because partial names and indirect clues can remain.
 
-| Measurement | 1.0.1 | First 1.0.2 build | 1.0.2 QA |
-|---|---:|---:|---:|
-| Context used | 44.6k | 29.7k | 37.8k |
-| Generation (tokens/s) | 61.1 | 55.4 | 56.6 |
+The shared Core policy classifies people as deceased, presumed deceased, potentially living or unknown. Studio shows ambiguous IDs and exclusions locally. Filtered queries limit family members, citations, sources, validation results, discoveries and research context. Matching hidden names and IDs are masked in returned text. This is a safeguard, not guaranteed anonymization. Report exports retain separate masking controls and use strict classification when research is unrestricted.
 
-In this task the QA build used 15.2% less context than 1.0.1 and produced a more complete and reliable research report according to the tester. The project revisions differed by one deleted person. These observations apply to this run only. Other workloads and hardware can yield different results.
+MCP accepts `--privacy strict`, `--privacy historical` or `--privacy unrestricted` for one process. With no override it reads the saved profile at startup. The legacy `--living` switch remains equivalent to unrestricted access even alongside an explicit mode. Report and submission permissions remain independent. CLI project info exposes the policy. The CLI accepts `--local-full` for local inspection outside the research command group.
 
-## Install and connect to Unsloth Desktop
+## Finding people and reviewing parents
 
-Install Microsoft's Visual C++ x64 runtime. Verify the Windows ZIP against its SHA-256 file and extract the entire folder to a new location. Open GeneaCheck.exe and save a copy of a project locally. Close the writer before connecting.
+* Search recognizes reversed and reordered names, GEDCOM separators, alternate names, nicknames, textual aliases, phonetic forms, transliterations and translations. Exact and token matches precede optional approximate matches. Fuzzy matching limits variation to one word. Search ranks visible results before paging. Studio also finds families through member names.
+* When reviewing a proposed mother or father, confirm the child and choose an existing person or create a new one. Changing the child clears the family selection and prior verification. Studio explains blocked actions, checks duplicate links and self-parenting, and flags misplaced date or place fields. Hypotheses and manual follow-up stay subject to review.
+* English and Dutch labels, warnings and regression coverage now include privacy settings, search and parent review. Core API v1 remains available. No dependency changes.
 
-In Unsloth Desktop's MCP settings, add a local stdio server named GeneaCheck. For a single command field use
+## Downloads
 
-~~~text
-"C:\Apps\GeneaCheck\geneacheck-mcp.exe" --project "C:\Research\Sample.gcs" --reports
-~~~
-
-For separate fields use the executable as Command and three arguments (`--project`, the absolute project path and optional `--reports`). Replace both paths. Only enable local commands on a trusted local instance whose owner allows stdio. The tested backend checks `UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1`. Leave `--submit` and `--living` off for filtered read-only research.
-
-Save, reconnect, refresh the tool list and enable tools for the chat. Run `project_info` to check revision and rights. Expect 17 tools by default or 21 with reports. Verify that `project_date_conflicts` accepts `baptism_years`. For project_locked, close the other writer. Keep the previous folder and a project backup for rollback.
+Verify the Windows-x64 ZIP against SHA256SUMS.txt or its .sha256 file before extraction. Install the Microsoft Visual C++ x64 runtime separately. The executables are unsigned. Extract into a fresh folder and run GeneaCheck.exe. Back up projects before upgrading. The Source ZIP is also embedded in the Windows package. Compliance contains license, provenance and relinking materials. Use the supplied Source ZIP for rebuilding.

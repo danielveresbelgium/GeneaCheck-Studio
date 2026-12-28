@@ -12,7 +12,7 @@ from app import research
 ROOT = Path(__file__).resolve().parents[1]
 EX = ROOT / "docs/cli/examples"
 SAMPLE = json.loads((EX / "discovery.json").read_text("utf8"))
-BIN = Path(os.environ.get("TEST_BIN", ROOT / "dist/1.0.2/GeneaCheck"))
+BIN = Path(os.environ.get("TEST_BIN", ROOT / "dist/1.0.3/GeneaCheck"))
 
 
 def fixture(path):
@@ -130,7 +130,7 @@ class Integration(unittest.TestCase):
 
     def test_research(self):
         c = self.client("--reports", "--submit")
-        for q in ["Zoë", "Zoe", "Gillis Vinck", "Egidius Vincke"]:
+        for q in ["Zoë", "Zoe", "Gillis Vinck", "Vinck, Gillis", "Gillis /Vinck/", "Egidius Vincke"]:
             self.assertIn("@A@", str(c.tool("person_search", query=q)))
         self.assertIn("Synthetic Book", str(c.tool("source_get", id="@S@")))
         self.assertIn("@A@", str(c.tool("source_citations", id="@S@")))

@@ -56,6 +56,8 @@ class Window(QMainWindow):
     def __init__(self):
         super().__init__()
         self.cfg = QSettings("GeneaCheck", "Studio")
+        from .privacy import initialize
+        initialize(self.cfg)
         widgets.nl = i18n.select(self.cfg.value("language020","en"))
         self.clock = QTimer(self)
         self.clock.timeout.connect(lambda:management.scheduled(self))
@@ -532,6 +534,11 @@ class Window(QMainWindow):
         tree = self.tree
         rows = []
         q = self.query.text().casefold()
+        ranks = {}
+        if q and page in (1, 2):
+            from .api import Core
+            ranks = {n.i: Core.name_rank(hit) for n, hit in
+                     Core.search_names(tree.kind("INDI"), q)}
 
         def add(key, vals):
             if q in " ".join(map(str, vals)).casefold():
@@ -585,9 +592,10 @@ class Window(QMainWindow):
                     )
                 else:
                     vals.extend([r.val("AUTH"), r.val("PUBL")])
-                from .ordering import aliases
-                people = [r] if page==1 else [tree.find(a.value) for a in r.kids if a.tag in ("HUSB","WIFE","CHIL")]
-                if q and any(fold(q) in fold(alias) for person in people if person for alias in aliases(person)):
+                people = [r] if page == 1 else [
+                    tree.find(a.value) for a in r.kids if a.tag in ("HUSB", "WIFE", "CHIL")
+                ]
+                if ranks and any(p.i in ranks for p in people if p):
                     rows.append((r.i,vals))
                 elif q and q in r.line.body.casefold() + " ".join(
                     n.value.casefold() for n in r.walk()
@@ -667,6 +675,8 @@ class Window(QMainWindow):
                 ),
                 reverse=self.sort_down,
             )
+            if page == 1 and ranks and col == 0:
+                rows.sort(key=lambda pair: ranks.get(pair[0], (True, 0)))
             a.horizontalHeader().setSortIndicator(
                 col, Qt.DescendingOrder if self.sort_down else Qt.AscendingOrder
             )
