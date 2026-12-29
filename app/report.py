@@ -440,7 +440,8 @@ class Publication:
                                 d.get("status", 0)
                             ]
                         ),
-                        self.safe(d.get("caption", "")),
+                        (T("forms.unlinked_entry") if d.get("_detached") and not d.get("target")
+                         else self.safe(d.get("caption", ""))),
                         self.safe(
                             combine(
                                 *(

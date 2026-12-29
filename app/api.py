@@ -236,7 +236,14 @@ class Core:
         # A GUI research operation can contain multiple proposals.
         if row.get("external") and row.get("operation"):
             return row["operation"]
-        return f"legacy-{self.revision()}-{row['index']}"
+        from .identity import stamp
+        pos = row["index"]
+        entries = self._p.marks.get("_discoveryBindings", [])
+        raw = self._p.marks["_discoveries"][pos]
+        if pos < len(entries) and entries[pos].get("row") == stamp(raw) and entries[pos].get("id"):
+            return entries[pos]["id"]
+        # Legacy reads must not write a UUID into an existing project.
+        return "legacy-" + stamp([self.revision(), pos, raw])
 
     def discovery_index(self, target="", status="", objective="", outcome="", date=""):
         return [

@@ -1,4 +1,18 @@
-## Studio 1.0.3
+# 1.0.4 · Data Integrity & Safety Update
+
+## Installation and updates
+
+Windows 11 x64 requires the Microsoft VC++ x64 runtime. Save work and close Studio, CLI and MCP before setup. Install per user in the suggested directory. Start menu shortcut included. Desktop shortcut and **Open with** for .gcs are optional. Windows lets you choose the default. Upgrade in the same folder. Uninstall through Installed apps. Store projects, media and backups outside program directories. Keep portable copies separate.
+
+In **Help → Check for updates**, review stable release notes. **Check GitHub at startup** is off by default. Enabling it sends one public HTTPS request per normal startup. GitHub sees ordinary connection metadata such as IP and user agent. Studio sends no project data, tracking identifiers or telemetry. Offline checks never block opening a project. Startup failures are silent. Manual checks report errors.
+
+Select Download and verify, then a local folder. Studio checks the expected file name, size and GitHub SHA-256. A digest from the same source does not prove publisher identity. For the installed edition, run the verified setup yourself only after consent. For portable use, extract into a fresh directory. Never overwrite your working copy. Unsigned local builds may trigger SmartScreen. Keep Windows protections enabled and stop if origin or integrity is uncertain.
+
+Open a disposable project copy and choose **File → Check project integrity**. Use Previous and Next to inspect results. Go to section selects the owning task, evidence or document when available, or opens the discoveries workspace. Historical IDs and broken pointers are shown for comparison only. Compare the indicated revision with a trusted backup. A suspicion is not proof of damage. Detached history preserves past decisions. No findings means only that these checks found none.
+
+**Save JSON** writes the revision and diagnostic codes to a new file. Pick a private local folder outside cloud sync. References may identify people. No automatic repairs. For large histories allow time for the scan. See [diagnostic coverage](docs/identity.md). Refresh discovery handles using discovery_list after upgrading.
+
+## Studio 1.0.4
 
 Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
 
@@ -11,7 +25,7 @@ First launch with empty Studio settings initializes historical mode. Existing pr
 
 Tree Actions opens at the cursor. Deleting a person now requires an independent record. Inspect the reported IDs and roles in the GEDCOM editor. Review and explicitly detach relationships only when intended. Check research references and use Undo or Redo after confirmation. See [MCP tools](docs/mcp/tools.md).
 
-# GeneaCheck Studio 1.0.3
+# GeneaCheck Studio 1.0.4
 
 ## External research
 

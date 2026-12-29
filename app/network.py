@@ -93,8 +93,9 @@ class Network:
 
 def insert(tree, kind):
     prefix = {"INDI": "I", "FAM": "F", "SOUR": "S", "REPO": "R"}[kind]
+    from .identity import reserved
     i = 1
-    used = {n.value for r in tree.roots for n in r.walk()} | set(tree.index)
+    used = reserved(tree.p) | {n.value for r in tree.roots for n in r.walk()} | set(tree.index)
     while f"@{prefix}{i}@" in used:
         i += 1
     key = f"@{prefix}{i}@"

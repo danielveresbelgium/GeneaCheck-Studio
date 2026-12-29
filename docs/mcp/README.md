@@ -1,4 +1,4 @@
-# GeneaCheck Studio 1.0.3 · Local MCP
+# GeneaCheck Studio 1.0.4 · Local MCP
 
 Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
 

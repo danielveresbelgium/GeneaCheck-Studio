@@ -1,4 +1,4 @@
-# 1.0.3 distribution matrix
+# 1.0.4 distribution matrix
 
 Studio remains GPL-3.0-only. See LICENSE, DEPENDENCIES.md (all 48 pins including build tools), Native-files.csv (84 payload files), notices/ and SOURCE-ACCESS.md. The source index gives hashes and locations. Keep notices with the binaries. The older RC2 directory name in notices refers to the same Qt archives.
 
@@ -16,3 +16,12 @@ Studio remains GPL-3.0-only. See LICENSE, DEPENDENCIES.md (all 48 pins including
 |PyInstaller 6.22.3 and hooks|[Bootloader exception](https://pyinstaller.org/en/stable/license.html). Retain exception and applicable licences.|Standard bootloader. Build-only tools do not automatically require distribution.|
 |MCP, exports, pywin32, rpds, pydantic-core and remaining packages|See version-by-version DEPENDENCIES.md and notices/wheels. Preserve copyright, disclaimer, attribution and applicable Apache notices.|Pinned source archives, including pywin32 tag b312. See Compliance/Rust-sources.csv and Rust-notices.txt.|
 |Microsoft runtime and system fonts|[Microsoft redistribution rules](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files). Separate system prerequisites.|No VC runtime, UCRT, API-set DLLs, Mesa fallback or Windows fonts redistributed.|
+
+## Time zone data
+
+tzdata 2026.6 (Apache-2.0) with IANA data. Retain notices/tzdata including LICENSE and licenses/LICENSE_APACHE.
+
+
+## Windows installer
+
+Inno Setup 6.7.3 by Jordan Russell and Martijn Laan, https://jrsoftware.org/. Installer technology only. Keep original copyright notices and notices/Inno-Setup.txt.

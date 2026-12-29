@@ -15,8 +15,8 @@ if errorlevel 1 (
     uv pip install --python .venv\Scripts\python.exe pyinstaller==6.22.3 || exit /b 1
   )
 )
-"%GC_PYTHON%" -m PyInstaller --noconfirm --distpath dist\1.0.3 --log-level WARN GeneaCheck.spec || exit /b 1
-set "OUT=dist\1.0.3\GeneaCheck"
+"%GC_PYTHON%" -m PyInstaller --noconfirm --distpath dist\1.0.4 --log-level WARN GeneaCheck.spec || exit /b 1
+set "OUT=dist\1.0.4\GeneaCheck"
 xcopy /I /Y locales\*.json "%OUT%\locales\" || exit /b 1
 xcopy /I /Y assets\geneacheck.png "%OUT%\assets\"
 xcopy /I /Y docs\core-api\*.md "%OUT%\docs\core-api\" || exit /b 1
@@ -25,7 +25,8 @@ xcopy /I /Y docs\screens\*.png "%OUT%\docs\screens\" || exit /b 1
 xcopy /E /I /Y docs\cli "%OUT%\docs\cli" || exit /b 1
 xcopy /E /I /Y docs\mcp "%OUT%\docs\mcp" || exit /b 1
 xcopy /E /I /Y notices "%OUT%\notices" || exit /b 1
-for %%F in (README.md TRANSLATING.md SECURITY.md LICENSE THIRD_PARTY.md USER_GUIDE.md HANDLEIDING.md RELEASE_NOTES.md THIRD_PARTY_NOTICES.md QUICKSTART.md QUICKSTART-NL.md DEPENDENCIES.md requirements-lock.txt sbom.json CHANGELOG.md) do copy /Y %%F "%OUT%\" >nul
+copy /Y docs\identity.md "%OUT%\docs\" >nul || exit /b 1
+for %%F in (ROADMAP.md README.md TRANSLATING.md SECURITY.md LICENSE THIRD_PARTY.md USER_GUIDE.md HANDLEIDING.md RELEASE_NOTES.md THIRD_PARTY_NOTICES.md QUICKSTART.md QUICKSTART-NL.md DEPENDENCIES.md requirements-lock.txt sbom.json CHANGELOG.md) do copy /Y %%F "%OUT%\" >nul
 
 
 for /R "%OUT%\_internal" %%F in (vcruntime140*.dll msvcp140*.dll api-ms-win-*.dll ucrtbase.dll opengl32sw.dll) do if exist "%%F" del /q "%%F" || exit /b 1

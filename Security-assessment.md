@@ -1,6 +1,14 @@
+# 1.0.4 local validation
+
+The diagnostic viewer does not request network access. Local JSON contains references. Choose a private, unsynced location. PyPI release advisory check on 2026-12-29 found the Pillow advisory below. Native risk decisions below are inherited from the earlier assessment and require review for public distribution.
+
 # RC3 security decisions • 2026-12-23
 
 Assessment applies to the Windows ZIP and current workflows. Local files, media and remote providers remain trust boundaries. Use controlled projects and consented data. Untrusted files are not sandboxed. MCP is local stdio. The GUI also makes HTTPS requests via QNetworkAccessManager. See the release evidence for the packaged TLS probe, native hashes and tests.
+
+## Optional update checks
+
+Public /releases/latest with fixed repository, HTTPS and restricted redirect hosts. No automatic download, extraction or execution. Only numeric stable tags greater than the current version qualify. Download requires one expected asset with matching HTTPS URL, size and SHA-256. Internet zone marking is retained on Windows. Use NTFS. A compromised GitHub account or endpoint is outside this check. Local binaries and installer have no publisher signature. Stop on SmartScreen or publisher doubts.
 
 ## Fixes and applicability
 

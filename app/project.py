@@ -235,6 +235,8 @@ class Project:
         current = self.results if reuse else check(records, settings or self.settings)
         if not step:
             marks = dict(self.marks if marks is None else marks)
+            from .identity import protect
+            protect(self, records if s != self.s else self.rs, marks)
             if "_project" in self.marks:
                 marks["_project"] = self.marks["_project"]
             if "_research" in self.marks and "_research" not in marks:
@@ -244,57 +246,92 @@ class Project:
             if audit := getattr(self, "_operation", None):
                 marks["_coreAudit"] = self.marks.get("_coreAudit", []) + [audit]
 
-            def identity(item):
-                source = records if isinstance(item, list) else self.rs
+            def identity(item, source):
                 owner = source[item[1]][0].id or str(item[1])
                 _, i, msg, detail, _ = item
-                return json.dumps(
-                    [
-                        owner,
-                        msg,
-                        detail
-                        if msg.startswith(
-                            (
-                                "Parent born",
-                                "Young parent",
-                                "Maternal",
-                                "Birth after",
-                                "Possible duplicate",
-                                "Marriage ",
-                                "Young spouse",
-                                "Conflicting dates",
-                            )
-                        )
-                        else "",
-                    ]
-                )
+                return json.dumps([owner, msg, detail])
 
-            from collections import Counter
+            # Normalize older coarse tokens from their saved finding detail.
+            # Keep the original revision, row and note unchanged.
+            normalized = {}
+            for token, archived in resolved.items():
+                owner, msg, _ = json.loads(token)
+                exact = json.dumps([owner, msg, archived[1][3]])
+                if exact in normalized and normalized[exact] != archived:
+                    raise ValueError(reference("kinship.ambiguous_link"))
+                normalized[exact] = archived
+            resolved = normalized
+            from collections import defaultdict
 
-            active = {identity(list(r)): r for r in current}
-            counts = Counter(identity(list(r)) for r in current)
-            previous = Counter(map(identity, self.results))
+            active = {identity(r, records) for r in current}
+
+            def review_index(rows, source):
+                index = defaultdict(set)
+                for severity, i, msg, detail, key in rows:
+                    header = source[i][0]
+                    owner = header.id or ("raw", source[i].raw())
+                    index[(header.tag, owner, severity, msg, detail)].add(key)
+                return index
+
+            before_reviews = review_index(self.results, self.rs)
+            after_reviews = review_index(current, records)
+            prefixes = ("", "note:", "pair:")
+            transfers = {}
+            finding_moves = {}
+            for signature, old_keys in before_reviews.items():
+                new_keys = after_reviews.get(signature)
+                if not new_keys or old_keys == new_keys:
+                    continue
+                if len(old_keys) != 1 or len(new_keys) != 1:
+                    if any(prefix + k in marks for k in old_keys for prefix in prefixes):
+                        raise ValueError(reference("kinship.ambiguous_link"))
+                    continue
+                old_key = next(iter(old_keys))
+                new_key = next(iter(new_keys))
+                finding_moves["finding:" + old_key] = "finding:" + new_key
+                for prefix in prefixes:
+                    old = prefix + old_key
+                    new = prefix + new_key
+                    if old in marks:
+                        if new in marks and marks[new] != marks[old]:
+                            raise ValueError(reference("kinship.ambiguous_link"))
+                        transfers[old] = new
+            for old, new in transfers.items():
+                marks[new] = marks.pop(old)
+
+            from .references import reconcile
+            reconcile(self, records if s != self.s else self.rs, marks, finding_moves, current)
+
+            positions = defaultdict(list)
+            for pos, record in enumerate(records):
+                if record[0].id:
+                    positions[record[0].id].append(pos)
+
+            def still_measurable(token, item):
+                owner = json.loads(token)[0]
+                if not owner.startswith("@"):
+                    return item[1] < len(records) and len(records) == len(self.rs) and measurable(item, records)
+                matches = positions[owner]
+                if not matches:
+                    # No current record to re-evaluate. Historical rows still
+                    # refer to the revision where the record existed.
+                    return True
+                if len(matches) != 1:
+                    return False
+                current_item = list(item)
+                current_item[1] = matches[0]
+                return measurable(current_item, records)
+
             for item in self.results:
-                token = identity(item)
-                if token not in active:
-                    if len(records) != len(self.rs) or measurable(item, records):
-                        resolved[token] = [
-                            self.head,
-                            list(item),
-                            marks.get("note:" + item[-1], ""),
-                        ]
-                else:
-                    key = active[token][-1]
-                    for prefix in ("", "note:", "pair:"):
-                        old = prefix + item[-1]
-                        if old in marks and previous[token] == counts[token] == 1:
-                            marks[prefix + key] = marks[old]
+                token = identity(item, self.rs)
+                if token not in active and still_measurable(token, item):
+                    resolved[token] = [
+                        self.head,
+                        list(item),
+                        marks.get("note:" + item[-1], ""),
+                    ]
             for token in list(resolved):
-                if token in active or (
-                    len(records) == len(self.rs)
-                    and resolved[token][1][1] < len(records)
-                    and not measurable(resolved[token][1], records)
-                ):
+                if token in active or not still_measurable(token, resolved[token][1]):
                     resolved.pop(token, None)
             if resolved or "_resolved" in marks:
                 marks["_resolved"] = resolved

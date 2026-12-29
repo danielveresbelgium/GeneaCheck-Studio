@@ -396,6 +396,9 @@ class Research(Entry):
                 else 'library.assess_the_evidence_independently'
             ),
         )
+        if d.get("_detached"):
+            last = d["_detached"][-1]
+            label(g, t("library.previous_link") + " · " + last["address"] + " · " + last["caption"])
         self.target = select(
             pairrow(g, t('library.linked_to')),
             targets(self.p, self.tree),
@@ -699,7 +702,9 @@ class Library:
                     [
                         d["title"],
                         t((statuses if m == "tasks" else assessments)[d["status"]]),
-                        d.get("caption"),
+                        (t("forms.unlinked_entry") if d.get("_detached") and not d.get("target")
+                         else readable(self.tree, d["target"]) if d.get("_linkIds")
+                         else d.get("caption")),
                         t(['library.low', 'library.normal', 'library.high'][d["priority"]])
                         if m == "tasks"
                         else d.get("date"),

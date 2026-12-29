@@ -37,6 +37,10 @@ def smoke(window):
         p = Project(Path(temp) / "sample.gcs", window.examplePath())
         try:
             window.select(p)
+            from app.integrity_ui import Integrity
+            from zoneinfo import ZoneInfo
+            ZoneInfo("Europe/Brussels")
+            Integrity(window).deleteLater()
             from app import assistant, ai
             if ai.protect(ai.protect("sample"), True) != "sample":
                 raise RuntimeError("Credential protection")
@@ -213,4 +217,6 @@ if __name__ == "__main__":
         sys.exit(0)
     if len(sys.argv) > 1:
         window.select(Project(sys.argv[1]))
+    from app.update_ui import startup
+    startup(window)
     sys.exit(app.exec())

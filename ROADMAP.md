@@ -1,14 +1,40 @@
-# 1.0.2 · Released
+# Release roadmap
+
+## 1.0.4 · Data Integrity & Safety Update (local validation)
+
+- #4–#5 Preserve review annotations, reserve historical identifiers and revalidate proposals.
+- #6–#7 Protect event and citation associations and persistent discovery identities.
+- #8–#10 Preserve resolved notes and chronology checks and prevent dangling references.
+- #11 Inspect integrity locally from the desktop and export a read-only report.
+
+- #12 Per-user Inno Setup installer alongside portable ZIP.
+- #13 Opt-in GitHub stable checks and verified downloads.
+
+## 1.0.5 (planned)
+
+- #1 Sort children in tree views and visual exports.
+- #3 Family branch removal, subject to a separate destructive-operation review.
+- MCP editing permissions and companion Research Skill work deferred to this milestone.
+
+[Milestones](https://github.com/danielveresbelgium/GeneaCheck-Studio/milestones)
+
+## Earlier releases and longer-term backlog
+
+### 1.0.3 · Released
+
+Privacy profiles, ranked search and parent review.
+
+### 1.0.2 · Released
 
 The tree Actions menu opens at the cursor again. In 1.0.1, right-click the person’s card to open the context menu.
 
-# Roadmap
+### Earlier planning notes
 
-## After 0.8.0
+#### After 0.8.0
 
 Empty projects, external language packs and managed recovery sets are available. Next evaluate plural rules beyond two forms, accessibility with longer translations and large recovery sets on removable storage.
 
-## After 0.7.0
+#### After 0.7.0
 
 1. Test native desktop gateways separately with key rotation, TLS, token accounting and model-specific image budgets. Add validated structured generation and read-only tools only after capability checks.
 2. Pursue FamilySearch compatibility review, Europeana project access and archive-specific permissions. Add per-item rights tracking, persistent request budgets, source deduplication and record-level retrieval for permitted collections.

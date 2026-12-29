@@ -1,10 +1,14 @@
 <p align="center"><img src="assets/geneacheck.png" width="104" alt="GeneaCheck Studio tree and checkmark"></p>
 
-Studio 1.0.3 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
+Studio 1.0.4 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
 
-[Download 1.0.3](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.3) · [Unsloth Desktop setup](USER_GUIDE.md#install-and-connect-to-unsloth-desktop)
+## 1.0.4 · Data Integrity & Safety Update
+
+Local test build only. Per-user setup or portable ZIP. See [installation and opt-in updates](USER_GUIDE.md#installation-and-updates). [Roadmap](ROADMAP.md) · [Integrity checks](docs/identity.md)
+
+[Previous release 1.0.3](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.3) · [Unsloth Desktop setup](USER_GUIDE.md#install-and-connect-to-unsloth-desktop)
 
 ## Changes in 1.0.3
 
@@ -41,7 +45,7 @@ In this task the QA build used 15.2% less context than 1.0.1 and produced a more
 * The English and Dutch Advanced GEDCOM Editor shows named links, field descriptions and raw lines. It validates changes and updates reciprocal family links. Use Undo and Redo in Studio after saving.
 
 
-**1.0.3 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
+**1.0.4 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
 
 [Quick start](QUICKSTART.md) · [Snel aan de slag](QUICKSTART-NL.md) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
 
@@ -62,6 +66,8 @@ GeneaCheck Studio helps genealogists check a family tree, compare evidence and r
 Screenshots show fictional records with deliberate errors. To investigate a duplicate, compare dates, relatives and original sources. Keep uncertain identities separate. Record the archive, page or image number in Sources and attach a citation to the relevant fact.
 
 ## Install on Windows 11 x64
+
+### Published 1.0.3 installation (previous version)
 
 1. Obtain the 1.0.3 Windows ZIP and its matching SHA-256 sidecar. A clean Windows machine still needs verification.
 2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-1.0.3-Windows-x64.zip -Algorithm SHA256` and compare every character. These files are unsigned. SmartScreen may warn you. Stop if uncertain and leave protection enabled.

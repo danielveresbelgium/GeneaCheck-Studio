@@ -435,12 +435,8 @@ class Plan:
                     target = entry.get("target", "")
                     if target == self.drop:
                         entry["target"] = self.keep
-                    elif "/" in target and target.split("/")[0] in self.ids:
-                        entry["previous_target"] = target
-                        entry["target"] = self.keep
-                        entry["caption"] = (
-                            entry.get("caption", "") + " (review link after merge)"
-                        )
+                    # Subrecord identities are reconciled centrally. Never
+                    # promote a citation assessment to a person assessment.
             marks["_research"] = data
         p.change(
             "Merge · "

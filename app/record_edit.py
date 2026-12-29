@@ -41,13 +41,17 @@ def deletion(p, fid):
         for doc in data["documents"].values():
             if fid in doc.get("links", []):
                 details.append(str(doc))
+                from .references import detach
+                detach(doc, fid, None, p.head, "documents")
                 doc["links"] = [x for x in doc["links"] if x != fid]
         for group in ("tasks", "evidence"):
             for item in data[group].values():
                 target = item.get("target", "")
                 if target.split("/")[0] == fid:
                     details.append(str(item))
-                    item.update(previous_target=target, target="")
+                    if "/" not in target:
+                        from .references import detach
+                        detach(item, target, None, p.head, group)
         marks["_research"] = data
     text = tree.text()
     if any(l.value == fid for r in parse(text) for l in r):
