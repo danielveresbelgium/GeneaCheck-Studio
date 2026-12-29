@@ -1,4 +1,4 @@
-# Windows 1.0.3 build inventory
+# Windows 1.0.4 build inventory
 
 Python 3.14.11 x64. Includes transitive and build-only packages. A dash means no non-withdrawn advisory in the PyPI release response on 2026-12-23. This check does not cover embedded native libraries. Retain all applicable notices in notices/ and see THIRD_PARTY_NOTICES.md.
 
@@ -57,3 +57,9 @@ Python 3.14.11 x64. Includes transitive and build-only packages. A dash means no
 | OpenSSL | 3.5.10+gc.2fix | TLS | Apache-2.0 | Preserve terms and provide covered source | See Security-assessment.md |
 | Qt | 6.12.1 | desktop | GPLv3 / LGPLv3 | Preserve terms and provide covered source | See Security-assessment.md |
 | PDFium | 161.0.8216.0 | PDF preview | BSD and component terms | Preserve terms and provide covered source | See Security-assessment.md |
+| tzdata | 2026.6 | IANA time zones on Windows | Apache-2.0 and public-domain data | Preserve notices/tzdata | No PyPI advisory on 2026-12-29 |
+
+
+## Windows installer
+
+Inno Setup 6.7.3 by Jordan Russell and Martijn Laan, https://jrsoftware.org/. Installer technology only. Keep original copyright notices and notices/Inno-Setup.txt.

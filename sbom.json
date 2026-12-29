@@ -651,6 +651,19 @@
       "type": "library",
       "name": "PDFium",
       "version": "161.0.8216.0"
+    },
+    {
+      "type": "library",
+      "name": "tzdata",
+      "version": "2026.6",
+      "purl": "pkg:pypi/tzdata@2026.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
     }
   ]
 }

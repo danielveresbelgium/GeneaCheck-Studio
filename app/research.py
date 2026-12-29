@@ -294,7 +294,10 @@ def grade(row):
 
 
 def review(p, rows):
-    p.change("Research review", marks=p.marks | {"_discoveries": rows})
+    from .identity import bind_reviews
+    p.change("Research review", marks=p.marks | {
+        "_discoveries": rows, "_discoveryBindings": bind_reviews(p, rows)
+    })
 
 
 def candidates(tree, value):
@@ -379,8 +382,11 @@ def preview(p, indices):
     text = p.s
     from .i18n import translate as t
     warnings = []
+    from .identity import reserved, validate as validate_identity
+    reserved_ids = reserved(p)
     for idx in indices:
         row = rows[idx]
+        validate_identity(p, row, idx)
         require(
             row["status"] == "Accepted"
             and grade(row).startswith("Supported")
@@ -392,7 +398,7 @@ def preview(p, indices):
         key = (target, k, v, x["date"], x["place"], e["reference"], e["name"])
         require(key not in seen, reference('message.duplicate_proposal'))
         seen.add(key)
-        stage = SimpleNamespace(rs=parse(text), settings=p.settings)
+        stage = SimpleNamespace(rs=parse(text), settings=p.settings, reserved_ids=reserved_ids)
         tree = Tree(stage)
         n = person(tree, target)
         from .relations import Families
@@ -511,12 +517,16 @@ def commit(p, indices, plan, approved=False, resolve=False):
         require(text == plan[0])
         differences(p, text)
 
+    from .identity import stamp
+    bindings = list(p.marks.get("_discoveryBindings", []))
+    for i in indices:
+        bindings[i] = bindings[i] | {"row": stamp(plan[1][i])}
     p.change(
         "Reviewed evidence import",
         s=plan[0],
-        marks=p.marks | {"_discoveries": plan[1]},
+        marks=p.marks | {"_discoveries": plan[1], "_discoveryBindings": bindings},
         verify=verify,
-            critical="import",
+        critical="import",
     )
 
 
@@ -560,6 +570,8 @@ def delete_results(p, indices, revision):
         marks=p.marks
         | {
             "_discoveries": [x for i, x in enumerate(rows) if i not in indices],
+            "_discoveryBindings": [b for i, b in enumerate(p.marks.get("_discoveryBindings", []))
+                                   if i not in indices],
             "_importedResearch": audit,
         },
     )

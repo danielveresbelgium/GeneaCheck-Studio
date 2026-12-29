@@ -4,7 +4,8 @@ from PyInstaller.utils.hooks import collect_all
 
 datas = [('app/legacy.json', 'app'), ('app/reference.json', 'app'), ('examples/welcome.ged', 'examples'), ('assets/geneacheck.ico', 'assets')]
 binaries = []
-hiddenimports = []
+hiddenimports = ['tzdata']
+datas += collect_data_files('tzdata')
 datas += collect_data_files('docx')
 tmp_ret = collect_all('pypdfium2_raw')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]

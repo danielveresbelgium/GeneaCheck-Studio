@@ -91,11 +91,15 @@ class Window(QMainWindow):
         self.fileMenu = file = self.menuBar().addMenu(t('library.file'))
         file.addAction(t('project.new'),self.newProject).setShortcut("Ctrl+N")
         if self.p:
+            from . import integrity_ui
+            file.addAction(t("integrity.title"), lambda: integrity_ui.run(self))
             research = self.menuBar().addMenu(t('nav.ai_research'))
             research.addAction(t('ui.research_selection'),lambda: assistant.run(self,lambda:assistant.launch(self,assistant.selected_person(self))))
             research.addAction(t(pages[12]),lambda:assistant.discover(self))
         help = self.menuBar().addMenu(t('ui.help'))
         help.addAction(t('ui.user_guide'), self.help)
+        from . import update_ui
+        update_ui.menu(self, help)
         help.addAction(
             t('forms.advanced_gedcom_editor'), self.advanced
         ).setEnabled(bool(self.p))

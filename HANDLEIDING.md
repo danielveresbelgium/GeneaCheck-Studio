@@ -1,4 +1,18 @@
-# 1.0.3 · Windows x64
+# 1.0.4 · Data Integrity & Safety Update
+
+## Installeren en bijwerken
+
+Windows 11 x64 vereist de Microsoft VC++ x64-runtime. Sla uw werk op en sluit Studio, CLI en MCP. Installeer per gebruiker in de voorgestelde map. De snelkoppeling in Start is inbegrepen. De bureaubladsnelkoppeling en Openen met voor .gcs zijn optioneel. U kiest de standaardapp in Windows. Gebruik dezelfde map voor een upgrade. Verwijder via Geïnstalleerde apps. Bewaar projecten, media en back-ups buiten de programmamap. Houd de portable editie apart.
+
+Kies **Help → Controleren op updates** voor stabiele versies en versienotities. **GitHub bij opstarten controleren** staat standaard uit. Na inschakeling ontvangt GitHub bij elke normale start een openbare HTTPS-aanvraag met gewone verbindingsgegevens zoals IP-adres en programmanaam. Studio stuurt geen projectgegevens, volgcodes of telemetrie. Offline kunt u doorwerken. Alleen de handmatige controle toont verbindingsfouten.
+
+Kies Downloaden en controleren en een lokale map. Studio controleert naam, bestandsgrootte en SHA-256. Een hash van dezelfde bron bewijst niet wie de uitgever is. Start het gecontroleerde installatiebestand alleen als u wilt bijwerken. Pak een portable ZIP uit in een nieuwe map. Lokale builds zijn niet ondertekend en kunnen SmartScreen-waarschuwingen geven. Laat Windows-beveiliging aan. Stop bij twijfel.
+
+Open een wegwerpkopie en kies **Bestand → Projectintegriteit controleren**. Blader met Vorige en Volgende. Naar onderdeel selecteert waar mogelijk de bijbehorende taak, bewijsregel of het document, of opent het overzicht van voorstellen. Vergelijk historische ID’s en ongeldige verwijzingen met een betrouwbare back-up. Een vermoeden is geen bewijs van schade. Losgekoppelde geschiedenis bewaart eerdere beslissingen. Een lege lijst zegt alleen iets over de uitgevoerde controles.
+
+**JSON opslaan** schrijft de revisie en diagnosecodes naar een nieuw bestand. Kies een lokale privémap buiten cloudsynchronisatie. Verwijzingen kunnen personen herkenbaar maken. Er vindt geen automatisch herstel plaats. Bij een lange geschiedenis kan de controle even duren. Vraag na de upgrade de voorstelsleutels opnieuw op met discovery_list.
+
+# 1.0.4 · Windows x64
 
 Open **Privacy en onderzoek** in de instellingen. Bekijk de uitgesloten personen en redenen lokaal, sla de keuze op en herstart MCP. Controleer in `project_info` de waarden `privacy_mode` en `age_threshold`. De keuze geldt voor alle projecten in het Windows-profiel en verandert de GEDCOM-gegevens niet.
 
@@ -15,7 +29,7 @@ Open GeneaCheck.exe in de uitgepakte map GeneaCheck. In de boom opent Acties het
 
 Zie [Unsloth en projectonderzoek](docs/mcp/onderzoek-102.md).
 
-# GeneaCheck Studio 1.0.3 · Extern onderzoek
+# GeneaCheck Studio 1.0.4 · Extern onderzoek
 
 Open een lokaal project en raadpleeg de [MCP-handleiding](docs/mcp/README.md). De standaardinstelling laat alleen lezen toe. Met --submit kan een vertrouwde toepassing een voorstel voorleggen. Sluit het project en open het opnieuw na een externe indiening. Selecteer een onderzoeksresultaat en scrol onder het overzicht naar de volledige samenvatting, alle geraadpleegde bronnen, transcripties, tegenstrijdigheden en vervolgstappen. Controleer zelf het origineel. Een afgerond onderzoek kan nog steeds onzeker bewijs opleveren. Alleen de gebruiker mag een voorstel aanvaarden en de import bevestigen. Met Onderzoeksrapport opslaan maakt u een UTF-8-tekstbestand. Bewaar dit vertrouwelijk.
 

@@ -1,3 +1,24 @@
+# 1.0.4 · Data Integrity & Safety Update
+
+Local Windows x64 test build. Unpublished. No schema migration or new MCP permissions.
+
+
+* #12 — Add per-user Windows setup and optional .gcs Open with registration.
+* #13 — Check official stable releases, view notes and verify requested downloads. No unattended installation.
+* #11 — Inspect project integrity from File and export local JSON. Bundle tzdata for Windows.
+
+* #10 — Reject removal of records that still have GEDCOM pointers, including shared notes and media.
+* #9 — Recheck chronology by owner after record shifts. Missing dates do not prove a conflict was resolved.
+* #8 — Archive resolved notes by finding detail and carry related research tasks across record shifts.
+* #7 — Use individual discovery IDs across list changes and history forks. Refresh legacy handles from discovery_list.
+* #6 — Track linked events and citations in revision metadata. Preserve unlinked history and flag suspected legacy shifts in the read-only audit.
+* #5 — Reserve retired cross-references across revisions and history forks. Check discovery bindings at review and import. Add a read-only identity audit for legacy projects.
+* #4 — Preserve review notes, decisions and pair annotations when unrelated records shift. Match findings by record, severity, message and detail. Reject ambiguous transfers. Existing projects are not automatically repaired.
+
+Open a disposable project copy and choose **File → Check project integrity**. Use Previous and Next to inspect results. Go to section selects the owning task, evidence or document when available, or opens the discoveries workspace. Historical IDs and broken pointers are shown for comparison only. Compare the indicated revision with a trusted backup. A suspicion is not proof of damage. Detached history preserves past decisions. No findings means only that these checks found none.
+
+**Save JSON** writes the revision and diagnostic codes to a new file. Pick a private local folder outside cloud sync. References may identify people. No automatic repairs. For large histories allow time for the scan. See [diagnostic coverage](docs/identity.md). Refresh discovery handles using discovery_list after upgrading.
+
 # GeneaCheck Studio 1.0.3
 
 Changes since 1.0.2 for Windows 11 x64. Before reconnecting an MCP client, review the profile and startup flags below.

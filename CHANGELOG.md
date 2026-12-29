@@ -1,3 +1,17 @@
+# 1.0.4 · Data Integrity & Safety Update · Unreleased
+
+* #12 — Add per-user Windows setup and optional .gcs Open with registration.
+* #13 — Check official stable releases, view notes and verify requested downloads. No unattended installation.
+* #11 — Inspect project integrity from File and export local JSON. Bundle tzdata for Windows.
+
+* #10 — Reject removal of records that still have GEDCOM pointers, including shared notes and media.
+* #9 — Recheck chronology by owner after record shifts. Missing dates do not prove a conflict was resolved.
+* #8 — Archive resolved notes by finding detail and carry related research tasks across record shifts.
+* #7 — Use individual discovery IDs across list changes and history forks. Refresh legacy handles from discovery_list.
+* #6 — Track linked events and citations in revision metadata. Preserve unlinked history and flag suspected legacy shifts in the read-only audit.
+* #5 — Reserve retired cross-references across revisions and history forks. Check discovery bindings at review and import. Add a read-only identity audit for legacy projects.
+* #4 — Preserve review notes, decisions and pair annotations when unrelated records shift. Match findings by record, severity, message and detail. Reject ambiguous transfers. Existing projects are not automatically repaired.
+
 # 1.0.3 · 2026-12-28
 
 ## Privacy and research
