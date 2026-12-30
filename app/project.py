@@ -347,7 +347,10 @@ class Project:
                 critical = "batch"
         if critical:
             from . import backups
-            if getattr(self, "_synchronous", False):
+            if critical == "branch":
+                from .branch import verified_backup
+                verified_backup(self)
+            elif getattr(self, "_synchronous", False):
                 self.save()
                 backups.create(self.path, "protective", critical)
             elif critical in ("migration", "restore") or backups.read_options()[2]:
