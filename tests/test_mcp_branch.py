@@ -1,6 +1,7 @@
 """Issue #3: disposable Studio window and real child stdio transports."""
 import os
 import json
+import shlex
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -159,6 +160,12 @@ class Access(unittest.TestCase):
         research = self.service(submit=True, edit=True)
         self.assertTrue(research.submit)
         self.assertFalse(research.edit)
+        info = research.call("project_info", {})["data"]
+        self.assertEqual(info["access_mode"], "research")
+        self.assertTrue(info["writable"] and info["submit_enabled"])
+        for action in ("branch_preview", "branch_execute"):
+            with self.assertRaises(PermissionError):
+                research.call(action, {"id": "@R@"})
         mcp_access.save(self.path, "edit")
         self.assertFalse(research.edit)
         self.assertFalse(self.service(submit=True).edit)
@@ -188,6 +195,10 @@ class Access(unittest.TestCase):
                                     (False, True, ["--edit"])):
             text = snippet(Path("server.exe"), self.path, True, submit=submit, edit=edit)
             self.assertEqual(json.loads(text)["mcpServers"]["geneacheck"]["args"][2:], flags)
+            exe = Path("Program Files/GeneaCheck/geneacheck-mcp.exe")
+            project = Path("Fictional tree/example.gcs")
+            command = snippet(exe, project, False, submit=submit, edit=edit, unsloth=True)
+            self.assertEqual(shlex.split(command), [exe.as_posix(), "--project", project.as_posix(), *flags])
 
     def test_expired_replaced_and_session(self):
         mcp_access.save(self.path, "edit")
@@ -292,6 +303,15 @@ class Access(unittest.TestCase):
         self.assertFalse(backups.folder(self.path).exists())
         with patch("app.branch.verified_backup", side_effect=OSError("test")):
             self.assertEqual(request(), "failed")
+        from app.branch import verified_backup
+        with patch("app.mcp_review.time") as clock:
+            clock.monotonic.side_effect = time.monotonic
+            def slow_backup(project):
+                verified_backup(project)
+                clock.monotonic.side_effect = lambda: time.monotonic() + 120
+            with patch("app.branch.verified_backup", side_effect=slow_backup):
+                self.assertEqual(request(), "expired")
+            self.assertEqual(len(self.p.history()), 1)
         self.p.db.execute("create temp trigger reject_change before update on meta "
                           "begin select raise(abort,'test'); end")
         self.assertEqual(request(), "failed")

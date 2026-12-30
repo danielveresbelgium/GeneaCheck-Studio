@@ -1,4 +1,12 @@
-# 1.0.4 · Data Integrity & Safety Update
+# 1.0.5 · Family Branch Management & AI Integration Update
+
+## Familietakken en MCP-toegang
+
+Kinderen staan op volgorde van BIRT/DATE. Bij gedeeltelijke datums telt de vroegst mogelijke dag. Bij gelijke en ontbrekende datums blijft de CHIL-volgorde behouden. Grafische exports respecteren afscherming en de keuze om alleen jaren te tonen.
+
+Kies in de MCP-instellingen het project en de client. Sla de toegangsgrens op, kopieer de configuratie, herstart de client en controleer project_info.access_mode. Alleen-lezen is standaard. De onderzoeksmodus staat uitsluitend voorstellen ter beoordeling toe. Het veld writable geeft aan of de server voorstellen kan opslaan. De bewerkingsmodus voegt alleen takverwijdering na lokale bevestiging toe. Een bestaande configuratie met --submit behoudt onderzoekstoegang totdat u een projectbeleid opslaat.
+
+Controleer bij GeneaCheck Research Skill 0.1.2 eerst branch_analyze en branch_preview. Houd hetzelfde project open in Studio en sluit andere dialoogvensters. Na branch_execute controleert u de vergrendelde opties en bevestigt u lokaal binnen 90 seconden na de voorvertoning. Na annulering, verloop of revisiewijziging is een nieuwe voorvertoning nodig. Takverwijdering vereist altijd een geverifieerde back-up, ook als optionele bescherming uitstaat.
 
 ## Installeren en bijwerken
 
@@ -12,7 +20,7 @@ Open een wegwerpkopie en kies **Bestand → Projectintegriteit controleren**. Bl
 
 **JSON opslaan** schrijft de revisie en diagnosecodes naar een nieuw bestand. Kies een lokale privémap buiten cloudsynchronisatie. Verwijzingen kunnen personen herkenbaar maken. Er vindt geen automatisch herstel plaats. Bij een lange geschiedenis kan de controle even duren. Vraag na de upgrade de voorstelsleutels opnieuw op met discovery_list.
 
-# 1.0.4 · Windows x64
+# 1.0.5 · Windows x64
 
 Open **Privacy en onderzoek** in de instellingen. Bekijk de uitgesloten personen en redenen lokaal, sla de keuze op en herstart MCP. Controleer in `project_info` de waarden `privacy_mode` en `age_threshold`. De keuze geldt voor alle projecten in het Windows-profiel en verandert de GEDCOM-gegevens niet.
 
@@ -29,7 +37,7 @@ Open GeneaCheck.exe in de uitgepakte map GeneaCheck. In de boom opent Acties het
 
 Zie [Unsloth en projectonderzoek](docs/mcp/onderzoek-102.md).
 
-# GeneaCheck Studio 1.0.4 · Extern onderzoek
+# GeneaCheck Studio 1.0.5 · Extern onderzoek
 
 Open een lokaal project en raadpleeg de [MCP-handleiding](docs/mcp/README.md). De standaardinstelling laat alleen lezen toe. Met --submit kan een vertrouwde toepassing een voorstel voorleggen. Sluit het project en open het opnieuw na een externe indiening. Selecteer een onderzoeksresultaat en scrol onder het overzicht naar de volledige samenvatting, alle geraadpleegde bronnen, transcripties, tegenstrijdigheden en vervolgstappen. Controleer zelf het origineel. Een afgerond onderzoek kan nog steeds onzeker bewijs opleveren. Alleen de gebruiker mag een voorstel aanvaarden en de import bevestigen. Met Onderzoeksrapport opslaan maakt u een UTF-8-tekstbestand. Bewaar dit vertrouwelijk.
 

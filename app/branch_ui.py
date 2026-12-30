@@ -187,7 +187,7 @@ class BranchDialog(QDialog):
                 raise ValueError("project.reopen_project")
             if self.authorization is not None:
                 self.authorization(plan)
-            branch.execute(self.project, plan, confirmed=True)
+            branch.execute(self.project, plan, confirmed=True, authorization=self.authorization)
         except Exception as error:
             self.block(error)
             return

@@ -1,6 +1,12 @@
 # Release roadmap
 
-## 1.0.4 · Data Integrity & Safety Update (local validation)
+## 1.0.5 · Family Branch Management & AI Integration Update
+
+* #1 — Children in the family tree and chart exports follow birth order. Partial dates use the earliest date. Ties keep CHIL order. Unknown, invalid and conflicting dates come last. Baptisms are excluded. The GEDCOM order stays intact.
+* #3 — Review a family branch before deletion. Including the selected person or partners is optional. Shared relatives are protected. Studio verifies a backup, commits one revision and supports Undo and Redo.
+* #3 — Choose Read-only, Research Mode or Edit Mode per project. Edit adds only a locally confirmed branch request. Connect Unsloth Desktop with the generated command. GeneaCheck Research Skill 0.1.2 supports the workflow.
+
+## 1.0.4 · Data Integrity & Safety Update
 
 - #4–#5 Preserve review annotations, reserve historical identifiers and revalidate proposals.
 - #6–#7 Protect event and citation associations and persistent discovery identities.
@@ -9,12 +15,6 @@
 
 - #12 Per-user Inno Setup installer alongside portable ZIP.
 - #13 Opt-in GitHub stable checks and verified downloads.
-
-## 1.0.5 (planned)
-
-- #1 Sort children in tree views and visual exports.
-- #3 Family branch removal, subject to a separate destructive-operation review.
-- MCP editing permissions and companion Research Skill work deferred to this milestone.
 
 [Milestones](https://github.com/danielveresbelgium/GeneaCheck-Studio/milestones)
 

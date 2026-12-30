@@ -2,6 +2,10 @@
 
 The [machine-readable catalog](tools.json) includes the complete input schemas, parameter limits, descriptions and annotations. Discover tools again after a restart. Success returns ok, data, revision, access_ms and lease_upper_ms. Errors set isError and include ok=false, code and optionally issues. Some clients show only the equivalent text. All results are scoped to one project.
 
+### Interpreting project_info
+
+Use `access_mode` for the effective permissions. `writable=true` is a legacy indication that pending research submission is enabled and the file appears writable. It does not authorize direct GEDCOM edits, imports, merges or deletion. A lock or revision change can still prevent a submission. In Research Mode `submit_enabled=true` and `writable=true` can coexist with a denied `branch_execute`. Edit Mode adds only the local Studio branch workflow. Never infer Edit access from a legacy server without access_mode.
+
 A page contains items and next_offset. Start at offset 0 and use the returned offset until null. Keep revision fixed while paging. The default limit is 12, maximum 50. Use depth 1 or 2. Context lists have independent limits. Follow up with individual paged tools. Use GEDCOM pointers verbatim, including @. An external discovery ID is an operation UUID. Resolve legacy IDs again after any commit.
 
 | Tool | Purpose and arguments | Requires |

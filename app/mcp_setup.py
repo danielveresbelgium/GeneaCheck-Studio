@@ -7,7 +7,7 @@ from . import mcp_access
 from PySide6.QtWidgets import QMessageBox
 
 
-def snippet(exe, project, claude, submit=False, living=False, reports=False, edit=False):
+def snippet(exe, project, claude, submit=False, living=False, reports=False, edit=False, unsloth=False):
     args = ["--project", project.as_posix()]
     for enabled, flag in zip((submit, living, reports), ("--submit","--living","--reports")):
         if enabled:
@@ -15,6 +15,8 @@ def snippet(exe, project, claude, submit=False, living=False, reports=False, edi
     if edit:
         args.append("--edit")
     config = dict(command=exe.as_posix(), args=args)
+    if unsloth:
+        return f'"{exe.as_posix()}" --project "{project.as_posix()}"' + "".join(" " + flag for flag in args[2:])
     if claude:
         return json.dumps({"mcpServers":{"geneacheck":config}}, ensure_ascii=False, indent=2)
     return ("[mcp_servers.geneacheck]\ncommand = " + json.dumps(config["command"],ensure_ascii=False)
@@ -41,10 +43,11 @@ class Setup(QDialog):
         browse = QPushButton(t("setup.choose"))
         box.addWidget(browse)
         client = QComboBox()
-        client.addItems(["Codex","Claude Desktop"])
+        client.addItems(["Codex","Claude Desktop","Unsloth Desktop"])
+        client.setCurrentIndex(2)
         box.addWidget(client)
         self.access = QComboBox()
-        self.access.addItems([t("access." + mode) for mode in mcp_access.MODES])
+        self.access.addItems([t("access.read_only"), t("access.research"), t("access.edit")])
         box.addWidget(self.access)
         explanation = QLabel(t("access.hint"))
         explanation.setWordWrap(True)
@@ -77,7 +80,7 @@ class Setup(QDialog):
                 return
             copy.setEnabled(valid)
             output.setPlainText(snippet(exe,path,client.currentIndex()==1,
-                level == 1, *(o.isChecked() for o in options), edit=level == 2)
+                level == 1, *(o.isChecked() for o in options), edit=level == 2, unsloth=client.currentIndex()==2)
                 if valid else t("setup.missing"))
 
         def load():

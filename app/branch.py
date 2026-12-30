@@ -211,7 +211,7 @@ def verified_backup(p):
             raise ValueError("message.backup_integrity_check_failed")
 
 
-def execute(p, plan, *, confirmed=False):
+def execute(p, plan, *, confirmed=False, authorization=None):
     if confirmed is not True:
         raise PermissionError("branch.confirmation_required")
     if type(plan) is not Plan or not plan.people or plan != preview(
@@ -226,5 +226,9 @@ def execute(p, plan, *, confirmed=False):
             raise ValueError("project.reopen_project")
         _relationships(Tree(staged))
         _integrity(staged)
+        # A long backup or validation can outlive an MCP request. Raising
+        # here still rolls back the new revision and any truncated redo.
+        if authorization is not None:
+            authorization(plan)
 
     p.change("Delete family branch", plan._text, critical="branch", verify=verify)
