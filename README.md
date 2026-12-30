@@ -8,46 +8,9 @@ Studio 1.0.5 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/rele
 
 * #1 — Children in the family tree and chart exports follow birth order. Partial dates use the earliest date. Ties keep CHIL order. Unknown, invalid and conflicting dates come last. Baptisms are excluded. The GEDCOM order stays intact.
 * #3 — Review a family branch before deletion. Including the selected person or partners is optional. Shared relatives are protected. Studio verifies a backup, commits one revision and supports Undo and Redo.
-* #3 — Choose Read-only, Research Mode or Edit Mode per project. Edit adds only a locally confirmed branch request. Connect Unsloth Desktop with the generated command. GeneaCheck Research Skill 0.1.2 supports the workflow.
+* #3 — Choose Read-only, Research Mode or Edit Mode per project. Edit adds only a locally confirmed branch request. Connect Unsloth Desktop with the generated command. The optional, separately supplied GeneaCheck Research Skill 0.1.2 supports this workflow.
 
-Per-user setup or portable ZIP. See [installation and opt-in updates](USER_GUIDE.md#installation-and-updates). [Roadmap](ROADMAP.md) · [Integrity checks](docs/identity.md)
-
-[Previous release 1.0.4](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.4) · [Unsloth Desktop setup](USER_GUIDE.md#install-and-connect-to-unsloth-desktop)
-
-## Changes in 1.0.3
-
-Review the new **Privacy & Research** settings before connecting MCP. Choose strict, historical or unrestricted access and check excluded people locally. Name search now ranks variants and parent review can link an existing person. See [release notes](RELEASE_NOTES.md) and [MCP privacy](docs/mcp/privacy.md).
-
-## Changes in 1.0.2
-
-The family tree **Actions** button opens its menu at the cursor again. Before deleting a person, Studio identifies blocking family roles, research links and incoming GEDCOM references, including one-sided and nested links. Review the reported IDs before detaching anything. Confirmed deletions preserve Undo/Redo and the integrity of remaining records.
-
-## Research across a project
-
-* `project_possible_duplicates` compares names, life spans and visible relatives. Check ancestry paths and cycle warnings before considering a merge. The scan retains up to 32 recent people per name key and can miss pairs.
-* `project_date_conflicts` distinguishes impossible sequences from uncertain dates. A baptism more than one calendar year after the latest possible birth triggers a warning by default. Set `baptism_years` from 0 to 100 for the current call.
-* `project_relationship_audit` checks reciprocal links, family roles, cycles and parental ages.
-* `project_missing_data` separates missing given names from missing surnames. It distinguishes a record without a citation from an event without one. A citation alone does not establish accuracy.
-* With `--reports`, `source_get` retains ID and title and adds paginated citations, metadata and availability indicators. Extended text requires living-person access. Transcriptions may be clipped. The original document remains unopened.
-
-Check coverage, privacy exclusions and revision before interpreting counts. Hidden relatives can conceal a cycle. Follow next_offset until null and restart if the revision changes.
-
-## Muse Glimmer 1.5 30B field test
-
-| Measurement | 1.0.1 | First 1.0.2 build | 1.0.2 QA |
-|---|---:|---:|---:|
-| Context used | 44.6k | 29.7k | 37.8k |
-| Generation (tokens/s) | 61.1 | 55.4 | 56.6 |
-
-In this task the QA build used 15.2% less context than 1.0.1 and produced a more complete and reliable research report according to the tester. The project revisions differed by one deleted person. These observations apply to this run only. Other workloads and hardware can yield different results.
-
-## Changes in 1.0.1
-
-* Delete Family is available in Families and the tree context menu. Review the members and details before confirming. Family events and attached citations are removed, project evidence is detached, and individual records and independent sources remain.
-* Person merges retain the chosen record's administrative timestamp when both exist. Preview shows omitted values. Alternative names, linked evidence and compatible annotations remain. Conflicting privacy restrictions still require review.
-* Tree cards use recorded SEX values. Blue indicates M, pink F and grey any other or absent value. Masked people remain neutral in exported charts.
-* The English and Dutch Advanced GEDCOM Editor shows named links, field descriptions and raw lines. It validates changes and updates reciprocal family links. Use Undo and Redo in Studio after saving.
-
+[Download the latest stable version](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) · [Versie installeren](HANDLEIDING.md#installeren-en-bijwerken). Per-user setup or portable ZIP. See [installation and opt-in updates](USER_GUIDE.md#installation-and-updates). [Roadmap](ROADMAP.md) · [Integrity checks](docs/identity.md)
 
 **1.0.5 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
 
@@ -65,19 +28,19 @@ GeneaCheck Studio helps genealogists check a family tree, compare evidence and r
 - Prepare archive searches, compare documentary evidence and approve selected discoveries in one operation.
 - Export GEDCOM, PDF, Word, Excel, CSV, Markdown, HTML, JSON and tree charts in SVG, PNG or PDF. Available formats depend on the report.
 
-[Discovery review](docs/screens/review.png) · [Nederlandse beoordeling](docs/screens/review-nl.png) · [Instellingen](docs/screens/settings-nl.png)
+[Branch preview](docs/screens/branch-en.png) · [Voorvertoning familietak](docs/screens/branch-nl.png) · [Discovery review](docs/screens/review.png) · [Nederlandse beoordeling](docs/screens/review-nl.png) · [Instellingen](docs/screens/settings-nl.png)
 
-Screenshots show fictional records with deliberate errors. To investigate a duplicate, compare dates, relatives and original sources. Keep uncertain identities separate. Record the archive, page or image number in Sources and attach a citation to the relevant fact.
+The branch previews show Studio 1.0.5 with fictional data. The older tree, discovery and settings examples illustrate fictional records and may differ in layout. See the [earlier screenshot series](screenshots/README.md). To investigate a duplicate, compare dates, relatives and original sources. Keep uncertain identities separate. Record the archive, page or image number in Sources and attach a citation to the relevant fact.
 
 ## Install on Windows 11 x64
 
-### Published 1.0.3 installation (previous version)
+1. Install the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Open the [latest stable release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) and expand **Assets**. For this exact version use [1.0.5](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5).
+2. Choose the file ending in `-Windows-x64-Setup.exe` (per user) or `-Windows-x64.zip` (portable) and download `SHA256SUMS.txt` from the same release. Follow the [verification and SmartScreen instructions](USER_GUIDE.md#installation-and-updates) before opening either file. The 1.0.5 Windows files are unsigned.
+3. Run the verified installer or extract the entire portable archive into a new folder and open `GeneaCheck.exe`. Keep `_internal` and the other folders together.
 
-1. Obtain the 1.0.3 Windows ZIP and its matching SHA-256 sidecar. A clean Windows machine still needs verification.
-2. In PowerShell, run `Get-FileHash .\GeneaCheck-Studio-1.0.3-Windows-x64.zip -Algorithm SHA256` and compare every character. These files are unsigned. SmartScreen may warn you. Stop if uncertain and leave protection enabled.
-3. Extract the entire archive to a writable folder. Open **GeneaCheck.exe** inside the GeneaCheck folder. Keep the adjacent **_internal** folder intact. For a desktop shortcut, create it from that executable to inherit the icon.
+[Install, upgrade or remove Studio](USER_GUIDE.md#installation-and-updates) · [Installeren, bijwerken of verwijderen](HANDLEIDING.md#installeren-en-bijwerken)
 
-Tested on Windows 11 x64 with standard Windows fonts. No separate Python installation, GPU, login or internet connection is required for core use. Allow space for project revisions, backups and any managed documents. The executable is unsigned.
+Tested on Windows 11 x64 with standard Windows fonts. No separate Python installation, GPU, login or internet connection is required for core use. Allow space for project revisions, backups and any managed documents. Keep user data outside the application folder.
 
 ## First project
 
@@ -94,7 +57,7 @@ English is the default. Choose Nederlands or install another JSON pack through S
 
 ## Optional CLI and AI clients
 
-Open PowerShell in the extracted folder. Run `.\geneacheck-cli.exe --version` and then `.\geneacheck-cli.exe --project "C:\Trees\Example.gcs" project info` with your test path. The [CLI](docs/cli/README.md) runs with your Windows permissions. Raw commands can disclose the whole project.
+Open PowerShell in the installed or extracted program folder. Run `.\geneacheck-cli.exe --version` and then `.\geneacheck-cli.exe --project "C:\Trees\Example.gcs" project info` with your test path. The [CLI](docs/cli/README.md) runs with your Windows permissions. Raw commands can disclose the whole project.
 
 For one local project use **Settings → Connect an AI client (MCP)**. Choose a test copy and a client. Save Read-only, leave both boxes clear and copy the generated entry. See [MCP access levels](docs/mcp/configuration.md). Back up your client settings. For Unsloth use the single stdio command. Otherwise merge only that entry into [Codex](docs/mcp/codex-integration.md) or [Claude Desktop](docs/mcp/claude-integration.md) and restart. Claude is documented and untested. Ask for project_info and verify the counts. The client starts the server. Review [privacy](docs/mcp/privacy.md) before granting more access. Wait for writes to finish and reopen Studio after submissions. GeneaCheck cannot control other terminal or file access you give the client.
 
@@ -119,19 +82,58 @@ Deleting research results preserves imported facts and citations. Undo restores 
 - Windows DPAPI protects saved provider keys. Enter credentials only in the key field. Projects, backups, documents and exports may contain sensitive information and are not encrypted by this feature.
 - Check every excerpt, image and note for living people. Structured privacy filtering cannot redact free text. Confirm where a local proxy forwards information. External providers have their own retention policies.
 - Discovery import is additive. Existing-record corrections, witness details and marriage events require manual editing. Incomplete evidence or a conflicting claim can block a proposal.
-- Image support depends on the selected model. Streaming and tool execution are disabled. The local llama.cpp backend was tested with Gemma 4 and Qwen4 during the 0.7.0 development cycle. Other gateways and hosted providers are unverified.
+- Image support depends on the selected model. The built-in AI Research Assistant disables streaming and tool execution. External MCP hosts have separate permissions. The local llama.cpp backend was tested with Gemma 4 and Qwen4 during the 0.7.0 development cycle. Other gateways and hosted providers are unverified.
 - Large projects may pause during validation or backups. Technical previews preserve original data and provider text. Check results before publication.
 
 ## Build from source
 
-Extract GeneaCheck-Studio-1.0.3-Source.zip separately. Follow [source preparation](SOURCE-ACCESS.md) including the SQLite replacement and patched OpenSSL environment before running Build.bat.
+From the [matching release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5), verify and extract the attached `GeneaCheck-Studio-<version>-Source.zip` separately. GitHub’s automatic source snapshots omit the bundled dependencies. Follow [source preparation](SOURCE-ACCESS.md) including the SQLite replacement and patched OpenSSL environment before running Build.bat.
 
 Run `.\.venv\Scripts\python.exe make_icon.py` to regenerate the PNG and ICO from the SVG. Build.bat produces the runtime directory. Include the guides, licence and notices when redistributing it.
 
 
 **GNU libiconv 1.19** © 1999–2026 Free Software Foundation, Inc. The Windows lxml extensions use this library under [LGPL 2.1 or later](notices/libiconv-LGPL-2.1.txt). You may modify the work for your own use and reverse engineer it to debug changes. Follow [RELINK.md](RELINK.md) for replacement.
 
-Keep [codec and AOM patent terms](Compliance/Codec-notices.txt), [nested notices](Compliance/Nested-notices.txt), [Rust notices](Compliance/Rust-notices.txt), all existing notices and [source access](SOURCE-ACCESS.md) with every copy. AOM Patent License 1.0 §1.2.1 requires licensees relying on the grant to make their Necessary Claims available under that licence and reproduce its text with the implementation. The AOM source archive retains PATENTS at its root.
+Keep the packaged codec and AOM patent terms (`Compliance/Codec-notices.txt`), `Compliance/Nested-notices.txt`, `Compliance/Rust-notices.txt`, all existing notices and [source access](SOURCE-ACCESS.md) with every copy. AOM Patent License 1.0 §1.2.1 requires licensees relying on the grant to make their Necessary Claims available under that licence and reproduce its text with the implementation. The AOM source archive retains PATENTS at its root.
+
+## Earlier releases
+
+See the [changelog](CHANGELOG.md) for the full history. The following measurements and examples refer to earlier versions.
+
+### Changes in 1.0.3
+
+Review the new **Privacy & Research** settings before connecting MCP. Choose strict, historical or unrestricted access and check excluded people locally. Name search now ranks variants and parent review can link an existing person. See [release notes](RELEASE_NOTES.md) and [MCP privacy](docs/mcp/privacy.md).
+
+### Changes in 1.0.2
+
+The family tree **Actions** button opens its menu at the cursor again. Before deleting a person, Studio identifies blocking family roles, research links and incoming GEDCOM references, including one-sided and nested links. Review the reported IDs before detaching anything. Confirmed deletions preserve Undo/Redo and the integrity of remaining records.
+
+#### Research across a project
+
+* `project_possible_duplicates` compares names, life spans and visible relatives. Check ancestry paths and cycle warnings before considering a merge. The scan retains up to 32 recent people per name key and can miss pairs.
+* `project_date_conflicts` distinguishes impossible sequences from uncertain dates. A baptism more than one calendar year after the latest possible birth triggers a warning by default. Set `baptism_years` from 0 to 100 for the current call.
+* `project_relationship_audit` checks reciprocal links, family roles, cycles and parental ages.
+* `project_missing_data` separates missing given names from missing surnames. It distinguishes a record without a citation from an event without one. A citation alone does not establish accuracy.
+* With `--reports`, `source_get` retains ID and title and adds paginated citations, metadata and availability indicators. Extended text requires living-person access. Transcriptions may be clipped. The original document remains unopened.
+
+Check coverage, privacy exclusions and revision before interpreting counts. Hidden relatives can conceal a cycle. Follow next_offset until null and restart if the revision changes.
+
+#### Muse Glimmer 1.5 30B field test
+
+| Measurement | 1.0.1 | First 1.0.2 build | 1.0.2 QA |
+|---|---:|---:|---:|
+| Context used | 44.6k | 29.7k | 37.8k |
+| Generation (tokens/s) | 61.1 | 55.4 | 56.6 |
+
+In this task the QA build used 15.2% less context than 1.0.1 and produced a more complete and reliable research report according to the tester. The project revisions differed by one deleted person. These observations apply to this run only. Other workloads and hardware can yield different results.
+
+### Changes in 1.0.1
+
+* Delete Family is available in Families and the tree context menu. Review the members and details before confirming. Family events and attached citations are removed, project evidence is detached, and individual records and independent sources remain.
+* Person merges retain the chosen record's administrative timestamp when both exist. Preview shows omitted values. Alternative names, linked evidence and compatible annotations remain. Conflicting privacy restrictions still require review.
+* Tree cards use recorded SEX values. Blue indicates M, pink F and grey any other or absent value. Masked people remain neutral in exported charts.
+* The English and Dutch Advanced GEDCOM Editor shows named links, field descriptions and raw lines. It validates changes and updates reciprocal family links. Use Undo and Redo in Studio after saving.
+
 
 ## Licence
 

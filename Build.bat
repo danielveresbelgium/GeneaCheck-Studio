@@ -6,6 +6,7 @@ if not defined GC_PATCHED_SSL (
 )
 if not defined GC_PYTHON set "GC_PYTHON=.venv\Scripts\python.exe"
 if not exist "%GC_PYTHON%" call Install.bat
+"%GC_PYTHON%" -B check_docs.py || exit /b 1
 "%GC_PYTHON%" -m PyInstaller --version >nul 2>nul
 if errorlevel 1 (
   where uv >nul 2>nul
@@ -21,6 +22,8 @@ xcopy /I /Y locales\*.json "%OUT%\locales\" || exit /b 1
 xcopy /I /Y assets\geneacheck.png "%OUT%\assets\"
 xcopy /I /Y docs\core-api\*.md "%OUT%\docs\core-api\" || exit /b 1
 copy /Y docs\core-api\example.py "%OUT%\docs\core-api\" >nul
+xcopy /I /Y screenshots\*.png "%OUT%\screenshots\" || exit /b 1
+copy /Y screenshots\README.md "%OUT%\screenshots\" >nul || exit /b 1
 xcopy /I /Y docs\screens\*.png "%OUT%\docs\screens\" || exit /b 1
 xcopy /E /I /Y docs\cli "%OUT%\docs\cli" || exit /b 1
 xcopy /E /I /Y docs\mcp "%OUT%\docs\mcp" || exit /b 1

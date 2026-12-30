@@ -1,6 +1,6 @@
 # Release roadmap
 
-## 1.0.5 · Family Branch Management & AI Integration Update
+## [1.0.5](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5) · Released · Family Branch Management & AI Integration Update
 
 * #1 — Children in the family tree and chart exports follow birth order. Partial dates use the earliest date. Ties keep CHIL order. Unknown, invalid and conflicting dates come last. Baptisms are excluded. The GEDCOM order stays intact.
 * #3 — Review a family branch before deletion. Including the selected person or partners is optional. Shared relatives are protected. Studio verifies a backup, commits one revision and supports Undo and Redo.

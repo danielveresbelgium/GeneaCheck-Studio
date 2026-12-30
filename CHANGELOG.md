@@ -4,6 +4,8 @@
 * #3 — Review a family branch before deletion. Including the selected person or partners is optional. Shared relatives are protected. Studio verifies a backup, commits one revision and supports Undo and Redo.
 * #3 — Choose Read-only, Research Mode or Edit Mode per project. Edit adds only a locally confirmed branch request. Connect Unsloth Desktop with the generated command. GeneaCheck Research Skill 0.1.2 supports the workflow.
 
+[Release assets and installation notes](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5) · [Local release notes](RELEASE_NOTES.md). Research Skill 0.1.2 is distributed separately.
+
 # 1.0.4 · Data Integrity & Safety Update
 
 * #12 — Add per-user Windows setup and optional .gcs Open with registration.

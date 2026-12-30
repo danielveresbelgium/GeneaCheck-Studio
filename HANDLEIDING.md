@@ -1,26 +1,50 @@
-# 1.0.5 · Family Branch Management & AI Integration Update
+# GeneaCheck Studio 1.0.5 · Family Branch Management & AI Integration Update
 
 ## Familietakken en MCP-toegang
 
-Kinderen staan op volgorde van BIRT/DATE. Bij gedeeltelijke datums telt de vroegst mogelijke dag. Bij gelijke en ontbrekende datums blijft de CHIL-volgorde behouden. Grafische exports respecteren afscherming en de keuze om alleen jaren te tonen.
+Kinderen staan op volgorde van BIRT/DATE. Bij gedeeltelijke datums telt de vroegst mogelijke dag. Onbekende, ongeldige en tegenstrijdige datums komen onderaan. Bij gelijke datums en binnen die laatste groep blijft de CHIL-volgorde behouden. Een doopdatum vervangt geen geboortedatum. De volgorde in het GEDCOM-bestand verandert niet. Grafische exports respecteren afscherming en de keuze om alleen jaren te tonen.
 
 Kies in de MCP-instellingen het project en de client. Sla de toegangsgrens op, kopieer de configuratie, herstart de client en controleer project_info.access_mode. Alleen-lezen is standaard. De onderzoeksmodus staat uitsluitend voorstellen ter beoordeling toe. Het veld writable geeft aan of de server voorstellen kan opslaan. De bewerkingsmodus voegt alleen takverwijdering na lokale bevestiging toe. Een bestaande configuratie met --submit behoudt onderzoekstoegang totdat u een projectbeleid opslaat.
 
 Controleer bij GeneaCheck Research Skill 0.1.2 eerst branch_analyze en branch_preview. Houd hetzelfde project open in Studio en sluit andere dialoogvensters. Na branch_execute controleert u de vergrendelde opties en bevestigt u lokaal binnen 90 seconden na de voorvertoning. Na annulering, verloop of revisiewijziging is een nieuwe voorvertoning nodig. Takverwijdering vereist altijd een geverifieerde back-up, ook als optionele bescherming uitstaat.
 
+De Research Skill 0.1.2 is optioneel en wordt niet meegeleverd. Zie [Unsloth Desktop](docs/mcp/onderzoek-102.md).
+
 ## Installeren en bijwerken
 
-Windows 11 x64 vereist de Microsoft VC++ x64-runtime. Sla uw werk op en sluit Studio, CLI en MCP. Installeer per gebruiker in de voorgestelde map. De snelkoppeling in Start is inbegrepen. De bureaubladsnelkoppeling en Openen met voor .gcs zijn optioneel. U kiest de standaardapp in Windows. Gebruik dezelfde map voor een upgrade. Verwijder via Geïnstalleerde apps. Bewaar projecten, media en back-ups buiten de programmamap. Houd de portable editie apart.
+### Download en controle
+
+1. Gebruik Windows 11 x64 en installeer de [Microsoft VC++ x64-runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Voor lokaal gebruik hebt u geen Python, GPU, account of internet nodig na installatie. Reserveer ruimte voor revisies, documenten en back-ups.
+2. Open **Assets** bij de [nieuwste stabiele release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) of bij [versie 1.0.5](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5). Kies `GeneaCheck-Studio-<versie>-Windows-x64-Setup.exe` voor installatie per gebruiker of `GeneaCheck-Studio-<versie>-Windows-x64.zip` voor portable gebruik. Neem ook `SHA256SUMS.txt` van diezelfde release. De broncode is geen Windows-installatiepakket.
+3. Voer dit in PowerShell uit en plak het volledige bestandspad zonder aanhalingstekens.
+
+~~~powershell
+Get-FileHash -LiteralPath (Read-Host 'Pad naar het gedownloade bestand') -Algorithm SHA256
+~~~
+
+Vergelijk alle 64 tekens met de regel voor precies die bestandsnaam. Stop bij een ontbrekende regel, afwijking of twijfel aan de herkomst. De Windows-bestanden van 1.0.5 zijn **niet digitaal ondertekend**. [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) kan op basis van de reputatie van bestand en uitgever waarschuwen of een onbekende uitgever tonen. Een overeenkomende hash bewijst de identiteit van de uitgever niet. Laat beveiliging ingeschakeld. Annuleer bij twijfel, een virusmelding of blokkering door uw organisatie.
+
+### Installeren, vervangen en verwijderen
+
+- **Vooraf** — Bewaar projecten, back-ups en media buiten de programmamap. Maak vóór een upgrade een afzonderlijke kopie, ook van gekoppelde documenten. Sluit Studio, CLI en MCP.
+- **Installatie** — Start het gecontroleerde installatieprogramma. Gebruik voor upgrades dezelfde map. De snelkoppeling in het startmenu is inbegrepen, de bureaubladsnelkoppeling en **Openen met** voor `.gcs` zijn optioneel. Kies uw standaardapp in Windows.
+- **Portable** — Pak de volledige ZIP uit in een nieuwe map. Houd `_internal`, talen en documentatie bij `GeneaCheck.exe` en start dat bestand. Bewaar de vorige map tot u een projectkopie hebt gecontroleerd.
+- **Na een wijziging** — Controleer het MCP-pad, herstart de client en vraag `project_info` op. Bij 1.0.5 is geen schemamigratie nodig.
+- **Verwijderen** — Koppel eerst de MCP-client los. Kies **Instellingen → Apps → Geïnstalleerde apps → GeneaCheck Studio → Verwijderen** of verwijder bij portable gebruik uitsluitend de uitgepakte programmamap. Controleer apart welke instellingen, sleutels en gegevens u wilt bewaren.
+
+### Updatecontrole
 
 Kies **Help → Controleren op updates** voor stabiele versies en versienotities. **GitHub bij opstarten controleren** staat standaard uit. Na inschakeling ontvangt GitHub bij elke normale start een openbare HTTPS-aanvraag met gewone verbindingsgegevens zoals IP-adres en programmanaam. Studio stuurt geen projectgegevens, volgcodes of telemetrie. Offline kunt u doorwerken. Alleen de handmatige controle toont verbindingsfouten.
 
-Kies Downloaden en controleren en een lokale map. Studio controleert naam, bestandsgrootte en SHA-256. Een hash van dezelfde bron bewijst niet wie de uitgever is. Start het gecontroleerde installatiebestand alleen als u wilt bijwerken. Pak een portable ZIP uit in een nieuwe map. Lokale builds zijn niet ondertekend en kunnen SmartScreen-waarschuwingen geven. Laat Windows-beveiliging aan. Stop bij twijfel.
+Kies Downloaden en controleren en een lokale map. Studio controleert naam, bestandsgrootte en SHA-256. Een hash van dezelfde bron bewijst niet wie de uitgever is. Start het gecontroleerde installatiebestand alleen als u wilt bijwerken. Pak een portable ZIP uit in een nieuwe map. U voert de installatie zelf uit.
+
+## Projectintegriteit
 
 Open een wegwerpkopie en kies **Bestand → Projectintegriteit controleren**. Blader met Vorige en Volgende. Naar onderdeel selecteert waar mogelijk de bijbehorende taak, bewijsregel of het document, of opent het overzicht van voorstellen. Vergelijk historische ID’s en ongeldige verwijzingen met een betrouwbare back-up. Een vermoeden is geen bewijs van schade. Losgekoppelde geschiedenis bewaart eerdere beslissingen. Een lege lijst zegt alleen iets over de uitgevoerde controles.
 
 **JSON opslaan** schrijft de revisie en diagnosecodes naar een nieuw bestand. Kies een lokale privémap buiten cloudsynchronisatie. Verwijzingen kunnen personen herkenbaar maken. Er vindt geen automatisch herstel plaats. Bij een lange geschiedenis kan de controle even duren. Vraag na de upgrade de voorstelsleutels opnieuw op met discovery_list.
 
-# 1.0.5 · Windows x64
+## Privacyinstellingen
 
 Open **Privacy en onderzoek** in de instellingen. Bekijk de uitgesloten personen en redenen lokaal, sla de keuze op en herstart MCP. Controleer in `project_info` de waarden `privacy_mode` en `age_threshold`. De keuze geldt voor alle projecten in het Windows-profiel en verandert de GEDCOM-gegevens niet.
 
@@ -28,7 +52,7 @@ Open **Privacy en onderzoek** in de instellingen. Bekijk de uitgesloten personen
 * **Historisch onderzoek** toont ook vermoedelijk overleden personen. Zelfs de laatst mogelijke geboorte of doop moet de grens halen (standaard 120 jaar, instelbaar van 1 tot 999). Bij alleen een jaartal telt 31 december. Mogelijk levende personen en personen met onbekende status blijven verborgen.
 * **Onbeperkt lokaal onderzoek** toont ook levende personen. Een MCP-client kan gegevens doorsturen naar een clouddienst. Gebruik dit alleen met toestemming.
 
-Een leeg Studio-profiel begint in de historische modus. Bestaande profielen zonder keuze starten strikt. Bij onleesbare instellingen geldt de strikte modus. Gebruik voor gevoelige projecten `--privacy strict` en verwijder `--living`, want dat heeft altijd voorrang. Controleer vrije tekst afzonderlijk.
+Een leeg Studio-profiel begint in de historische modus. Bestaande profielen zonder keuze starten strikt. Bij onleesbare instellingen geldt de strikte modus. Gebruik voor gevoelige projecten `--privacy strict` en verwijder `--living`. Bij familietakken moeten zowel het opgeslagen privacybeleid als het serverfilter alle betrokken personen toelaten. Controleer vrije tekst afzonderlijk.
 
 Zoek ook op omgekeerde naamvolgorde, roepnamen en alternatieve schrijfwijzen. Controleer bij een voorgestelde ouder eerst het kind. Kies expliciet een bestaande ouder of een nieuwe persoon. Lees bij een geblokkeerde actie de reden naast het voorbeeld.
 
@@ -37,7 +61,7 @@ Open GeneaCheck.exe in de uitgepakte map GeneaCheck. In de boom opent Acties het
 
 Zie [Unsloth en projectonderzoek](docs/mcp/onderzoek-102.md).
 
-# GeneaCheck Studio 1.0.5 · Extern onderzoek
+## Extern onderzoek
 
 Open een lokaal project en raadpleeg de [MCP-handleiding](docs/mcp/README.md). De standaardinstelling laat alleen lezen toe. Met --submit kan een vertrouwde toepassing een voorstel voorleggen. Sluit het project en open het opnieuw na een externe indiening. Selecteer een onderzoeksresultaat en scrol onder het overzicht naar de volledige samenvatting, alle geraadpleegde bronnen, transcripties, tegenstrijdigheden en vervolgstappen. Controleer zelf het origineel. Een afgerond onderzoek kan nog steeds onzeker bewijs opleveren. Alleen de gebruiker mag een voorstel aanvaarden en de import bevestigen. Met Onderzoeksrapport opslaan maakt u een UTF-8-tekstbestand. Bewaar dit vertrouwelijk.
 
@@ -59,7 +83,7 @@ Handmatige back-ups, veiligheidskopieën en oude back-ups blijven bewaard totdat
 
 Kies de taal bij Instellingen. Open **Vertaalmap**, plaats daar het JSON-bestand en start het programma opnieuw. Ontbrekende vertalingen verschijnen in het Engels.
 
-## Onderzoek beoordelen in 0.7.2
+## Onderzoek beoordelen
 
 Zoek in **Personen** en **Gezinnen** naar **Bennett, Thomas** of **Thomas Bennett**. De schrijfwijze en voorvoegsels volgen de naamvelden in GEDCOM. Namen zonder duidelijke onderverdeling blijven intact. Klik in de stamboom met rechts op een kaart. **Broers en zussen bekijken** vergelijkt de ouders van meerdere gezinnen. Bij onvoldoende informatie blijft de aanduiding algemeen. Dubbelklik om het startpunt te wijzigen. **AI-onderzoek** selecteert de persoon op de kaart.
 
@@ -119,6 +143,8 @@ Elke bevestigde wijziging maakt een versie. Met Ongedaan maken en Opnieuw uitvoe
 ## Stamboom
 
 Selecteer een persoon en kies **Acties → Familietak verwijderen**. De voorvertoning omvat alle generaties, ook ingeklapte takken. De geselecteerde persoon en partners blijven standaard behouden. Controleer na elke optiewijziging welke personen, gezinnen en koppelingen verdwijnen of blijven. Beschermde personen blijven in het project. Annuleren is de standaardkeuze. Bevestig pas na controle. Studio controleert vóór verwijdering een back-up. U kunt de wijziging ongedaan maken en opnieuw uitvoeren.
+
+![Studio 1.0.5 met drie fictieve afstammelingen en beide opties uit](docs/screens/branch-nl.png)
 
 Zoek een naam en kies Als startpunt. Groen geeft het startpunt aan. De rand toont de selectie. Kies het directe gezin, voorouders, nakomelingen of de gecombineerde weergave. Beperk het aantal generaties en kies bij grote bomen een ander startpunt. Er verschijnen maximaal 180 personen tegelijk. Een gedeelde voorouder krijgt één kaart met meerdere verbindingen.
 

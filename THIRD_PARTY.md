@@ -5,7 +5,7 @@ GeneaCheck Studio 1.0.5 is GPL-3.0-only. The GPL licence in LICENSE applies to t
 
 **GNU libiconv 1.19** © 1999–2026 Free Software Foundation, Inc. The Windows lxml extensions use this library under [LGPL 2.1 or later](notices/libiconv-LGPL-2.1.txt). You may modify the work for your own use and reverse engineer it to debug changes. Follow [RELINK.md](RELINK.md) for replacement.
 
-Keep [codec and AOM patent terms](Compliance/Codec-notices.txt), [nested notices](Compliance/Nested-notices.txt), [Rust notices](Compliance/Rust-notices.txt), all existing notices and [source access](SOURCE-ACCESS.md) with every copy. AOM Patent License 1.0 §1.2.1 requires licensees relying on the grant to make their Necessary Claims available under that licence and reproduce its text with the implementation. The AOM source archive retains PATENTS at its root.
+Keep the packaged codec and AOM patent terms (`Compliance/Codec-notices.txt`), `Compliance/Nested-notices.txt`, `Compliance/Rust-notices.txt`, all existing notices and [source access](SOURCE-ACCESS.md) with every copy. AOM Patent License 1.0 §1.2.1 requires licensees relying on the grant to make their Necessary Claims available under that licence and reproduce its text with the implementation. The AOM source archive retains PATENTS at its root.
 
 ## Runtime
 

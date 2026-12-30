@@ -2,6 +2,20 @@
 
 ## Unsloth Desktop
 
+Gebruik bij voorkeur de opdracht die Studio voor Unsloth Desktop maakt. Sla in de MCP-instellingen eerst de toegang voor het juiste project op. Controleer na opnieuw verbinden `project_info.access_mode`. Het handmatige voorbeeld hieronder gebruikt alleen-lezen met rapporten.
+
+| Toegang | Zonder / met `--reports` | Wat mag de client? |
+|---|---|---|
+| Alleen-lezen | 18 / 22 | Lezen en `branch_analyze` uitvoeren |
+| Onderzoek | 19 / 23 | Ook voorstellen ter beoordeling indienen. `writable=true` geeft geen algemene bewerkingsrechten. |
+| Bewerken | 21 / 25 | Ook een takverwijdering voorbereiden en lokaal ter goedkeuring aanbieden |
+
+Een oude expliciete `--submit` blijft werken totdat Studio een projectbeleid opslaat. Sla Alleen-lezen op om dit in te trekken. Voor Bewerken zijn zowel het opgeslagen beleid als `--edit` vereist. Rapporten kunnen vrije tekst bevatten. Voor takken gelden het opgeslagen privacybeleid én het procesfilter.
+
+De aparte GeneaCheck Research Skill 0.1.2 volgt dezelfde stappen. Analyseer eerst de juiste persoon via `branch_analyze`. Controleer daarna `branch_preview`, inclusief beschermde relaties en beide standaard uitgeschakelde opties. Vraag uitsluitend op uitdrukkelijk verzoek `branch_execute` met de ontvangen `preview_id` en `revision`. Laat hiervoor hetzelfde project open in Studio en sluit andere dialoogvensters. De gebruiker beoordeelt het plan en bevestigt lokaal binnen 90 seconden vanaf de voorvertoning. Annuleren is standaard. Stop bij weigering, verloop, blokkade of wijziging. Hergebruik het verzoek nooit. Controleer bij een time-out de geschiedenis. Oudere servers zonder deze tools ondersteunen deze verwijdering niet.
+
+### Handmatige leesverbinding
+
 1. Bewaar de volledige Windows x64-map bij elkaar. Voorbeeldmap C:\Apps\GeneaCheck. Installeer zo nodig de Microsoft Visual C++ x64-runtime. De server heeft geen aparte Python-installatie nodig.
 2. Importeer voor een proef docs/cli/examples/family.ged in Studio, sla op als een nieuw lokaal .gcs-bestand en sluit het project. Gebruik een absoluut pad op een lokale schijf.
 3. Voeg bij de MCP-instellingen van Unsloth Desktop een lokale server met naam GeneaCheck toe. Kies stdio. Bij een enkel opdrachtveld gebruikt u bijvoorbeeld
@@ -12,7 +26,7 @@
 
    Zijn er aparte velden, vul dan het exe-pad bij Command in en geef --project, het volledige projectpad en desgewenst --reports als afzonderlijke argumenten op. Vervang het voorbeeldpad. Gebruik geen HTTP-adres. Lokale opdrachten moeten door de eigenaar zijn toegestaan. De geteste backend controleert UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1. Gebruik uitsluitend een lokale, afgeschermde instantie. Wijzig geen algemeen netwerkbeleid.
 4. Sla op, activeer de verbinding en schakel de gewenste tools in voor een chat met een model dat toolaanroepen ondersteunt. Herstart de verbinding na een update. Laat project_info uitvoeren en controleer revisie en rechten. Standaard zijn 18 tools beschikbaar. --reports voegt vier leestools toe. --living verruimt de gegevensscope en is alleen geschikt met uitdrukkelijke toestemming. Laat --submit en --edit weg voor uitsluitend lezen. De toegang tot bestanden wordt door het Windows-account bepaald.
-5. Bij project_locked sluit u eerst de schrijvende toepassing. Bij ontbrekende tools controleert u de argumenten, de actieve chat en de vernieuwde catalogus. Schakel de server uit of verwijder alleen de nieuwe configuratie om hem los te koppelen.
+5. Wacht bij `project_locked` tot de schrijfbewerking klaar is en controleer de revisie opnieuw. Bij ontbrekende tools controleert u de argumenten, de actieve chat en de vernieuwde catalogus. Schakel de server uit of verwijder alleen de nieuwe configuratie om hem los te koppelen.
 
 ## Resultaten lezen
 

@@ -1,6 +1,6 @@
 # GeneaCheck CLI 1.0.5 · Core API v1
 
-Keep all three executables, _internal and locales together. Open PowerShell in the extracted GeneaCheck directory as a normal user. Commands run once and close their session. There is no background provider or project selection. Use quoted paths and IDs in both shells.
+Keep all three executables, _internal and locales together. Open PowerShell in the installed or extracted GeneaCheck directory as a normal user. Commands run once and close their session. There is no background provider or project selection. Use quoted paths and IDs in both shells.
 
 ```powershell
 .\geneacheck-cli.exe --help
@@ -27,12 +27,12 @@ Person search accepts --fuzzy 0.85 for optional spelling similarity. Research co
 
 ## Local access
 
-Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
+Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Run `project info` again and check its output for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
 
 * **Strict privacy** (`strict`) requires recorded death or qualifying burial evidence. Check empty DEAT tags, which count as death unless contradicted by DEAT N.
 * **Historical research** (`historical`) also admits presumed deaths. The latest possible birth, baptism or christening must be at least 120 years ago by default (adjustable from 1 to 999). For a year alone, count from December 31. Unknown and potentially living people stay hidden.
 * **Unrestricted local research** (`unrestricted`) includes living and unknown people. An MCP host can forward results to cloud services. Use only with permission and a trusted client.
 
-First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Pin `--privacy strict` for sensitive projects and remove legacy `--living`, which always wins. Review free text separately because partial names and indirect clues can remain.
+First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Choose strict privacy in Studio for sensitive projects. Check the effective profile with the CLI command `project info`. Review free text separately because partial names and indirect clues can remain.
 
 Use the global `--local-full` switch only for authorized local inspection. The research group rejects this override.

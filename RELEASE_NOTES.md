@@ -4,7 +4,16 @@
 * #3 — Review a family branch before deletion. Including the selected person or partners is optional. Shared relatives are protected. Studio verifies a backup, commits one revision and supports Undo and Redo.
 * #3 — Choose Read-only, Research Mode or Edit Mode per project. Edit adds only a locally confirmed branch request. Connect Unsloth Desktop with the generated command. GeneaCheck Research Skill 0.1.2 supports the workflow.
 
-Close Studio and MCP before upgrading. Projects need no schema migration. Save Read-only explicitly to revoke legacy --submit access. Restart clients and check project_info. See [permissions](docs/mcp/configuration.md).
+[Release assets for 1.0.5](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5) · [Latest stable release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest)
+
+- `GeneaCheck-Studio-1.0.5-Windows-x64-Setup.exe` for per-user installation
+- `GeneaCheck-Studio-1.0.5-Windows-x64.zip` for portable use
+- `GeneaCheck-Studio-1.0.5-Source.zip` for the source bundle
+- `SHA256SUMS.txt` for SHA-256 verification of all three files
+
+The Windows files are unsigned. Review [SmartScreen and installation](USER_GUIDE.md#installation-and-updates) or [installeren en bijwerken](HANDLEIDING.md#installeren-en-bijwerken). Research Skill 0.1.2 is a separate companion.
+
+Close Studio, CLI and MCP before upgrading. Projects need no schema migration. Save Read-only explicitly to revoke legacy --submit access. Restart clients and check project_info. See [permissions](docs/mcp/configuration.md).
 
 # 1.0.4 · Data Integrity & Safety Update
 

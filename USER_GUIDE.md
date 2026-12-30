@@ -1,26 +1,50 @@
-# 1.0.5 · Family Branch Management & AI Integration Update
+# GeneaCheck Studio 1.0.5 · Family Branch Management & AI Integration Update
 
 ## Family branches and MCP access
 
-Children are displayed by BIRT/DATE, using the first possible day for partial dates. Ties and undated children retain CHIL order. Chart exports respect masking and year-only settings.
+Children are displayed by BIRT/DATE, using the first possible day for partial dates. Unknown, invalid and conflicting dates come last. Ties and that final group retain CHIL order. Baptism dates are never substituted. The GEDCOM order stays intact. Chart exports respect masking and year-only settings.
 
 In **Settings → Connect an AI client (MCP)** choose the project and client, save the access limit and copy the configuration. Restart the client and check project_info.access_mode. Read-only is the default. Research Mode allows pending submissions only. The legacy writable field reports submission capability. Edit Mode adds only branch deletion with local approval. Explicit --submit continues to enable Research on older configurations until you save a policy.
 
 For GeneaCheck Research Skill 0.1.2, review branch_analyze and branch_preview before requesting branch_execute. Keep this project open in Studio and close other dialogs. Check the locked options and confirm locally within 90 seconds of preview. Cancellation, expiry or revision changes require a fresh preview. Branch deletion always requires a verified backup, even when optional protection is off.
 
+Research Skill 0.1.2 is optional and supplied separately. See the [MCP workflow](docs/mcp/configuration.md).
+
 ## Installation and updates
 
-Windows 11 x64 requires the Microsoft VC++ x64 runtime. Save work and close Studio, CLI and MCP before setup. Install per user in the suggested directory. Start menu shortcut included. Desktop shortcut and **Open with** for .gcs are optional. Windows lets you choose the default. Upgrade in the same folder. Uninstall through Installed apps. Store projects, media and backups outside program directories. Keep portable copies separate.
+### Download and verify
+
+1. Use Windows 11 x64 and install the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Local use after installation requires no Python, GPU, account or internet connection. Allow space for revisions, documents and backups.
+2. Open **Assets** on the [latest stable release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) or [version 1.0.5](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5). Choose `GeneaCheck-Studio-<version>-Windows-x64-Setup.exe` for per-user setup or `GeneaCheck-Studio-<version>-Windows-x64.zip` for portable use. Get `SHA256SUMS.txt` from that same release. Skip the source archives for Windows installation.
+3. In PowerShell, run the following and paste the full path without enclosing quotes.
+
+~~~powershell
+Get-FileHash -LiteralPath (Read-Host 'Downloaded file path') -Algorithm SHA256
+~~~
+
+Compare all 64 characters with the entry for that exact filename. Stop if missing, different or of uncertain origin. The 1.0.5 Windows files are **not digitally signed**. [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) may warn based on file and publisher reputation or show an unknown publisher. A matching hash cannot authenticate the publisher. Keep protection enabled. Cancel if unsure, if malware is detected or if your organization blocks the file.
+
+### Install, replace and remove
+
+- **Before starting** — Keep projects, backups and media outside program folders. Before upgrading make an independent copy including linked documents. Close Studio, CLI and MCP.
+- **Setup** — Run the verified installer. Upgrade in the same directory. The Start menu shortcut is included. Desktop shortcut and **Open with** for `.gcs` are optional. Choose the default app in Windows.
+- **Portable** — Extract the complete ZIP into a fresh directory. Keep `_internal`, locales and docs beside `GeneaCheck.exe` and launch it. Retain the previous folder until you verify a project copy.
+- **After changes** — Check the MCP path, restart the client and inspect `project_info`. No schema migration is required for 1.0.5.
+- **Removal** — Disconnect the MCP client first. Use **Settings → Apps → Installed apps → GeneaCheck Studio → Uninstall** or remove only the extracted program folder for portable use. Review retained preferences, keys and data separately.
+
+### Update checks
 
 In **Help → Check for updates**, review stable release notes. **Check GitHub at startup** is off by default. Enabling it sends one public HTTPS request per normal startup. GitHub sees ordinary connection metadata such as IP and user agent. Studio sends no project data, tracking identifiers or telemetry. Offline checks never block opening a project. Startup failures are silent. Manual checks report errors.
 
-Select Download and verify, then a local folder. Studio checks the expected file name, size and GitHub SHA-256. A digest from the same source does not prove publisher identity. For the installed edition, run the verified setup yourself only after consent. For portable use, extract into a fresh directory. Never overwrite your working copy. Unsigned local builds may trigger SmartScreen. Keep Windows protections enabled and stop if origin or integrity is uncertain.
+Select Download and verify, then a local folder. Studio checks the expected file name, size and GitHub SHA-256. A digest from the same source does not prove publisher identity. For the installed edition, run the verified setup yourself only after consent. For portable use, extract into a fresh directory. Never overwrite your working copy. Installation is manual.
+
+## Project integrity
 
 Open a disposable project copy and choose **File → Check project integrity**. Use Previous and Next to inspect results. Go to section selects the owning task, evidence or document when available, or opens the discoveries workspace. Historical IDs and broken pointers are shown for comparison only. Compare the indicated revision with a trusted backup. A suspicion is not proof of damage. Detached history preserves past decisions. No findings means only that these checks found none.
 
 **Save JSON** writes the revision and diagnostic codes to a new file. Pick a private local folder outside cloud sync. References may identify people. No automatic repairs. For large histories allow time for the scan. See [diagnostic coverage](docs/identity.md). Refresh discovery handles using discovery_list after upgrading.
 
-## Studio 1.0.5
+## Privacy settings
 
 Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
 
@@ -28,12 +52,11 @@ Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded 
 * **Historical research** (`historical`) also admits presumed deaths. The latest possible birth, baptism or christening must be at least 120 years ago by default (adjustable from 1 to 999). For a year alone, count from December 31. Unknown and potentially living people stay hidden.
 * **Unrestricted local research** (`unrestricted`) includes living and unknown people. An MCP host can forward results to cloud services. Use only with permission and a trusted client.
 
-First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Pin `--privacy strict` for sensitive projects and remove legacy `--living`, which always wins. Review free text separately because partial names and indirect clues can remain.
+First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Pin `--privacy strict` for sensitive projects and remove legacy `--living`. For branch tools, both the saved privacy policy and the server filter must allow all affected people. Review free text separately because partial names and indirect clues can remain.
 
 
 Tree Actions opens at the cursor. Deleting a person now requires an independent record. Inspect the reported IDs and roles in the GEDCOM editor. Review and explicitly detach relationships only when intended. Check research references and use Undo or Redo after confirmation. See [MCP tools](docs/mcp/tools.md).
 
-# GeneaCheck Studio 1.0.5
 
 ## External research
 
@@ -58,7 +81,7 @@ Only scheduled copies expire. Manual, protective and legacy copies stay until yo
 
 Choose a language under Settings. To install a translation, open **Translation folder**, copy the JSON file there and restart. English supplies missing labels.
 
-## Reviewing research in 0.7.2
+## Reviewing research
 
 In **People** and **Families**, look for **Bennett, Thomas** or type **Thomas Bennett**. Names follow GEDCOM surname boundaries and prefixes. Unstructured names remain intact. In **Family Tree**, right-click a card. **View siblings** compares recorded parents across families. A generic sibling label means the records do not establish full or half status. Double-click to change the root. **AI Research** selects the person on that card.
 
@@ -133,6 +156,8 @@ CSV and Markdown list current findings. JSON contains the record text, current f
 
 To review a branch, select a person and choose **Actions → Delete family branch**. The preview covers all generations, including collapsed branches. The selected person and partners are excluded by default. Review the people, families and links to delete and keep after each option change. Protected people stay in the project. Cancel is the default. Confirm only after checking the preview. Studio verifies a backup before deletion. Use Undo or Redo to move between revisions.
 
+![Studio 1.0.5 showing three fictional descendants with both options off](docs/screens/branch-en.png)
+
 Open Family Tree. Search for a name, select a result and press Set as root. The root is green. The outlined card is selected. Use Immediate family, Ancestors, Descendants or Combined. The generations control limits vertical depth. The chart draws up to 180 people. Set a closer root to explore a crowded region. A shared ancestor appears once, with multiple links.
 
 Drag the background to pan, use the wheel to zoom and press Fit to recenter. Select the minus or plus on a card to fold or reopen its branch. Solid green denotes a recorded marriage. Dotted green denotes a partnership without an affirmative marriage event. An amber dashed branch marks a different child relationship. Inspect the family for the recorded type. Double-click to edit. Right-click or choose Actions for relationships, navigation and review. Click the alert count to investigate. A question mark means the year is unknown.
@@ -188,7 +213,7 @@ Complete tree data sends all records to GEDCOM or JSON without privacy filtering
 
 ## Install and connect to Unsloth Desktop
 
-Install Microsoft's Visual C++ x64 runtime. Verify the Windows ZIP against its SHA-256 file and extract the entire folder to a new location. Open GeneaCheck.exe and save a copy of a project locally. Close the writer before connecting.
+Follow [installation and updates](#installation-and-updates). Use a local test project and copy the generated Unsloth command from Studio. The example below requests read access with reports. Keep Studio open on the same project for branch execution.
 
 In Unsloth Desktop's MCP settings, add a local stdio server named GeneaCheck. For a single command field use
 
@@ -196,7 +221,7 @@ In Unsloth Desktop's MCP settings, add a local stdio server named GeneaCheck. Fo
 "C:\Apps\GeneaCheck\geneacheck-mcp.exe" --project "C:\Research\Sample.gcs" --reports
 ~~~
 
-For separate fields use the executable as Command and three arguments (`--project`, the absolute project path and optional `--reports`). Replace both paths. Only enable local commands on a trusted local instance whose owner allows stdio. The tested backend checks `UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1`. Use `--privacy strict` without `--submit`, `--edit` or `--living` for strict read-only research.
+For separate fields use the executable as Command and two required arguments plus an optional flag (`--project`, the absolute project path and optional `--reports`). Replace both paths. Only enable local commands on a trusted local instance whose owner allows stdio. The tested backend checks `UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1`. Use `--privacy strict` without `--submit`, `--edit` or `--living` for strict read-only research.
 
 Save, reconnect, refresh the tool list and enable tools for the chat. Run `project_info` to check revision and rights. Expect 18 tools by default or 22 with reports in Read-only. Verify that `project_date_conflicts` accepts `baptism_years`. For project_locked, close the other writer. Keep the previous folder and a project backup for rollback.
 ## Research across a project

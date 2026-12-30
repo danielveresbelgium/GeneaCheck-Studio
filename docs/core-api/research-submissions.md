@@ -1,6 +1,6 @@
 # External research
 
-Use context on one deceased person. Depth defaults to zero and is capped at two. Existing records are assertions of the project. Pending claims are unconfirmed. Missing checks and unresolved links are distinct. Withheld living relatives cannot be assumed absent. history summarizes objective, date, status and outcome. discoveries filters by target and status and includes the original claim, evidence and external metadata.
+Use context on one person allowed by the saved privacy policy. For sensitive projects select strict privacy and review free text separately. Depth defaults to zero and is capped at two. Existing records are assertions of the project. Pending claims are unconfirmed. Missing checks and unresolved links are distinct. Withheld living relatives cannot be assumed absent. history summarizes objective, date, status and outcome. discoveries filters by target and status and includes the original claim, evidence and external metadata.
 
 Submit one Submission per proposed fact, relationship, correction or lead. Include supporting Evidence and additional consulted sources. Use the exact class labels in app.research.classes. Origin record or user and status accessed require the actual access date. Use ai, project, hypothesis or suggestion for other origins. The access statement is supplied by the researcher. It does not certify authenticity. Only an explicit human review can authorize use. Confidence is advisory. Supply no credentials or private URL tokens.
 

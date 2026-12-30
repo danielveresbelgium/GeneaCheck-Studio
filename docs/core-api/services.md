@@ -2,13 +2,13 @@
 Import Core from app.api. One session combines the following services so that changes share one connection, revision and approval scope.
 
 ```python
-def __init__(self, path: Path, caps: frozenset[str]=DEFAULT, origin: str='internal', *, name: str='', gedcom: Path | None=None)
+def __init__(self, path: Path, caps: frozenset[str]=DEFAULT, origin: str='internal', *, name: str='', gedcom: Path | None=None, readonly: bool=False)
 def close(self) -> None
 def project(self) -> Data
 def save(self) -> None
 def integrity(self) -> bool
 def audit(self) -> list[Result]
-def search(self, text: str='', tag: str='INDI', offset: int=0, limit: int=50, *, xref: str='') -> list[Record]
+def search(self, text: str='', tag: str='INDI', offset: int=0, limit: int=50, *, xref: str='', birth='', death='', birthplace='', fuzzy=0, visible=None) -> list[Record]
 def get(self, xref: str, tag: str='INDI') -> Record
 def relatives(self, xref: str, role: str='', depth: int=1) -> list[Relationship]
 def citations(self, source: str, owner: str='') -> list[Data]
@@ -17,7 +17,7 @@ def validate(self, xref: str='') -> list[Finding]
 def duplicates(self, xref: str='') -> list[Data]
 def context(self, xref: str, depth: int=0) -> Data
 def discoveries(self, target: str='', status: str='') -> list[Data]
-def submit(self, data: Submission) -> Result
+def submit(self, data: Submission, *, dry_run=False, unique=False, client='') -> Result
 def review(self, index: int, revision: int, status: str, verification: str='', *, claim: dict[str, str] | None=None, slot: str='', family: str='') -> Result
 def delete_results(self, indices: list[int], revision: int) -> Result
 def prepare(self, kind: str, **values) -> Data
@@ -31,6 +31,17 @@ def prepare_restore(self, ident: str) -> Data
 def structured(self) -> list[Record]
 def validate_import(self, path: Path) -> Data
 def export(self, path: Path, **options) -> None
+def privacy_review(self, policy=None)
+def revision(self)
+def discovery_index(self, target='', status='', objective='', outcome='', date='')
+def discovery(self, ident)
+@staticmethod
+def search_names(people, query, fuzzy=0)
+@staticmethod
+def name_rank(hit)
+def events(self, xref)
+def scoped(self, xref, objective)
+def preview_discovery(self, row)
 ```
 
 ## Projects and exchange
@@ -53,7 +64,7 @@ backups lists metadata. backup returns the new ID for manual or protective sets.
 
 ## Additions in application 0.9.1
 
-Core accepts readonly=True for an existing absolute project path. CLI origin coordinates shared read or exclusive write leases. revision() returns the head. search additionally accepts birth, death and birthplace text filters. events(xref) selects event records. scoped(xref, objective) restricts context to one deceased person and matches pending questions. discovery_index(target, status, objective, outcome, date) accepts optional exact filters. discovery(ident) selects a review projection and preview_discovery(row) grades it without an approval. external_submission(data) decodes a bounded JSON object supplied by a trusted host. submit(data, dry_run=True, unique=True) validates and checks for existing fingerprints. Omit dry_run to save Pending and retain the operation id. The original submit defaults remain compatible. Short-lived leases must span validation and persistence. No schema migration.
+Core accepts readonly=True for an existing absolute project path. CLI origin coordinates shared read or exclusive write leases. revision() returns the head. search additionally accepts birth, death and birthplace text filters. events(xref) selects event records. scoped(xref, objective) restricts context to one person allowed by the saved privacy policy and matches pending questions. discovery_index(target, status, objective, outcome, date) accepts optional exact filters. discovery(ident) selects a review projection and preview_discovery(row) grades it without an approval. external_submission(data) decodes a bounded JSON object supplied by a trusted host. submit(data, dry_run=True, unique=True) validates and checks for existing fingerprints. Omit dry_run to save Pending and retain the operation id. The original submit defaults remain compatible. Short-lived leases must span validation and persistence. No schema migration.
 
 ## 1.0.2 · Scoped research
 
@@ -71,3 +82,7 @@ See [contracts and examples](../mcp/onderzoek-102.md) and [input schemas](../mcp
 
 
 AgentService.call("project_date_conflicts", {"baptism_years": 1}) accepts 0–100 calendar years per call. Private ancestry never crosses a hidden person. See [coverage, source and relationship semantics](../mcp/onderzoek-102.md).
+
+## Family branches in Studio 1.0.5
+
+The single-record delete operation above is separate from the branch workflow. Studio uses `app.branch.preview` for a read-only plan and `app.branch.execute` after confirmation and backup verification. External clients use the [MCP tools](../mcp/tools.md). The CLI has no branch deletion command. `privacy_review` is for local review of exclusions. Keep its results private. `search_names` and `name_rank` rank candidates after visibility filtering.

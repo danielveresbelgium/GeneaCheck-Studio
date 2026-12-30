@@ -45,4 +45,4 @@ Name search folds accents, case and Unicode, checks NAME forms, nicknames and li
 [Filters, coverage, examples and Unsloth setup](onderzoek-102.md).
 
 
-Version 1.0.3 adds baptism_years (0–100 calendar years, default 1), aggregate exclusion reasons, visible ancestry paths, lifespan comparisons and given_name/surname gaps. See [examples](onderzoek-102.md).
+Version 1.0.3 introduced baptism_years (0–100 calendar years, default 1), aggregate exclusion reasons, visible ancestry paths, lifespan comparisons and given_name/surname gaps. See [examples](onderzoek-102.md).
