@@ -3,13 +3,17 @@ import json
 from .widgets import (QDialog,QVBoxLayout,QLabel,QLineEdit,QPushButton,QFileDialog,
                       QCheckBox,QComboBox,QPlainTextEdit,QApplication,t)
 import sys
+from . import mcp_access
+from PySide6.QtWidgets import QMessageBox
 
 
-def snippet(exe, project, claude, submit=False, living=False, reports=False):
+def snippet(exe, project, claude, submit=False, living=False, reports=False, edit=False):
     args = ["--project", project.as_posix()]
     for enabled, flag in zip((submit, living, reports), ("--submit","--living","--reports")):
         if enabled:
             args.append(flag)
+    if edit:
+        args.append("--edit")
     config = dict(command=exe.as_posix(), args=args)
     if claude:
         return json.dumps({"mcpServers":{"geneacheck":config}}, ensure_ascii=False, indent=2)
@@ -39,7 +43,15 @@ class Setup(QDialog):
         client = QComboBox()
         client.addItems(["Codex","Claude Desktop"])
         box.addWidget(client)
-        options = [QCheckBox(t(key)) for key in ("setup.submit","setup.living","setup.reports")]
+        self.access = QComboBox()
+        self.access.addItems([t("access." + mode) for mode in mcp_access.MODES])
+        box.addWidget(self.access)
+        explanation = QLabel(t("access.hint"))
+        explanation.setWordWrap(True)
+        box.addWidget(explanation)
+        self.save_access = QPushButton(t("access.save"))
+        box.addWidget(self.save_access)
+        options = [QCheckBox(t(key)) for key in ("setup.living","setup.reports")]
         from .privacy_ui import warning
         notice = QLabel(warning())
         notice.setWordWrap(True)
@@ -53,20 +65,52 @@ class Setup(QDialog):
 
         def refresh():
             path = Path(project.text())
-            valid = exe.is_file() and path.is_file() and path.suffix.lower()==".gcs"
+            available = path.is_file() and path.suffix.lower()==".gcs"
+            level = self.access.currentIndex()
+            self.save_access.setEnabled(available)
+            valid = exe.is_file() and available
+            saved = available and mcp_access.load(path).mode == mcp_access.MODES[level]
+            if available and not saved:
+                explanation.setText(t("access.hint"))
+                copy.setEnabled(False)
+                output.setPlainText(t("access.save"))
+                return
             copy.setEnabled(valid)
             output.setPlainText(snippet(exe,path,client.currentIndex()==1,
-                *(o.isChecked() for o in options)) if valid else t("setup.missing"))
+                level == 1, *(o.isChecked() for o in options), edit=level == 2)
+                if valid else t("setup.missing"))
+
+        def load():
+            path = Path(project.text())
+            mode = mcp_access.load(path).mode if path.is_file() else "read_only"
+            self.access.setCurrentIndex(mcp_access.MODES.index(mode))
+            refresh()
+
+        def save():
+            path = Path(project.text())
+            try:
+                mcp_access.save(path, mcp_access.MODES[self.access.currentIndex()])
+                if parent.p and parent.p.path.samefile(path):
+                    from .mcp_review import start
+                    start(parent)
+                    if self.access.currentIndex() == 2 and not getattr(parent, "branch_server", None):
+                        QMessageBox.warning(self, self.windowTitle(), t("access.unavailable"))
+                refresh()
+                explanation.setText(t("access.saved") + " " + t("access.hint"))
+            except OSError:
+                QMessageBox.warning(self, self.windowTitle(), t("access.denied"))
 
         def choose():
             path,_ = QFileDialog.getOpenFileName(self,t("setup.choose"),"","GeneaCheck (*.gcs)")
             if path:
                 project.setText(path)
-                refresh()
+                load()
 
         browse.clicked.connect(choose)
         copy.clicked.connect(lambda: QApplication.clipboard().setText(output.toPlainText()))
         client.currentIndexChanged.connect(refresh)
+        self.access.currentIndexChanged.connect(refresh)
+        self.save_access.clicked.connect(save)
         for option in options:
             option.toggled.connect(refresh)
-        refresh()
+        load()

@@ -44,6 +44,7 @@ class BranchDialog(QDialog):
         """)
         self.resize(760, 580)
         self.project = window.p
+        self.authorization = None
         self.revision = self.project.head
         self.root = root
         self.tree = Tree(self.project)
@@ -184,6 +185,8 @@ class BranchDialog(QDialog):
         try:
             if self.parent().p is not self.project or self.plan is not plan:
                 raise ValueError("project.reopen_project")
+            if self.authorization is not None:
+                self.authorization(plan)
             branch.execute(self.project, plan, confirmed=True)
         except Exception as error:
             self.block(error)

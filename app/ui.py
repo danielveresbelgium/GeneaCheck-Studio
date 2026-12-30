@@ -858,6 +858,8 @@ class Window(QMainWindow):
         self.sectionMode = ""
         self.focusID = ""
         self.build()
+        from .mcp_review import start
+        start(self)
         QTimer.singleShot(500,self,lambda:management.scheduled(self))
 
     def saveProject(self):
