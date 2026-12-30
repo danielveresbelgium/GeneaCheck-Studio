@@ -4,6 +4,8 @@ Use a branch and synthetic fixtures. Read PROJECT_INSTRUCTIONS.md and ARCHITECTU
 
 ## Required documentation checks for releases
 
+Include the [official online user guide](https://danielveresbelgium.github.io/Software-Documentation/) in every GitHub release description. Before publishing, verify the link in the draft and check both README badges and the first family tree tutorial. After publishing, open the guide from the live release and confirm that both language editions are available.
+
 Build.bat stops before packaging if `python -B check_docs.py` fails. GitHub Actions repeats the offline check for pull requests, main and version tags. Keep the checker, Build.bat, docs and screenshots in the source bundle. Use the locked Windows build environment.
 
 Before publishing a new version, review screenshots and signature status, then run the following in PowerShell. Supply the intended tag independently, the folder containing the four assets and the confirmed signing status. Pass `--skill PATH` for the companion catalog when available. Resolve any reported external link failures or record why a restricted site cannot be checked.

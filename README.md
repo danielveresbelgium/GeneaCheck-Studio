@@ -1,5 +1,10 @@
 <p align="center"><img src="assets/geneacheck.png" width="104" alt="GeneaCheck Studio tree and checkmark"></p>
 
+<p align="center">
+  <a href="https://danielveresbelgium.github.io/Software-Documentation/en/"><img src="https://img.shields.io/badge/English-User%20Guide-165B83?style=for-the-badge" alt="English User Guide"></a>
+  <a href="https://danielveresbelgium.github.io/Software-Documentation/nl/"><img src="https://img.shields.io/badge/Nederlandstalige-Handleiding-147561?style=for-the-badge" alt="Nederlandstalige Handleiding"></a>
+</p>
+
 Studio 1.0.5 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
@@ -19,6 +24,10 @@ Studio 1.0.5 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/rele
 GeneaCheck Studio helps genealogists check a family tree, compare evidence and review proposed changes. Start with a new project or import GEDCOM into a separate file. You can work offline without Codex, Claude, Python or an AI model.
 
 ![Checking a fictional family with conflicting dates](docs/screens/tree.png)
+
+## Documentation
+
+The [online user guide](https://danielveresbelgium.github.io/Software-Documentation/) offers comprehensive coverage in English and Dutch. Illustrated step-by-step instructions walk you through installation, your first family tree and troubleshooting. The guide also introduces local AI for beginners and explains how to connect an AI client through MCP and use the GeneaCheck Research Skill.
 
 ## What you can do
 
@@ -43,6 +52,8 @@ The branch previews show Studio 1.0.5 with fictional data. The older tree, disco
 Tested on Windows 11 x64 with standard Windows fonts. No separate Python installation, GPU, login or internet connection is required for core use. Allow space for project revisions, backups and any managed documents. Keep user data outside the application folder.
 
 ## First project
+
+Getting started? Follow the illustrated tutorial [Your first family tree in 15 minutes](https://danielveresbelgium.github.io/Software-Documentation/en/geneacheck/begin.html).
 
 1. Press **Ctrl+N** for **New Project**, choose a folder and select **Add First Person**. You can also try the example or import GEDCOM.
 2. Run checks and open **Findings**. Compare the dates and sources behind a warning before deciding what to edit.
