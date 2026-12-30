@@ -1,14 +1,18 @@
 <p align="center"><img src="assets/geneacheck.png" width="104" alt="GeneaCheck Studio tree and checkmark"></p>
 
-Studio 1.0.4 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
+Studio 1.0.5 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
 
-## 1.0.4 · Data Integrity & Safety Update
+## 1.0.5 · Family Branch Management & AI Integration Update
 
-Local test build only. Per-user setup or portable ZIP. See [installation and opt-in updates](USER_GUIDE.md#installation-and-updates). [Roadmap](ROADMAP.md) · [Integrity checks](docs/identity.md)
+* #1 — Children in the family tree and chart exports follow birth order. Partial dates use the earliest date. Ties keep CHIL order. Unknown, invalid and conflicting dates come last. Baptisms are excluded. The GEDCOM order stays intact.
+* #3 — Review a family branch before deletion. Including the selected person or partners is optional. Shared relatives are protected. Studio verifies a backup, commits one revision and supports Undo and Redo.
+* #3 — Choose Read-only, Research Mode or Edit Mode per project. Edit adds only a locally confirmed branch request. Connect Unsloth Desktop with the generated command. GeneaCheck Research Skill 0.1.2 supports the workflow.
 
-[Previous release 1.0.3](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.3) · [Unsloth Desktop setup](USER_GUIDE.md#install-and-connect-to-unsloth-desktop)
+Per-user setup or portable ZIP. See [installation and opt-in updates](USER_GUIDE.md#installation-and-updates). [Roadmap](ROADMAP.md) · [Integrity checks](docs/identity.md)
+
+[Previous release 1.0.4](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.4) · [Unsloth Desktop setup](USER_GUIDE.md#install-and-connect-to-unsloth-desktop)
 
 ## Changes in 1.0.3
 
@@ -45,7 +49,7 @@ In this task the QA build used 15.2% less context than 1.0.1 and produced a more
 * The English and Dutch Advanced GEDCOM Editor shows named links, field descriptions and raw lines. It validates changes and updates reciprocal family links. Use Undo and Redo in Studio after saving.
 
 
-**1.0.4 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
+**1.0.5 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
 
 [Quick start](QUICKSTART.md) · [Snel aan de slag](QUICKSTART-NL.md) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
 
@@ -92,7 +96,7 @@ English is the default. Choose Nederlands or install another JSON pack through S
 
 Open PowerShell in the extracted folder. Run `.\geneacheck-cli.exe --version` and then `.\geneacheck-cli.exe --project "C:\Trees\Example.gcs" project info` with your test path. The [CLI](docs/cli/README.md) runs with your Windows permissions. Raw commands can disclose the whole project.
 
-For one local project use **Settings → Connect an AI client (MCP)**. Choose a test copy, keep all boxes clear, then copy the generated entry. Back up your client settings. Merge only that entry into [Codex](docs/mcp/codex-integration.md) or [Claude Desktop](docs/mcp/claude-integration.md) and restart. Claude is documented and untested. Ask for project_info and verify the counts. The client starts the server. Review [privacy](docs/mcp/privacy.md) before granting more access. Wait for writes to finish and reopen Studio after submissions. GeneaCheck cannot control other terminal or file access you give the client.
+For one local project use **Settings → Connect an AI client (MCP)**. Choose a test copy and a client. Save Read-only, leave both boxes clear and copy the generated entry. See [MCP access levels](docs/mcp/configuration.md). Back up your client settings. For Unsloth use the single stdio command. Otherwise merge only that entry into [Codex](docs/mcp/codex-integration.md) or [Claude Desktop](docs/mcp/claude-integration.md) and restart. Claude is documented and untested. Ask for project_info and verify the counts. The client starts the server. Review [privacy](docs/mcp/privacy.md) before granting more access. Wait for writes to finish and reopen Studio after submissions. GeneaCheck cannot control other terminal or file access you give the client.
 
 ## Optional research and AI
 

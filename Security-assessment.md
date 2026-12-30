@@ -1,3 +1,7 @@
+# 1.0.5 changes
+
+No new third-party dependencies. Branch requests use the local Studio confirmation and revision checks in [MCP security](docs/mcp/security.md). Retain the prior release’s privacy and file handling precautions. The following assessment is historical.
+
 # 1.0.4 local validation
 
 The diagnostic viewer does not request network access. Local JSON contains references. Choose a private, unsynced location. PyPI release advisory check on 2026-12-29 found the Pillow advisory below. Native risk decisions below are inherited from the earlier assessment and require review for public distribution.

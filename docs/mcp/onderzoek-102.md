@@ -1,4 +1,4 @@
-# Projectonderzoek met GeneaCheck 1.0.2
+# Projectonderzoek met GeneaCheck 1.0.5
 
 ## Unsloth Desktop
 
@@ -11,7 +11,7 @@
    ~~~
 
    Zijn er aparte velden, vul dan het exe-pad bij Command in en geef --project, het volledige projectpad en desgewenst --reports als afzonderlijke argumenten op. Vervang het voorbeeldpad. Gebruik geen HTTP-adres. Lokale opdrachten moeten door de eigenaar zijn toegestaan. De geteste backend controleert UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1. Gebruik uitsluitend een lokale, afgeschermde instantie. Wijzig geen algemeen netwerkbeleid.
-4. Sla op, activeer de verbinding en schakel de gewenste tools in voor een chat met een model dat toolaanroepen ondersteunt. Herstart de verbinding na een update. Laat project_info uitvoeren en controleer revisie en rechten. Standaard zijn 17 tools beschikbaar. --reports voegt vier leestools toe. --living verruimt de gegevensscope en is alleen geschikt met uitdrukkelijke toestemming. Laat --submit weg voor uitsluitend lezen. De toegang tot bestanden wordt door het Windows-account bepaald.
+4. Sla op, activeer de verbinding en schakel de gewenste tools in voor een chat met een model dat toolaanroepen ondersteunt. Herstart de verbinding na een update. Laat project_info uitvoeren en controleer revisie en rechten. Standaard zijn 18 tools beschikbaar. --reports voegt vier leestools toe. --living verruimt de gegevensscope en is alleen geschikt met uitdrukkelijke toestemming. Laat --submit en --edit weg voor uitsluitend lezen. De toegang tot bestanden wordt door het Windows-account bepaald.
 5. Bij project_locked sluit u eerst de schrijvende toepassing. Bij ontbrekende tools controleert u de argumenten, de actieve chat en de vernieuwde catalogus. Schakel de server uit of verwijder alleen de nieuwe configuratie om hem los te koppelen.
 
 ## Resultaten lezen

@@ -12,7 +12,7 @@ from app import research
 ROOT = Path(__file__).resolve().parents[1]
 EX = ROOT / "docs/cli/examples"
 SAMPLE = json.loads((EX / "discovery.json").read_text("utf8"))
-BIN = Path(os.environ.get("TEST_BIN", ROOT / "dist/1.0.4/GeneaCheck"))
+BIN = Path(os.environ.get("TEST_BIN", ROOT / "dist/1.0.5/GeneaCheck"))
 
 
 def fixture(path):

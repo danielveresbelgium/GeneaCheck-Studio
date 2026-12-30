@@ -1,4 +1,5 @@
 from .i18n import reference
+from .check import span
 from collections import defaultdict, Counter
 
 
@@ -36,7 +37,21 @@ def consolidate(tree, r, k, x):
     return tree.text()
 
 
-def layout(levels, links, tree):
+def _birth_key(person, years):
+    dates = set()
+    for event in person.all("BIRT"):
+        for node in event.all("DATE"):
+            bounds = span(node.value)
+            if not bounds:
+                return (True,)
+            first = bounds[0]
+            dates.add((first.year, bounds[1].year) if years else bounds[:2])
+    if len(dates) != 1:
+        return (True,)
+    return False, dates.pop()[0]
+
+
+def layout(levels, links, tree, *, sensitive=frozenset(), years=False):
     rows = defaultdict(list)
     families = defaultdict(lambda: [set(), {}])
     for i, k in levels.items():
@@ -48,8 +63,25 @@ def layout(levels, links, tree):
             kids[b] = ped
         else:
             parents.add(b)
+    # Sort only visible siblings, using CHIL order for all ties.
+    siblings = defaultdict(list)
+    for f, (_, kids) in families.items():
+        if len(kids) < 2:
+            continue
+        groups = defaultdict(dict)
+        for link in tree.roots[f].all("CHIL"):
+            child = tree.find(link.value)
+            if child and child.i in kids:
+                groups[levels[child.i]][child.i] = None
+        for level, group in groups.items():
+            if len(group) > 1:
+                siblings[level].append(group)
+
+    def birth_key(i):
+        return (True,) if i in sensitive else _birth_key(tree.roots[i], years)
+
     # Keep partner chains adjacent where possible.
-    for row in rows.values():
+    for level, row in rows.items():
         inrow = set(row)
         seen = set()
         neighbours = defaultdict(list)
@@ -60,18 +92,32 @@ def layout(levels, links, tree):
                     neighbours[a].append(b)
                     neighbours[b].append(a)
         order = []
+        blocks = {}
+        anchors = {i for group in siblings[level] for i in group}
         for start in sorted(row, key=lambda i: len(neighbours[i]) != 1):
             if start in seen:
                 continue
-            order.append(start)
+            chain = [start]
             seen.add(start)
             while True:
-                nxt = next((x for x in neighbours[order[-1]] if x not in seen), None)
+                nxt = next((x for x in neighbours[chain[-1]] if x not in seen), None)
                 if nxt is None:
                     break
-                order.append(nxt)
+                chain.append(nxt)
                 seen.add(nxt)
-        row[:] = order
+            # Move partners with the child unless they need their own sibling slot.
+            children = anchors.intersection(chain)
+            if len(children) == 1:
+                anchor = children.pop()
+                blocks[anchor] = chain
+                order.append(anchor)
+            else:
+                order.extend(chain)
+        for group in siblings[level]:
+            slots = [j for j, i in enumerate(order) if i in group]
+            for j, i in zip(slots, sorted(group, key=birth_key)):
+                order[j] = i
+        row[:] = [member for i in order for member in blocks.get(i, (i,))]
     coords = {
         i: ((j - (len(ids) - 1) / 2) * 292, k * 225)
         for k, ids in rows.items()

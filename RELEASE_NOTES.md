@@ -1,6 +1,14 @@
+# 1.0.5 · Family Branch Management & AI Integration Update
+
+* #1 — Children in the family tree and chart exports follow birth order. Partial dates use the earliest date. Ties keep CHIL order. Unknown, invalid and conflicting dates come last. Baptisms are excluded. The GEDCOM order stays intact.
+* #3 — Review a family branch before deletion. Including the selected person or partners is optional. Shared relatives are protected. Studio verifies a backup, commits one revision and supports Undo and Redo.
+* #3 — Choose Read-only, Research Mode or Edit Mode per project. Edit adds only a locally confirmed branch request. Connect Unsloth Desktop with the generated command. GeneaCheck Research Skill 0.1.2 supports the workflow.
+
+Close Studio and MCP before upgrading. Projects need no schema migration. Save Read-only explicitly to revoke legacy --submit access. Restart clients and check project_info. See [permissions](docs/mcp/configuration.md).
+
 # 1.0.4 · Data Integrity & Safety Update
 
-Local Windows x64 test build. Unpublished. No schema migration or new MCP permissions.
+Previous release. No schema migration.
 
 
 * #12 — Add per-user Windows setup and optional .gcs Open with registration.

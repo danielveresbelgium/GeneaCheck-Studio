@@ -956,6 +956,7 @@ class Graph:
         n = self.tree.roots[i]
         menu = QMenu(self.w)
         actions = tree_actions(menu)
+        actions[menu.addAction(t("branch.title") + "…")] = "branch"
         for link in n.all("FAMS") + n.all("FAMC"):
             family = self.tree.find(link.value)
             if family and family.tag == "FAM":
@@ -965,6 +966,12 @@ class Graph:
         if not a:
             return
         j = actions[a]
+        if j == "branch":
+            from .branch_ui import BranchDialog
+
+            if BranchDialog(self.w, n.id).exec():
+                self.w.refresh()
+            return
         if isinstance(j, tuple) and j[0] == "family":
             from .widgets import delete_family
             return delete_family(self.w, j[1])

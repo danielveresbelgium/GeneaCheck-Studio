@@ -1,6 +1,6 @@
 """Core v1 external research service. Only explicit projections cross this boundary."""
 
-from . import privacy
+from . import privacy, mcp_access
 from functools import cached_property
 from itertools import islice
 from pathlib import Path
@@ -337,7 +337,7 @@ class View:
 
 
 class AgentService:
-    def __init__(self, path: Path, submit=False, living=False, reports=False, mode=None):
+    def __init__(self, path: Path, submit=False, living=False, reports=False, mode=None, *, edit=False):
         policy = privacy.effective(living, mode)
         if (
             not path.is_absolute()
@@ -366,8 +366,12 @@ class AgentService:
         if self.path != path or not path.is_file():
             raise ValueError()
         self.identity = path.stat()
-        self.submit = (
-            submit
+        from .mcp_branch import Requests
+        self.branches = Requests()
+        self.access = mcp_access.load(self.path)
+        self._edit = edit and self.access.mode == "edit"
+        self._submit = (
+            (self._edit or submit and (self.access.legacy or self.access.mode in ("research", "edit")))
             and os.access(path, os.W_OK)
             and os.access(path.parent, os.W_OK)
             and not (
@@ -378,6 +382,14 @@ class AgentService:
         self.living = self.policy.mode == 'unrestricted'
         self.reports = reports
         self.open(False).close()
+
+    @property
+    def submit(self):
+        return bool(self._submit and self.access == mcp_access.load(self.path))
+
+    @property
+    def edit(self):
+        return bool(self._edit and self.submit)
 
     def open(self, write):
         # SQLite may access sidecars even for a read. Recheck for every lease.
@@ -396,6 +408,8 @@ class AgentService:
         return Core(self.path, DEFAULT, "MCP", readonly=not write)
 
     def call(self, name, args, client=""):
+        if name in ("branch_analyze", "branch_preview", "branch_execute"):
+            return self.branches.call(self, name, args)
         write = name == "research_submit"
         if write and not self.submit:
             raise PermissionError()
@@ -425,6 +439,7 @@ class AgentService:
                 result = c.project()
                 result.pop("metadata")
                 result.update(
+                    access_mode="edit" if self.edit else "research" if self.submit else "read_only",
                     submit_enabled=self.submit,
                     writable=self.submit and os.access(self.path, os.W_OK),
                     include_living=self.living,

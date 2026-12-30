@@ -29,6 +29,8 @@ example = 'ui.try_an_example_project'
 
 
 def history_label(desc):
+    if desc == "Delete family branch":
+        return t("branch.title")
     prefix,sep,subject = desc.partition(" · ")
     if prefix in ("Source","Citation","Remove source","Merge","Document","Research review","Import",
                   "Reviewed evidence import","Delete research results","New Project"):
@@ -856,6 +858,8 @@ class Window(QMainWindow):
         self.sectionMode = ""
         self.focusID = ""
         self.build()
+        from .mcp_review import start
+        start(self)
         QTimer.singleShot(500,self,lambda:management.scheduled(self))
 
     def saveProject(self):

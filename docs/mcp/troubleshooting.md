@@ -6,7 +6,10 @@
 | Cannot start | Check all extracted runtime files, absolute local paths, drive permissions, project format and timeout. Use the CLI integrity command on a designated copy. |
 | project_locked | End the competing operation normally. Never break locks. Retry after reading the revision. Reopen a stale Studio window. |
 | stale_revision | Review the new context and validate again. |
-| denied or missing tool | Inspect startup switches and host policy. Do not attempt to override them through arguments. |
+| denied or missing tool | Check the saved Studio project policy and startup switches. Restart the client. Never override permissions through arguments. |
+| writable=true in Research Mode | Pending submissions are available. Only access_mode=edit enables branch execution requests. |
+| studio_unavailable | Have the owner open the same project in Studio and close other dialogs. Check history first if the outcome is uncertain. |
+| expired or cancelled | Stop. Do not reuse the preview or retry automatically. A new request requires a new analysis and preview. |
 | not_found_or_private | Check the pointer and life-status policy with the owner. |
 | invalid_submission | Inspect issues, correct every path, then validate. Do not put links in claim text. |
 | duplicate_submission or timeout | Check discovery_list and project revision before any retry. |

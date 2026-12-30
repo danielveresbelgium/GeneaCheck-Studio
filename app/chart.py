@@ -28,7 +28,7 @@ def chart(pub, fmt):
             for j, d, ped, f in pub.net.edges[i]:
                 if j in levels and d >= 0 and f in pub.families and (d or i < j):
                     links.append((i, j, int(bool(d)), ped, f))
-    coords, paths = layout(levels, links, pub.tree)
+    coords, paths = layout(levels, links, pub.tree, sensitive=pub.sensitive, years=o.years)
     dark = o.dark
     bg = "#112938" if dark else "#ffffff"
     ink = "#f1f8fa" if dark else "#173448"

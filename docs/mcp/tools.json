@@ -1014,6 +1014,90 @@
     }
   },
   {
+    "name": "branch_analyze",
+    "description": "List visible descendants, partners and families. Private or unsafe branches are withheld. Required: id. Optional: none. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "branch_preview",
+    "description": "Preview deletion. Replaces the session's previous preview. No deletion until Studio confirms execution. Required: id. Optional: include_root, include_partners. Scoped to the configured project and privacy filters. Read only. No changes or additional approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "include_root": {
+          "type": "boolean",
+          "default": false
+        },
+        "include_partners": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "branch_execute",
+    "description": "Request deletion for the exact preview within 90 seconds. Keep Studio open. Required: preview_id revision. Optional: none. Scoped to the configured project and privacy filters. Requires one-time local confirmation in Studio. Never retry automatically.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "preview_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "preview_id",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "research_submit",
     "description": "Use revision from validation. Return operation ID and Pending status. Replays rejected. Required: submission revision. Optional: none. Scoped to the configured project and privacy filters. Writes one pending discovery only. Requires host opt-in and human Studio review before import.",
     "inputSchema": {

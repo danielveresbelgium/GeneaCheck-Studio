@@ -1,4 +1,4 @@
-# GeneaCheck Studio 1.0.4 · Local MCP
+# GeneaCheck Studio 1.0.5 · Local MCP
 
 Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
 
@@ -18,4 +18,4 @@ Use a compatible desktop client to ask focused questions about one project. Stud
 
 No account or network is required by this server.
 
-[Unsloth Desktop en onderzoeksopdrachten](onderzoek-102.md) · 17 default tools, four extra reads with --reports, one optional write with --submit.
+[Unsloth Desktop en onderzoeksopdrachten](onderzoek-102.md) · 18 default tools, four extra reads with --reports, one optional submission with --submit. [Edit Mode](configuration.md) also offers branch preview and locally confirmed deletion.

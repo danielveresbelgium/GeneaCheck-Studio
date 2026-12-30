@@ -1,4 +1,12 @@
-# 1.0.4 · Data Integrity & Safety Update
+# 1.0.5 · Family Branch Management & AI Integration Update
+
+## Family branches and MCP access
+
+Children are displayed by BIRT/DATE, using the first possible day for partial dates. Ties and undated children retain CHIL order. Chart exports respect masking and year-only settings.
+
+In **Settings → Connect an AI client (MCP)** choose the project and client, save the access limit and copy the configuration. Restart the client and check project_info.access_mode. Read-only is the default. Research Mode allows pending submissions only. The legacy writable field reports submission capability. Edit Mode adds only branch deletion with local approval. Explicit --submit continues to enable Research on older configurations until you save a policy.
+
+For GeneaCheck Research Skill 0.1.2, review branch_analyze and branch_preview before requesting branch_execute. Keep this project open in Studio and close other dialogs. Check the locked options and confirm locally within 90 seconds of preview. Cancellation, expiry or revision changes require a fresh preview. Branch deletion always requires a verified backup, even when optional protection is off.
 
 ## Installation and updates
 
@@ -12,7 +20,7 @@ Open a disposable project copy and choose **File → Check project integrity**. 
 
 **Save JSON** writes the revision and diagnostic codes to a new file. Pick a private local folder outside cloud sync. References may identify people. No automatic repairs. For large histories allow time for the scan. See [diagnostic coverage](docs/identity.md). Refresh discovery handles using discovery_list after upgrading.
 
-## Studio 1.0.4
+## Studio 1.0.5
 
 Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded people and reasons locally, then save. Restart MCP and check `project_info` for `privacy_mode` and `age_threshold`. The Windows profile stores this choice across projects. It does not change GEDCOM records.
 
@@ -25,7 +33,7 @@ First launch with empty Studio settings initializes historical mode. Existing pr
 
 Tree Actions opens at the cursor. Deleting a person now requires an independent record. Inspect the reported IDs and roles in the GEDCOM editor. Review and explicitly detach relationships only when intended. Check research references and use Undo or Redo after confirmation. See [MCP tools](docs/mcp/tools.md).
 
-# GeneaCheck Studio 1.0.4
+# GeneaCheck Studio 1.0.5
 
 ## External research
 
@@ -122,6 +130,9 @@ CSV and Markdown list current findings. JSON contains the record text, current f
 
 
 ## Family Tree
+
+To review a branch, select a person and choose **Actions → Delete family branch**. The preview covers all generations, including collapsed branches. The selected person and partners are excluded by default. Review the people, families and links to delete and keep after each option change. Protected people stay in the project. Cancel is the default. Confirm only after checking the preview. Studio verifies a backup before deletion. Use Undo or Redo to move between revisions.
+
 Open Family Tree. Search for a name, select a result and press Set as root. The root is green. The outlined card is selected. Use Immediate family, Ancestors, Descendants or Combined. The generations control limits vertical depth. The chart draws up to 180 people. Set a closer root to explore a crowded region. A shared ancestor appears once, with multiple links.
 
 Drag the background to pan, use the wheel to zoom and press Fit to recenter. Select the minus or plus on a card to fold or reopen its branch. Solid green denotes a recorded marriage. Dotted green denotes a partnership without an affirmative marriage event. An amber dashed branch marks a different child relationship. Inspect the family for the recorded type. Double-click to edit. Right-click or choose Actions for relationships, navigation and review. Click the alert count to investigate. A question mark means the year is unknown.
@@ -185,9 +196,9 @@ In Unsloth Desktop's MCP settings, add a local stdio server named GeneaCheck. Fo
 "C:\Apps\GeneaCheck\geneacheck-mcp.exe" --project "C:\Research\Sample.gcs" --reports
 ~~~
 
-For separate fields use the executable as Command and three arguments (`--project`, the absolute project path and optional `--reports`). Replace both paths. Only enable local commands on a trusted local instance whose owner allows stdio. The tested backend checks `UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1`. Use `--privacy strict` without `--submit` or `--living` for strict read-only research.
+For separate fields use the executable as Command and three arguments (`--project`, the absolute project path and optional `--reports`). Replace both paths. Only enable local commands on a trusted local instance whose owner allows stdio. The tested backend checks `UNSLOTH_STUDIO_ALLOW_STDIO_MCP=1`. Use `--privacy strict` without `--submit`, `--edit` or `--living` for strict read-only research.
 
-Save, reconnect, refresh the tool list and enable tools for the chat. Run `project_info` to check revision and rights. Expect 17 tools by default or 21 with reports. Verify that `project_date_conflicts` accepts `baptism_years`. For project_locked, close the other writer. Keep the previous folder and a project backup for rollback.
+Save, reconnect, refresh the tool list and enable tools for the chat. Run `project_info` to check revision and rights. Expect 18 tools by default or 22 with reports in Read-only. Verify that `project_date_conflicts` accepts `baptism_years`. For project_locked, close the other writer. Keep the previous folder and a project backup for rollback.
 ## Research across a project
 
 * `project_possible_duplicates` compares names, life spans and visible relatives. Check ancestry paths and cycle warnings before considering a merge. The scan retains up to 32 recent people per name key and can miss pairs.

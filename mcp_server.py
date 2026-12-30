@@ -23,7 +23,8 @@ def catalog(service):
     tools = {}
 
     def add(name, purpose, required="", **params):
-        write = name == "research_submit"
+        destructive = name == "branch_execute"
+        write = name == "research_submit" or destructive
         description = (
             purpose
             + " Required: "
@@ -32,6 +33,8 @@ def catalog(service):
             + (", ".join(k for k in params if k not in required.split()) or "none")
             + ". Scoped to the configured project and privacy filters. "
             + (
+                "Requires one-time local confirmation in Studio. Never retry automatically."
+                if destructive else
                 "Writes one pending discovery only. Requires host opt-in and human Studio review before import."
                 if write
                 else "Read only. No changes or additional approval."
@@ -45,8 +48,8 @@ def catalog(service):
             inputSchema=obj(params, required.split()),
             annotations=t.ToolAnnotations(
                 readOnlyHint=not write,
-                destructiveHint=False,
-                idempotentHint=not write,
+                destructiveHint=destructive,
+                idempotentHint=not write and name != "branch_preview",
                 openWorldHint=False,
             ),
         )
@@ -158,6 +161,15 @@ def catalog(service):
         "submission",
         submission=SCHEMA,
     )
+    add("branch_analyze", "List visible descendants, partners and families. Private or unsafe branches are withheld.",
+        "id", id=ID)
+    if service.edit:
+        add("branch_preview", "Preview deletion. Replaces the session's previous preview. No deletion until Studio confirms execution.",
+            "id", id=ID, include_root=dict(type="boolean", default=False),
+            include_partners=dict(type="boolean", default=False))
+        add("branch_execute", "Request deletion for the exact preview within 90 seconds. Keep Studio open.",
+            "preview_id revision", preview_id=dict(type="string", pattern="^[a-f0-9]{64}$"),
+            revision=dict(type="integer", minimum=1))
     if service.submit:
         add(
             "research_submit",
@@ -206,6 +218,7 @@ def reply(result):
 async def serve(service):
     server = Server("geneacheck", version=VERSION)
     tools = catalog(service)
+    owner = None
 
     @server.list_tools()
     async def listing():
@@ -213,6 +226,7 @@ async def serve(service):
 
     @server.call_tool(validate_input=False)
     async def call(name, arguments):
+        nonlocal owner
         try:
             if name not in tools:
                 raise PermissionError()
@@ -235,6 +249,10 @@ async def serve(service):
                     )
                 )
             session = server.request_context.session
+            if owner is None:
+                owner = session
+            elif session is not owner:
+                raise PermissionError()
             client = session.client_params.clientInfo
             return reply(
                 service.call(name, arguments, client.name + " " + client.version)
@@ -250,7 +268,8 @@ async def serve(service):
         except ValueError as exc:
             code = (
                 str(exc)
-                if str(exc) in ("duplicate_submission", "stale_revision")
+                if str(exc) in ("duplicate_submission", "stale_revision", "expired", "denied",
+                                "studio_unavailable", "cancelled", "failed")
                 else "invalid"
             )
         except Exception:
@@ -263,7 +282,10 @@ async def serve(service):
     async with stdio_server(
         stdin=Input(), stdout=anyio.wrap_file(sys.stdout)
     ) as streams:
-        await server.run(*streams, server.create_initialization_options())
+        try:
+            await server.run(*streams, server.create_initialization_options())
+        finally:
+            service.branches.clear()
 
 
 if __name__ == "__main__":
@@ -272,11 +294,11 @@ if __name__ == "__main__":
     parser.add_argument("--project", type=Path, required=True)
     from app.privacy import MODES
     parser.add_argument("--privacy", choices=MODES)
-    for flag in ("submit", "living", "reports"):
+    for flag in ("submit", "living", "reports", "edit"):
         parser.add_argument("--" + flag, action="store_true")
     args = parser.parse_args()
     try:
-        service = AgentService(args.project, args.submit, args.living, args.reports, args.privacy)
+        service = AgentService(args.project, args.submit, args.living, args.reports, args.privacy, edit=args.edit)
     except Locked:
         sys.exit("project_locked")
     except Exception:

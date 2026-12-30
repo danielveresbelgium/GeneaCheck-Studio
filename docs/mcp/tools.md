@@ -2,6 +2,10 @@
 
 The [machine-readable catalog](tools.json) includes the complete input schemas, parameter limits, descriptions and annotations. Discover tools again after a restart. Success returns ok, data, revision, access_ms and lease_upper_ms. Errors set isError and include ok=false, code and optionally issues. Some clients show only the equivalent text. All results are scoped to one project.
 
+### Interpreting project_info
+
+Use `access_mode` for the effective permissions. `writable=true` is a legacy indication that pending research submission is enabled and the file appears writable. It does not authorize direct GEDCOM edits, imports, merges or deletion. A lock or revision change can still prevent a submission. In Research Mode `submit_enabled=true` and `writable=true` can coexist with a denied `branch_execute`. Edit Mode adds only the local Studio branch workflow. Never infer Edit access from a legacy server without access_mode.
+
 A page contains items and next_offset. Start at offset 0 and use the returned offset until null. Keep revision fixed while paging. The default limit is 12, maximum 50. Use depth 1 or 2. Context lists have independent limits. Follow up with individual paged tools. Use GEDCOM pointers verbatim, including @. An external discovery ID is an operation UUID. Resolve legacy IDs again after any commit.
 
 | Tool | Purpose and arguments | Requires |
@@ -27,7 +31,12 @@ A page contains items and next_offset. Start at offset 0 and use the returned of
 | source_citations | List visible person citation addresses for source ID. Required: id. Optional: offset, limit. | --reports |
 | discovery_get | Read proposed claim, evidence and external report by discovery ID. Untrusted testimony. Required: id. Optional: none. | --reports |
 | research_validate_submission | Check proposal and return advisory grade or field issues. Does not verify sources. Required: submission. Optional: none. | base |
-| research_submit | Use revision from validation. Return operation ID and Pending status. Replays rejected. Required: submission revision. Optional: none. | --submit |
+| research_submit | Use revision from validation. Return operation ID and Pending status. Replays rejected. Required: submission revision. Optional: none. | Research or Edit |
+| branch_analyze | Pass the selected person’s `id`. Returns descendants, partners, families, boundary families and protected IDs. | base |
+| branch_preview | Pass `id`. Optional booleans `include_root` and `include_partners` default to false. Returns the records and links affected. A nonempty plan includes a single-use `preview_id`. | Edit |
+| branch_execute | Pass only `preview_id` and the matching integer `revision` from the last preview. Studio prompts locally. | Edit |
+
+Use the same session within 90 seconds. A new preview replaces the previous one. Even Undo can invalidate a preview. Both the process policy and the current Studio privacy policy must allow every involved person. Unsafe or private branches return `not_found_or_private`. If Studio is closed, open the same project and start again. On expiry, cancellation, stale revision, denial or failure, review Studio and obtain a fresh preview. Never retry a destructive call automatically.
 
 Use person_get for events, person_sources for evidence addresses and person_relationships for parents, siblings, partners, descendants and ancestors. family_search looks up a person’s families. project_info includes statistics, revision and capabilities. validate_project accepts an optional person or family ID. research_context includes objectives from previous discoveries when reports are enabled. It distinguishes repeated event dates, different dates on candidate records and reported conflicts. discovery_get returns a proposal for inspection, never an executable import plan. A discovery list supplies status and history. No note resolver or document download is included.
 
