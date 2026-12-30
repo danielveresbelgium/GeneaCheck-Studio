@@ -122,6 +122,9 @@ CSV and Markdown list current findings. JSON contains the record text, current f
 
 
 ## Family Tree
+
+To review a branch, select a person and choose **Actions → Delete family branch**. The preview covers all generations, including collapsed branches. The selected person and partners are excluded by default. Review the people, families and links to delete and keep after each option change. Protected people stay in the project. Cancel is the default. Confirm only after checking the preview. Studio verifies a backup before deletion. Use Undo or Redo to move between revisions.
+
 Open Family Tree. Search for a name, select a result and press Set as root. The root is green. The outlined card is selected. Use Immediate family, Ancestors, Descendants or Combined. The generations control limits vertical depth. The chart draws up to 180 people. Set a closer root to explore a crowded region. A shared ancestor appears once, with multiple links.
 
 Drag the background to pan, use the wheel to zoom and press Fit to recenter. Select the minus or plus on a card to fold or reopen its branch. Solid green denotes a recorded marriage. Dotted green denotes a partnership without an affirmative marriage event. An amber dashed branch marks a different child relationship. Inspect the family for the recorded type. Double-click to edit. Right-click or choose Actions for relationships, navigation and review. Click the alert count to investigate. A question mark means the year is unknown.

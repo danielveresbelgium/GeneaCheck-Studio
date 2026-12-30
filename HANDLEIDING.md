@@ -109,6 +109,9 @@ Elke bevestigde wijziging maakt een versie. Met Ongedaan maken en Opnieuw uitvoe
 
 
 ## Stamboom
+
+Selecteer een persoon en kies **Acties → Familietak verwijderen**. De voorvertoning omvat alle generaties, ook ingeklapte takken. De geselecteerde persoon en partners blijven standaard behouden. Controleer na elke optiewijziging welke personen, gezinnen en koppelingen verdwijnen of blijven. Beschermde personen blijven in het project. Annuleren is de standaardkeuze. Bevestig pas na controle. Studio controleert vóór verwijdering een back-up. U kunt de wijziging ongedaan maken en opnieuw uitvoeren.
+
 Zoek een naam en kies Als startpunt. Groen geeft het startpunt aan. De rand toont de selectie. Kies het directe gezin, voorouders, nakomelingen of de gecombineerde weergave. Beperk het aantal generaties en kies bij grote bomen een ander startpunt. Er verschijnen maximaal 180 personen tegelijk. Een gedeelde voorouder krijgt één kaart met meerdere verbindingen.
 
 Sleep om te schuiven, zoom met het wiel en kies Passend om alles te zien. Met plus en min klap je een tak open of dicht. Een doorgetrokken groene lijn betekent een geregistreerd huwelijk. Groene stippen tonen een partnerschap zonder vastgelegd huwelijk. Oranje streepjes geven een andere kindrelatie aan. Dubbelklik om te bewerken. Rechtsklik voor acties. Klik op een melding om die te onderzoeken.

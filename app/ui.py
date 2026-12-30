@@ -29,6 +29,8 @@ example = 'ui.try_an_example_project'
 
 
 def history_label(desc):
+    if desc == "Delete family branch":
+        return t("branch.title")
     prefix,sep,subject = desc.partition(" · ")
     if prefix in ("Source","Citation","Remove source","Merge","Document","Research review","Import",
                   "Reviewed evidence import","Delete research results","New Project"):
