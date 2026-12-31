@@ -1,12 +1,14 @@
-# 1.0.6 · Reliability, Privacy & Safety Update (unreleased)
+# 1.0.6 · Reliability, Privacy & Safety Update
 
-This maintenance draft addresses issue #14. Pending MCP deletions can be withdrawn during local review. A committed deletion still requires Undo. Check history after a lost response and never retry automatically. Local confirmation, protective backup and the 90-second preview limit remain mandatory.
+Thank you to @tomvercauteren77-cmd for reporting all eight findings in [issue #14](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/14).
+
+This maintenance release addresses [issue #14](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/14). Pending MCP deletions can be withdrawn during local review. A committed deletion still requires Undo. Check history after a lost response and never retry automatically. Local confirmation, protective backup and the 90-second preview limit remain mandatory.
 
 Reports retain places and citations across the former name limit. Short names no longer replace parts of other words. Review date-like phone numbers and free text before sharing. Markdown exports have consistent table widths. Ordinary edits reuse previously checked IDs without changing the project format. The MCP schemas remain compatible with Research Skill 0.1.2.
 
-No distribution is available for this draft. Package validation is pending.
+The Windows files are unsigned. Verify SHA256SUMS.txt before installation. Keep a project backup before upgrading.
 
-Expected files for distribution validation, pending build and signature checks
+Windows x64 and source files
 
 - GeneaCheck-Studio-1.0.6-Windows-x64-Setup.exe
 - GeneaCheck-Studio-1.0.6-Windows-x64.zip

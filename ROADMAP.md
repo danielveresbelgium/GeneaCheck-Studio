@@ -1,6 +1,6 @@
 # Release roadmap
 
-## 1.0.6 · Reliability, Privacy & Safety Update · Pending distribution validation
+## 1.0.6 · Reliability, Privacy & Safety Update
 
 * #14 — Review MCP cancellation, report privacy, Markdown tables, revision performance and Windows regression coverage.
 

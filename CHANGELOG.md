@@ -1,4 +1,6 @@
-# 1.0.6 · Reliability, Privacy & Safety Update (unreleased)
+# 1.0.6 · Reliability, Privacy & Safety Update
+
+Thank you to @tomvercauteren77-cmd for reporting all eight findings in [issue #14](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/14).
 
 * #14 · Await the Studio pipe asynchronously. Revoke a cancelled branch request during review, confirmation and final transaction verification.
 * #14 · Share whole-token masking across research and publications. Remove the 3,000-term cutoff. Retain historical date ranges and valid ISO dates in the contact filter.

@@ -11,7 +11,7 @@ Studio 1.0.6 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/rele
 
 ## 1.0.6 · Reliability, Privacy & Safety Update
 
-This source version is pending distribution validation. For the published version, see the latest stable release.
+See the [release notes](RELEASE_NOTES.md) for the Windows files and verification instructions.
 
 * #14 — Pending MCP deletions respond to cancellation. Studio rechecks permissions before committing.
 * Reports preserve places and citations on large trees. Markdown exports keep table structure and literal cell text. Historical ID checks reuse validated revisions.
