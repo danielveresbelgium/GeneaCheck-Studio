@@ -1,3 +1,18 @@
+# 1.0.6 · Reliability, Privacy & Safety Update (unreleased)
+
+This maintenance draft addresses issue #14. Pending MCP deletions can be withdrawn during local review. A committed deletion still requires Undo. Check history after a lost response and never retry automatically. Local confirmation, protective backup and the 90-second preview limit remain mandatory.
+
+Reports retain places and citations across the former name limit. Short names no longer replace parts of other words. Review date-like phone numbers and free text before sharing. Markdown exports have consistent table widths. Ordinary edits reuse previously checked IDs without changing the project format. The MCP schemas remain compatible with Research Skill 0.1.2.
+
+No distribution is available for this draft. Package validation is pending.
+
+Expected files for distribution validation, pending build and signature checks
+
+- GeneaCheck-Studio-1.0.6-Windows-x64-Setup.exe
+- GeneaCheck-Studio-1.0.6-Windows-x64.zip
+- GeneaCheck-Studio-1.0.6-Source.zip
+- SHA256SUMS.txt
+
 # 1.0.5 · Family Branch Management & AI Integration Update
 
 * #1 — Children in the family tree and chart exports follow birth order. Partial dates use the earliest date. Ties keep CHIL order. Unknown, invalid and conflicting dates come last. Baptisms are excluded. The GEDCOM order stays intact.
@@ -14,14 +29,6 @@
 The Windows files are unsigned. Review [SmartScreen and installation](USER_GUIDE.md#installation-and-updates) or [installeren en bijwerken](HANDLEIDING.md#installeren-en-bijwerken). Research Skill 0.1.2 is a separate companion.
 
 Close Studio, CLI and MCP before upgrading. Projects need no schema migration. Save Read-only explicitly to revoke legacy --submit access. Restart clients and check project_info. See [permissions](docs/mcp/configuration.md).
-
-# 1.0.6 · Reliability, Privacy & Safety Update (unreleased)
-
-This maintenance draft addresses issue #14. Pending MCP deletions can be withdrawn during local review. A committed deletion still requires Undo. Check history after a lost response and never retry automatically. Local confirmation, protective backup and the 90-second preview limit remain mandatory.
-
-Reports retain places and citations across the former name limit. Short names no longer replace parts of other words. Review date-like phone numbers and free text before sharing. Markdown exports have consistent table widths. Ordinary edits reuse previously checked IDs without changing the project format. The MCP schemas remain compatible with Research Skill 0.1.2.
-
-No distribution is available for this draft. Package validation is pending.
 
 # 1.0.4 · Data Integrity & Safety Update
 

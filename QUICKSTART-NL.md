@@ -1,8 +1,8 @@
-# Aan de slag met GeneaCheck Studio
+# Aan de slag met GeneaCheck Studio 1.0.6
 
 ## Installeren
 
-Kies de installer of portable ZIP bij de [nieuwste stabiele release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest). Controleer `SHA256SUMS.txt` en lees de [installatiestappen en uitleg over SmartScreen](HANDLEIDING.md#installeren-en-bijwerken). De Windows-bestanden van 1.0.5 zijn niet digitaal ondertekend.
+Kies de installer of portable ZIP bij de [nieuwste stabiele release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest). Controleer `SHA256SUMS.txt` en lees de [installatiestappen en uitleg over SmartScreen](HANDLEIDING.md#installeren-en-bijwerken). Controleer de ondertekening vóór installatie.
 
 ## Privacy vóór onderzoek
 

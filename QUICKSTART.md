@@ -1,8 +1,8 @@
-# First family in GeneaCheck Studio
+# First family in GeneaCheck Studio 1.0.6
 
 ## Installation
 
-Choose setup or portable ZIP on the [latest stable release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest). Verify against `SHA256SUMS.txt` and follow the [installation and SmartScreen instructions](USER_GUIDE.md#installation-and-updates). The 1.0.5 Windows files are unsigned.
+Choose setup or portable ZIP on the [latest stable release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest). Verify against `SHA256SUMS.txt` and follow the [installation and SmartScreen instructions](USER_GUIDE.md#installation-and-updates). Check the signing status in the release notes.
 
 ## Privacy before research
 

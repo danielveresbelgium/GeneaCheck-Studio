@@ -89,6 +89,7 @@ def review(window, project, policy, socket, data):
         return "stale_revision"
     options = data["options"]
     remote = privacy.Policy(**data["policy"])
+    local = privacy.load()
     dialog = BranchDialog(window, options["root"])
     dialog.setWindowTitle(t("access.request") + " · " + project.path.name)
     dialog.include_root.setChecked(options["include_root"])
@@ -112,6 +113,11 @@ def review(window, project, policy, socket, data):
         if not plan or mcp_branch.binding(project, plan, remote)[1] != data["plan"]:
             verdict = "stale_revision"
             raise ValueError("project.reopen_project")
+        # Re-read mutable permissions after the potentially expensive binding.
+        # Revocation during validation must still roll back the staged revision.
+        if (window.p is not project or privacy.load() != local
+                or mcp_access.load(project.path) != policy):
+            raise PermissionError("access.denied")
         # Qt cannot dispatch disconnected while validating a staged revision.
         # Probe the actual Windows handle last, inside the rollback boundary.
         import _winapi

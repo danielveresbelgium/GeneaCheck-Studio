@@ -24,6 +24,7 @@ class Redactor:
                 self.add(ident)
         for raw in names:
             self.add(raw.strip())
+            self.add(re.sub(r"\s*/\s*", "/", raw.strip()))
             self.add(raw.replace("/", "").strip())
             self.add(" ".join(raw.replace("/", " ").split()))
 
@@ -41,7 +42,7 @@ class Redactor:
         result = []
         cursor = 0
         for i, (key, start, _) in enumerate(parts):
-            if start < cursor or key not in self.index:
+            if key not in self.index:
                 continue
             node = self.index
             end = start
@@ -53,13 +54,20 @@ class Redactor:
                 if None in node:
                     end = stop
             if end > start:
-                result.extend((text[cursor:start], replacement))
-                cursor = end
+                # Overlapping names can share a surname/given name. Mask
+                # their union, including the tail of the second name.
+                if start >= cursor:
+                    result.extend((text[cursor:start], replacement))
+                cursor = max(cursor, end)
         result.append(text[cursor:])
         return "".join(result)
 
 
-_CONTACT = re.compile(r"(?i)\S+@\S+|(?:https?://|www\.)\S+|\+?\d{2,4}(?:\.\d{2,4}){3,}|\+?\d[\d ()-]{6,}\d")
+_CONTACT = re.compile(
+    r"(?i)\S+@\S+|(?:https?://|www\.)\S+|"
+    r"(?:\+\d{1,3} +)?\d{2,4}[./]\d{2,4}(?:[. /-]\d{2,4}){2,}|"
+    r"\+?\d[\d ()-]{6,}\d"
+)
 
 
 def _historical(value):
@@ -81,7 +89,18 @@ def _contact(match):
     prefix = match.string[max(0, match.start() - 32):match.start()]
     if re.search(r"(?i)(?:\b(?:tel|telephone|telefoon|phone|mobile|mobiel|gsm|fax)|\+)[.: (]*$", prefix):
         return "[…]"
-    if _historical(value) or all(_historical(part) for part in value.split()):
+    # A pair of local calendar dates can look like a grouped phone number.
+    pair = re.fullmatch(r"(\d{2}[./]\d{2}[./]\d{4})[ -]+(\d{2}[./]\d{2}[./]\d{4})", value)
+    if pair:
+        try:
+            for part in pair.groups():
+                day, month, year = map(int, re.split(r"[./]", part))
+                date(year, month, day)
+        except ValueError:
+            return "[…]"
+        return value
+    dates = re.split(r" +(?:- +|\()?", value)
+    if _historical(value) or all(_historical(part) for part in dates):
         return value
     return "[…]"
 

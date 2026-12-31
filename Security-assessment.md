@@ -1,3 +1,7 @@
+# 1.0.6 source review
+
+Studio checks the current project permissions again after the final branch computation. A received cancellation invalidates the pending request. A committed operation still requires Undo. Markdown tables escape embedded image syntax. Review free text and ambiguous contact details before sharing. Distribution checks are pending.
+
 # 1.0.5 changes
 
 No new third-party dependencies. Branch requests use the local Studio confirmation and revision checks in [MCP security](docs/mcp/security.md). Retain the prior release’s privacy and file handling precautions. The following assessment is historical.

@@ -109,6 +109,29 @@ class Access(unittest.TestCase):
         self.assertEqual(seen[0], ("@R@", True, False, False))
         return result
 
+    def test_revocation_during_final_binding(self):
+        self.studio()
+        c = self.client("--edit")
+        v = c.tool("branch_preview", id="@R@", include_partners=True)
+        args = dict(preview_id=v["data"]["preview_id"], revision=v["revision"])
+        original = mcp_branch.binding
+        changed = []
+
+        def revoke(project, plan, remote):
+            result = original(project, plan, remote)
+            if project.db.in_transaction:
+                changed.append(True)
+                mcp_access.save(self.path, "read_only")
+            return result
+
+        with patch("app.mcp_branch.binding", side_effect=revoke):
+            result = self.execute(c, args, True)
+        self.assertEqual(changed, [True])
+        self.assertEqual((self.p.head, self.p.s), (1, self.before))
+        self.assertEqual(len(self.p.history()), 1)
+        self.assertEqual(result["code"], "denied")
+        self.assertEqual(c.tool("branch_execute", **args)["code"], "denied")
+
     def test_disconnect_during_review(self):
         self.studio()
         c = Client(self.path, "--edit")

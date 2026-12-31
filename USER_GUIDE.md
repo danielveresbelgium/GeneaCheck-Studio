@@ -1,6 +1,6 @@
-# GeneaCheck Studio 1.0.5 · Family Branch Management & AI Integration Update
+# GeneaCheck Studio 1.0.6 · Reliability, Privacy & Safety Update
 
-## In development · 1.0.6 · Reliability, Privacy & Safety Update
+## Changes in this version
 
 Cancel a pending branch removal in the MCP client or in Studio. A client that sends the MCP cancellation notification withdraws the pending request, including an open confirmation. A timeout in the client alone does not guarantee delivery. If Studio still shows a prompt, cancel there too. A backup may already exist. Check project history if the connection failed around confirmation. Cancellation cannot reverse a committed revision. Use Undo in Studio if appropriate. Never retry a deletion automatically. Start with a new analysis and preview.
 
@@ -23,21 +23,21 @@ Research Skill 0.1.2 is optional and supplied separately. See the [MCP workflow]
 ### Download and verify
 
 1. Use Windows 11 x64 and install the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Local use after installation requires no Python, GPU, account or internet connection. Allow space for revisions, documents and backups.
-2. Open **Assets** on the [latest stable release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) or [version 1.0.5](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5). Choose `GeneaCheck-Studio-<version>-Windows-x64-Setup.exe` for per-user setup or `GeneaCheck-Studio-<version>-Windows-x64.zip` for portable use. Get `SHA256SUMS.txt` from that same release. Skip the source archives for Windows installation.
+2. Open **Assets** on the [latest stable release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest). Choose `GeneaCheck-Studio-<version>-Windows-x64-Setup.exe` for per-user setup or `GeneaCheck-Studio-<version>-Windows-x64.zip` for portable use. Get `SHA256SUMS.txt` from that same release. Skip the source archives for Windows installation.
 3. In PowerShell, run the following and paste the full path without enclosing quotes.
 
 ~~~powershell
 Get-FileHash -LiteralPath (Read-Host 'Downloaded file path') -Algorithm SHA256
 ~~~
 
-Compare all 64 characters with the entry for that exact filename. Stop if missing, different or of uncertain origin. The 1.0.5 Windows files are **not digitally signed**. [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) may warn based on file and publisher reputation or show an unknown publisher. A matching hash cannot authenticate the publisher. Keep protection enabled. Cancel if unsure, if malware is detected or if your organization blocks the file.
+Compare all 64 characters with the entry for that exact filename. Stop if missing, different or of uncertain origin. If the Windows files are **not digitally signed**, verify their origin carefully. [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) may warn based on file and publisher reputation or show an unknown publisher. A matching hash cannot authenticate the publisher. Keep protection enabled. Cancel if unsure, if malware is detected or if your organization blocks the file.
 
 ### Install, replace and remove
 
 - **Before starting** — Keep projects, backups and media outside program folders. Before upgrading make an independent copy including linked documents. Close Studio, CLI and MCP.
 - **Setup** — Run the verified installer. Upgrade in the same directory. The Start menu shortcut is included. Desktop shortcut and **Open with** for `.gcs` are optional. Choose the default app in Windows.
 - **Portable** — Extract the complete ZIP into a fresh directory. Keep `_internal`, locales and docs beside `GeneaCheck.exe` and launch it. Retain the previous folder until you verify a project copy.
-- **After changes** — Check the MCP path, restart the client and inspect `project_info`. No schema migration is required for 1.0.5.
+- **After changes** — Check the MCP path, restart the client and inspect `project_info`. No schema migration is required for 1.0.6.
 - **Removal** — Disconnect the MCP client first. Use **Settings → Apps → Installed apps → GeneaCheck Studio → Uninstall** or remove only the extracted program folder for portable use. Review retained preferences, keys and data separately.
 
 ### Update checks

@@ -190,8 +190,11 @@ def plain(pub, fmt):
 
 
 def markdown(title, head, rows):
+    # Treat project text as data, including Markdown image and link syntax.
+    literal = {ord(c): f"&#{ord(c)};" for c in "\\|[]`*_~"}
+
     def escape(value):
-        return (html.escape(str(value)).replace("\\", "&#92;").replace("|", "&#124;")
+        return (html.escape(str(value)).translate(literal)
                 .replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>"))
 
     def line(row):

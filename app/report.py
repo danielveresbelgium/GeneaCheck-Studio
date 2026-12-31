@@ -149,8 +149,10 @@ class Publication:
             if (o.living != "include" and r.i in self.uncertain)
             or (not o.private and protected(r))
         }
-        self.pattern = Redactor(n.value for r in everyone if r.i in self.sensitive
-                                for n in r.all("NAME"))
+        self.pattern = Redactor(
+            (n.value for r in everyone if r.i in self.sensitive for n in r.all("NAME")),
+            (r.id for r in everyone if r.i in self.sensitive),
+        )
         self.levels = {}
         self.paths = []
         allowed = set()

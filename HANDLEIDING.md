@@ -1,6 +1,6 @@
-# GeneaCheck Studio 1.0.5 · Family Branch Management & AI Integration Update
+# GeneaCheck Studio 1.0.6 · Reliability, Privacy & Safety Update
 
-## In ontwikkeling · 1.0.6 · Betrouwbaarheid, privacy en veiligheid
+## Wijzigingen in deze versie
 
 Annuleer een lopend verzoek om een familietak te verwijderen in de MCP-client of in Studio. Zodra de client de MCP-annulering doorgeeft, vervalt het verzoek, ook als het bevestigingsvenster al openstaat. Een time-out in de client garandeert geen ontvangst. Staat het venster nog open, annuleer dan ook in Studio. Er kan al een back-up bestaan. Controleer bij verbindingsverlies rond de bevestiging de projectgeschiedenis. Annuleren draait een opgeslagen revisie niet terug. Gebruik zo nodig Ongedaan maken in Studio. Herhaal een verwijdering nooit automatisch. Begin met een nieuwe analyse en voorvertoning.
 
@@ -23,21 +23,21 @@ De Research Skill 0.1.2 is optioneel en wordt niet meegeleverd. Zie [Unsloth Des
 ### Download en controle
 
 1. Gebruik Windows 11 x64 en installeer de [Microsoft VC++ x64-runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Voor lokaal gebruik hebt u geen Python, GPU, account of internet nodig na installatie. Reserveer ruimte voor revisies, documenten en back-ups.
-2. Open **Assets** bij de [nieuwste stabiele release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) of bij [versie 1.0.5](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5). Kies `GeneaCheck-Studio-<versie>-Windows-x64-Setup.exe` voor installatie per gebruiker of `GeneaCheck-Studio-<versie>-Windows-x64.zip` voor portable gebruik. Neem ook `SHA256SUMS.txt` van diezelfde release. De broncode is geen Windows-installatiepakket.
+2. Open **Assets** bij de [nieuwste stabiele release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest). Kies `GeneaCheck-Studio-<versie>-Windows-x64-Setup.exe` voor installatie per gebruiker of `GeneaCheck-Studio-<versie>-Windows-x64.zip` voor portable gebruik. Neem ook `SHA256SUMS.txt` van diezelfde release. De broncode is geen Windows-installatiepakket.
 3. Voer dit in PowerShell uit en plak het volledige bestandspad zonder aanhalingstekens.
 
 ~~~powershell
 Get-FileHash -LiteralPath (Read-Host 'Pad naar het gedownloade bestand') -Algorithm SHA256
 ~~~
 
-Vergelijk alle 64 tekens met de regel voor precies die bestandsnaam. Stop bij een ontbrekende regel, afwijking of twijfel aan de herkomst. De Windows-bestanden van 1.0.5 zijn **niet digitaal ondertekend**. [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) kan op basis van de reputatie van bestand en uitgever waarschuwen of een onbekende uitgever tonen. Een overeenkomende hash bewijst de identiteit van de uitgever niet. Laat beveiliging ingeschakeld. Annuleer bij twijfel, een virusmelding of blokkering door uw organisatie.
+Vergelijk alle 64 tekens met de regel voor precies die bestandsnaam. Stop bij een ontbrekende regel, afwijking of twijfel aan de herkomst. Zijn de Windows-bestanden **niet digitaal ondertekend**, controleer dan de herkomst extra zorgvuldig. [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) kan op basis van de reputatie van bestand en uitgever waarschuwen of een onbekende uitgever tonen. Een overeenkomende hash bewijst de identiteit van de uitgever niet. Laat beveiliging ingeschakeld. Annuleer bij twijfel, een virusmelding of blokkering door uw organisatie.
 
 ### Installeren, vervangen en verwijderen
 
 - **Vooraf** — Bewaar projecten, back-ups en media buiten de programmamap. Maak vóór een upgrade een afzonderlijke kopie, ook van gekoppelde documenten. Sluit Studio, CLI en MCP.
 - **Installatie** — Start het gecontroleerde installatieprogramma. Gebruik voor upgrades dezelfde map. De snelkoppeling in het startmenu is inbegrepen, de bureaubladsnelkoppeling en **Openen met** voor `.gcs` zijn optioneel. Kies uw standaardapp in Windows.
 - **Portable** — Pak de volledige ZIP uit in een nieuwe map. Houd `_internal`, talen en documentatie bij `GeneaCheck.exe` en start dat bestand. Bewaar de vorige map tot u een projectkopie hebt gecontroleerd.
-- **Na een wijziging** — Controleer het MCP-pad, herstart de client en vraag `project_info` op. Bij 1.0.5 is geen schemamigratie nodig.
+- **Na een wijziging** — Controleer het MCP-pad, herstart de client en vraag `project_info` op. Bij 1.0.6 is geen schemamigratie nodig.
 - **Verwijderen** — Koppel eerst de MCP-client los. Kies **Instellingen → Apps → Geïnstalleerde apps → GeneaCheck Studio → Verwijderen** of verwijder bij portable gebruik uitsluitend de uitgepakte programmamap. Controleer apart welke instellingen, sleutels en gegevens u wilt bewaren.
 
 ### Updatecontrole

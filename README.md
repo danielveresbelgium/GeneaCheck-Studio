@@ -5,19 +5,21 @@
   <a href="https://danielveresbelgium.github.io/Software-Documentation/nl/"><img src="https://img.shields.io/badge/Nederlandstalige-Handleiding-147561?style=for-the-badge" alt="Nederlandstalige Handleiding"></a>
 </p>
 
-Studio 1.0.5 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
+Studio 1.0.6 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
 
-## 1.0.5 · Family Branch Management & AI Integration Update
+## 1.0.6 · Reliability, Privacy & Safety Update
 
-* #1 — Children in the family tree and chart exports follow birth order. Partial dates use the earliest date. Ties keep CHIL order. Unknown, invalid and conflicting dates come last. Baptisms are excluded. The GEDCOM order stays intact.
-* #3 — Review a family branch before deletion. Including the selected person or partners is optional. Shared relatives are protected. Studio verifies a backup, commits one revision and supports Undo and Redo.
-* #3 — Choose Read-only, Research Mode or Edit Mode per project. Edit adds only a locally confirmed branch request. Connect Unsloth Desktop with the generated command. The optional, separately supplied GeneaCheck Research Skill 0.1.2 supports this workflow.
+This source version is pending distribution validation. For the published version, see the latest stable release.
+
+* #14 — Pending MCP deletions respond to cancellation. Studio rechecks permissions before committing.
+* Reports preserve places and citations on large trees. Markdown exports keep table structure and literal cell text. Historical ID checks reuse validated revisions.
+* Core API v1 and the Research Skill 0.1.2 tool catalog are unchanged.
 
 [Download the latest stable version](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) · [Versie installeren](HANDLEIDING.md#installeren-en-bijwerken). Per-user setup or portable ZIP. See [installation and opt-in updates](USER_GUIDE.md#installation-and-updates). [Roadmap](ROADMAP.md) · [Integrity checks](docs/identity.md)
 
-**1.0.5 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
+**1.0.6 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
 
 [Quick start](QUICKSTART.md) · [Snel aan de slag](QUICKSTART-NL.md) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
 
@@ -43,8 +45,8 @@ The branch previews show Studio 1.0.5 with fictional data. The older tree, disco
 
 ## Install on Windows 11 x64
 
-1. Install the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Open the [latest stable release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) and expand **Assets**. For this exact version use [1.0.5](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5).
-2. Choose the file ending in `-Windows-x64-Setup.exe` (per user) or `-Windows-x64.zip` (portable) and download `SHA256SUMS.txt` from the same release. Follow the [verification and SmartScreen instructions](USER_GUIDE.md#installation-and-updates) before opening either file. The 1.0.5 Windows files are unsigned.
+1. Install the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Open the [latest stable release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) and expand **Assets**.
+2. Choose the file ending in `-Windows-x64-Setup.exe` (per user) or `-Windows-x64.zip` (portable) and download `SHA256SUMS.txt` from the same release. Follow the [verification and SmartScreen instructions](USER_GUIDE.md#installation-and-updates) before opening either file. Check the signing status in the release notes.
 3. Run the verified installer or extract the entire portable archive into a new folder and open `GeneaCheck.exe`. Keep `_internal` and the other folders together.
 
 [Install, upgrade or remove Studio](USER_GUIDE.md#installation-and-updates) · [Installeren, bijwerken of verwijderen](HANDLEIDING.md#installeren-en-bijwerken)
@@ -98,7 +100,7 @@ Deleting research results preserves imported facts and citations. Undo restores 
 
 ## Build from source
 
-From the [matching release](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5), verify and extract the attached `GeneaCheck-Studio-<version>-Source.zip` separately. GitHub’s automatic source snapshots omit the bundled dependencies. Follow [source preparation](SOURCE-ACCESS.md) including the SQLite replacement and patched OpenSSL environment before running Build.bat.
+When the matching release is available, verify and extract the attached `GeneaCheck-Studio-<version>-Source.zip` separately. GitHub’s automatic source snapshots omit the bundled dependencies. Follow [source preparation](SOURCE-ACCESS.md) including the SQLite replacement and patched OpenSSL environment before running Build.bat.
 
 Run `.\.venv\Scripts\python.exe make_icon.py` to regenerate the PNG and ICO from the SVG. Build.bat produces the runtime directory. Include the guides, licence and notices when redistributing it.
 

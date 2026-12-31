@@ -1,5 +1,9 @@
 # Release roadmap
 
+## 1.0.6 · Reliability, Privacy & Safety Update · Pending distribution validation
+
+* #14 — Review MCP cancellation, report privacy, Markdown tables, revision performance and Windows regression coverage.
+
 ## [1.0.5](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5) · Released · Family Branch Management & AI Integration Update
 
 * #1 — Children in the family tree and chart exports follow birth order. Partial dates use the earliest date. Ties keep CHIL order. Unknown, invalid and conflicting dates come last. Baptisms are excluded. The GEDCOM order stays intact.

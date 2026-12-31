@@ -1,3 +1,12 @@
+# 1.0.6 · Reliability, Privacy & Safety Update (unreleased)
+
+* #14 · Await the Studio pipe asynchronously. Revoke a cancelled branch request during review, confirmation and final transaction verification.
+* #14 · Share whole-token masking across research and publications. Remove the 3,000-term cutoff. Retain historical date ranges and valid ISO dates in the contact filter.
+* #14 · Use one Markdown table writer for reports and project findings, including multiline and pipe-containing cells.
+* #14 · Reuse the in-memory reservation index for appended revisions. Recheck history on invalidation. Add Windows pull request regression coverage.
+
+* #14 · Recheck permissions after computing the final plan digest. Cover overlapping private names, protected IDs, additional telephone formats and literal Markdown image syntax.
+
 # 1.0.5 · Family Branch Management & AI Integration Update
 
 * #1 — Children in the family tree and chart exports follow birth order. Partial dates use the earliest date. Ties keep CHIL order. Unknown, invalid and conflicting dates come last. Baptisms are excluded. The GEDCOM order stays intact.
@@ -5,13 +14,6 @@
 * #3 — Choose Read-only, Research Mode or Edit Mode per project. Edit adds only a locally confirmed branch request. Connect Unsloth Desktop with the generated command. GeneaCheck Research Skill 0.1.2 supports the workflow.
 
 [Release assets and installation notes](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5) · [Local release notes](RELEASE_NOTES.md). Research Skill 0.1.2 is distributed separately.
-
-# 1.0.6 · Reliability, Privacy & Safety Update (unreleased)
-
-* #14 · Await the Studio pipe asynchronously. Revoke a cancelled branch request during review, confirmation and final transaction verification.
-* #14 · Share whole-token masking across research and publications. Remove the 3,000-term cutoff. Retain historical date ranges and valid ISO dates in the contact filter.
-* #14 · Use one Markdown table writer for reports and project findings, including multiline and pipe-containing cells.
-* #14 · Reuse the in-memory reservation index for appended revisions. Recheck history on invalidation. Add Windows pull request regression coverage.
 
 # 1.0.4 · Data Integrity & Safety Update
 

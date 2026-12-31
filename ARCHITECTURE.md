@@ -1,8 +1,8 @@
-# GeneaCheck Studio 1.0.5 architecture
+# GeneaCheck Studio 1.0.6 architecture
 
 Studio, CLI and the local [MCP adapter](docs/mcp/architecture.md) share Core API v1 and one project. Settings renders configuration in memory. Filtered MCP source lookups require a visible personal citation. CLI sessions reject approval and application capabilities at construction.
 
-## Studio 1.0.5
+## Studio 1.0.6
 
 Tree display and chart ordering use birth dates without rewriting GEDCOM child links. The GUI and MCP share the family branch plan. Studio owns confirmation, verified backup and the revision transaction. See [MCP authorization](docs/mcp/security.md) and [Core services](docs/core-api/services.md).
 

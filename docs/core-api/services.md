@@ -83,6 +83,6 @@ See [contracts and examples](../mcp/onderzoek-102.md) and [input schemas](../mcp
 
 AgentService.call("project_date_conflicts", {"baptism_years": 1}) accepts 0–100 calendar years per call. Private ancestry never crosses a hidden person. See [coverage, source and relationship semantics](../mcp/onderzoek-102.md).
 
-## Family branches in Studio 1.0.5
+## Family branches in Studio 1.0.6
 
 The single-record delete operation above is separate from the branch workflow. Studio uses `app.branch.preview` for a read-only plan and `app.branch.execute` after confirmation and backup verification. External clients use the [MCP tools](../mcp/tools.md). The CLI has no branch deletion command. `privacy_review` is for local review of exclusions. Keep its results private. `search_names` and `name_rank` rank candidates after visibility filtering.

@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.14'
           architecture: x64
-      - run: python -m pip install --only-binary=:all: -r requirements-lock.txt
+      - run: "python -m pip install --only-binary=:all: -r requirements-lock.txt"
       - run: python -B validate_translations.py
       - name: Run source tests with an isolated Studio profile
         shell: pwsh

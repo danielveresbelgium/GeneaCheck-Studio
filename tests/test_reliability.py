@@ -92,13 +92,26 @@ class Reliability(unittest.TestCase):
             rows = self.table(path.read_bytes(), 7)
             self.assertIn("A&#124;B<br>Zoë", rows[2])
 
+    def test_literal_markdown(self):
+        from app.tables import markdown
+        app = QApplication.instance() or QApplication([])
+        text = "![scan](https://example.invalid/a.png)"
+        doc = QTextDocument()
+        doc.setMarkdown(markdown(text, ["Title"], [[text]]).decode(),
+                        QTextDocument.MarkdownFeature.MarkdownDialectGitHub)
+        self.assertNotIn("<img ", doc.toHtml())
+        self.assertEqual(doc.toPlainText().count(text), 2)
+
     def test_dates_and_contacts(self):
         pub = Publication(self.project(), Options())
         self.assertEqual(pub.cites[0][2], "Hannover 1850-1910 en 1850-03-12 tel […]")
         self.assertEqual(without_contacts("1850 - 1910"), "1850 - 1910")
         self.assertEqual(without_contacts("tel: 1850-1910"), "tel: […]")
         self.assertEqual(without_contacts("1850-1910 1850-03-12"), "1850-1910 1850-03-12")
-        for value in ("+32 (0) 123 456 789", "0032-1850-1910", "0123-1234", "0491.12.34.56", "1850-02-31",
+        for text in ("12.03.1850 12.03.1910", "12/03/1850 12/03/1910",
+                     "12.03.1850-12.03.1910", "1850-03-12 (1850-1910)", "1850-1910 - 1850-03-12"):
+            self.assertEqual(without_contacts(text), text)
+        for value in ("0491/12.34.56", "+32 456.12.34.56", "+32 (0) 123 456 789", "0032-1850-1910", "0123-1234", "0491.12.34.56", "1850-02-31",
                       "a@example.org", "https://example.org/1850-1910", "+1850-1910"):
             self.assertEqual(without_contacts(value), "[…]", value)
 
@@ -116,6 +129,10 @@ class Reliability(unittest.TestCase):
         pub = Publication(p, Options())
         self.assertEqual(pub.safe("Anna, Hannover"), "Anna, Hannover")
         self.assertNotIn("Ann", pub.safe("Ann Test en Ann /Test/"))
+        self.assertNotIn("@L@", pub.safe("Fiche @L@"))
+        self.assertNotIn("Ann", pub.safe("Ann/Test/"))
+        names = Redactor(["Anna /Jansen/", "Jansen /de Wit/"])
+        self.assertEqual(names.sub("*", "Anna Jansen de Wit, Hannover"), "*, Hannover")
         mask = Redactor(["Li //", "Éva /D'Arc-Smit/"], ["@N@"])
         self.assertEqual(Redactor(["NN //"]).sub("*", "@NN@ Anna NN"), "@NN@ Anna *")
         self.assertEqual(mask.sub("*", "Lisa Li ÉVA D'Arc-Smit @N@ @NN@"), "Lisa * * * @NN@")
@@ -129,6 +146,13 @@ class Reliability(unittest.TestCase):
                 self.assertEqual(pub.eventrows[0][3], "Hannover")
                 self.assertTrue(pub.cites[0][2].startswith("Hannover 1850-1910"))
                 self.assertNotIn("Fictief", pub.title)
+                self.assertEqual(len(pub.people), size + 1)
+                self.assertEqual(len(pub.sources), 1)
+                self.assertEqual(len(pub.cites), 1)
+                report = Publication(p, Options(kind="workbook"))
+                output = generate(report, "md").decode()
+                self.assertIn("Hannover 1850-1910", output)
+                self.assertNotIn("Fictief", output)
                 self.assertNotIn("Fictief", pub.safe(f"Fictief{size-1} Test"))
 
     def test_history(self):
@@ -157,4 +181,6 @@ class Reliability(unittest.TestCase):
         for item in ("pull_request:", "windows-latest", "contents: read",
                      "python -B -m unittest discover -s tests -v"):
             self.assertIn(item, workflow)
+        # A plain YAML scalar containing ": " breaks workflow parsing.
+        self.assertIn('run: "python -m pip install --only-binary=:all: -r requirements-lock.txt"', workflow)
         self.assertNotIn("continue-on-error", workflow)
