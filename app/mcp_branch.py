@@ -42,23 +42,31 @@ def binding(p, plan, policy):
     return public, fingerprint
 
 
-def request_studio(path, policy, data):
-    # Windows local pipe, user-only ACL. No project paths, GEDCOM or approvals on disk.
+async def request_studio(path, policy, data):
+    # A separate overlapped Windows pipe per execution. No worker survives
+    # cancellation, and SQLite watchers stay on the original thread.
+    reader = asyncio.StreamReader(limit=8192)
+    protocol = asyncio.StreamReaderProtocol(reader)
     try:
-        with open("\\\\.\\pipe\\" + pipe_name(path), "r+b", buffering=0) as pipe:
-            hello = pipe.read(128).decode("ascii")
-            challenge = hello[:64]
-            if len(hello) != 128 or not hmac.compare_digest(
-                hello[64:], signature(policy, challenge, "studio")
-            ):
-                raise PermissionError()
-            raw = json.dumps([data, signature(policy, challenge, data)]).encode() + b"\n"
-            if pipe.write(raw) != len(raw):
-                raise PermissionError()
-            result, mac = json.loads(pipe.read(1024))
-            if not hmac.compare_digest(mac, signature(policy, challenge, result)):
-                raise PermissionError()
-    except (OSError, ValueError, TypeError) as error:
+        async with asyncio.timeout(max(0, data["expires"] - time.monotonic())):
+            transport, _ = await asyncio.get_running_loop().create_pipe_connection(
+                lambda: protocol, "\\\\.\\pipe\\" + pipe_name(path))
+            try:
+                hello = (await reader.readexactly(128)).decode("ascii")
+                challenge = hello[:64]
+                if not hmac.compare_digest(hello[64:], signature(policy, challenge, "studio")):
+                    raise PermissionError()
+                raw = json.dumps([data, signature(policy, challenge, data)]).encode() + b"\n"
+                transport.write(raw)
+                reply = await reader.read(1024)
+                result, mac = json.loads(reply)
+                if not hmac.compare_digest(mac, signature(policy, challenge, result)):
+                    raise PermissionError()
+            finally:
+                transport.abort()
+    except TimeoutError as error:
+        raise ValueError("expired") from error
+    except (OSError, EOFError, ValueError, TypeError) as error:
         raise ValueError("studio_unavailable") from error
     if result not in ("deleted", "expired", "cancelled", "denied", "stale_revision", "failed"):
         raise PermissionError()
@@ -98,7 +106,7 @@ class Requests:
             self.pending.watcher.close()
             self.pending.watcher = None
 
-    def call(self, service, name, args):
+    def call(self, service, name, args, *, asynchronous=False):
         execute = name == ACTION
         analyze = name == "branch_analyze"
         if not analyze and not service.edit:
@@ -174,8 +182,12 @@ class Requests:
             lease_ms = (time.perf_counter() - core._lease_start) * 1000
         # Never hold a shared project lease while Studio attempts the exclusive change.
         if execute:
-            request_studio(service.path, service.access, data)
-            result = {"status": "deleted"}
-            revision += 1
+            async def finish():
+                await request_studio(service.path, service.access, data)
+                return dict(ok=True, data={"status": "deleted"}, revision=revision + 1,
+                            lease_upper_ms=round(lease_ms, 2),
+                            access_ms=round((time.perf_counter() - start) * 1000, 2))
+
+            return finish() if asynchronous else asyncio.run(finish())
         return dict(ok=True, data=result, revision=revision, lease_upper_ms=round(lease_ms, 2),
                     access_ms=round((time.perf_counter() - start) * 1000, 2))

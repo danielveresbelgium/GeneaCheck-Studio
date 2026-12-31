@@ -97,6 +97,8 @@ def review(window, project, policy, socket, data):
     dialog.partners.setEnabled(False)
     verdict = "cancelled"
 
+    revoked = False
+
     def check(plan):
         nonlocal verdict
         verdict = "denied"
@@ -110,9 +112,22 @@ def review(window, project, policy, socket, data):
         if not plan or mcp_branch.binding(project, plan, remote)[1] != data["plan"]:
             verdict = "stale_revision"
             raise ValueError("project.reopen_project")
+        # Qt cannot dispatch disconnected while validating a staged revision.
+        # Probe the actual Windows handle last, inside the rollback boundary.
+        import _winapi
+        if revoked or time.monotonic() >= data["expires"]:
+            verdict = "expired" if not revoked else "cancelled"
+            raise PermissionError("access.denied")
+        try:
+            _winapi.PeekNamedPipe(socket.socketDescriptor(), 0)
+        except OSError as error:
+            verdict = "cancelled"
+            raise PermissionError("access.denied") from error
         verdict = "failed"
 
     def expire():
+        nonlocal revoked
+        revoked = True
         for prompt in dialog.findChildren(QMessageBox):
             prompt.reject()
         dialog.reject()
@@ -131,6 +146,7 @@ def review(window, project, policy, socket, data):
         try:
             accepted = dialog.exec()
         finally:
+            revoked = True
             timer.stop()
             socket.disconnected.disconnect(expire)
         if accepted:

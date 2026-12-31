@@ -7,6 +7,7 @@ from datetime import date
 import io, re, base64
 from pathlib import Path
 from .tree import Tree
+from .redaction import Redactor, without_contacts
 from .check import span
 from .ordering import ordered, fold
 from .network import Network
@@ -148,15 +149,8 @@ class Publication:
             if (o.living != "include" and r.i in self.uncertain)
             or (not o.private and protected(r))
         }
-        self.redact = []
-        for r in everyone:
-            if r.i in self.sensitive:
-                for n in r.all("NAME"):
-                    self.redact.extend(
-                        v
-                        for v in (n.value, " ".join(n.value.replace("/", " ").split()))
-                        if v.strip()
-                    )
+        self.pattern = Redactor(n.value for r in everyone if r.i in self.sensitive
+                                for n in r.all("NAME"))
         self.levels = {}
         self.paths = []
         allowed = set()
@@ -210,23 +204,8 @@ class Publication:
         self.free = not self.sensitive and not o.years and o.contacts
         self.allow_notes = self.free and o.notes
         self.restricted_assets = not self.free or not o.notes
-        if self.sensitive:
-            self.pattern = (
-                re.compile(
-                    "|".join(
-                        re.escape(v)
-                        for v in sorted(set(self.redact), key=len, reverse=True)
-                    ),
-                    re.I,
-                )
-                if self.redact and len(self.redact) < 3000
-                else None
-            )
-        else:
-            self.pattern = None
-        if self.pattern:
-            self.title = self.pattern.sub(T('report.private'), self.title)
-            self.author = self.pattern.sub(T('report.private'), self.author)
+        self.title = self.pattern.sub(T('report.private'), self.title)
+        self.author = self.pattern.sub(T('report.private'), self.author)
         self.sourceids = set()
         for r in everyone:
             if r.i not in allowed:
@@ -561,18 +540,10 @@ class Publication:
 
     def clean(self, s):
         s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", s or "")
-        if not self.o.contacts:
-            s = re.sub(
-                r"(?i)\S+@\S+|(?:https?://|www\.)\S+|\+?\d[\d ()-]{6,}\d", "[…]", s
-            )
-        return s
+        return s if self.o.contacts else without_contacts(s)
 
     def safe(self, s):
-        s = self.clean(s)
-        if self.pattern:
-            s = self.pattern.sub(self.t('report.private'), s)
-        elif self.sensitive and self.redact:
-            return ""
+        s = self.pattern.sub(self.t('report.private'), self.clean(s))
         if self.o.years:
             s = re.sub(r"\b\d{1,2}[ /.-]+(?:\w+)[ /.-]+(\d{3,4})\b", r"\1", s)
         return s

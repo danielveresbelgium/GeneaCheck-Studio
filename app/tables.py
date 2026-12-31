@@ -186,16 +186,22 @@ def plain(pub, fmt):
             ]
         )
         return dest.getvalue().encode("utf-8-sig")
-    esc = lambda s: html.escape(s).replace("|", "&#124;").replace("\n", "<br>")
-    return (
-        "# "
-        + esc(pub.title)
-        + "\n\n"
-        + "\n".join(
-            "| " + 'project._alt'.join(map(esc, r)) + 'project.'
-            for r in [head, ["---"] * len(head)] + rows
-        )
-    ).encode()
+    return markdown(pub.title, head, rows)
+
+
+def markdown(title, head, rows):
+    def escape(value):
+        return (html.escape(str(value)).replace("\\", "&#92;").replace("|", "&#124;")
+                .replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>"))
+
+    def line(row):
+        if len(row) != len(head):
+            raise ValueError("Invalid Markdown row width")
+        return "| " + " | ".join(map(escape, row)) + " |"
+
+    lines = ["# " + escape(title), "", line(head), line(["---"] * len(head))]
+    lines.extend(line(row) for row in rows)
+    return "\n".join(lines).encode("utf-8")
 
 
 def sections(pub):

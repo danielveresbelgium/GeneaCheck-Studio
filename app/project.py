@@ -356,6 +356,7 @@ class Project:
             elif critical in ("migration", "restore") or backups.read_options()[2]:
                 self.save()
                 backups.run_task(lambda: backups.create(self.path, "protective", critical))
+        before_changes = self.db.total_changes
         with self.db as db:
             db.execute("begin immediate")
             if hasattr(self, "_snapshot") and db.execute("pragma data_version").fetchone()!=self._snapshot:
@@ -388,6 +389,9 @@ class Project:
                         "select content from revisions where id=?", (target,)
                     ).fetchone()[0]
                 )
+        if not step:
+            from .identity import appended
+            appended(self, before_changes, target)
         self.load(reuse=(s,self.settings) if reuse else None)
 
     def export(self, path, lang=0):
@@ -454,19 +458,8 @@ class Project:
             )
             data = buf.getvalue().encode("utf-8-sig")
         elif ext == ".md":
-            import html
-
-            data = (
-                "# GeneaCheck Studio\n\n"
-                + "\n".join(
-                    "| "
-                    + " | ".join(
-                        html.escape(str(x)).replace("|", "&#124;") for x in row
-                    )
-                    + " |"
-                    for row in [header, ["---"] * 6] + rows
-                )
-            ).encode()
+            from .tables import markdown
+            data = markdown("GeneaCheck Studio", header, rows)
         else:
             raise ValueError(ext)
         with p.open("xb") as f:

@@ -1,5 +1,13 @@
 # GeneaCheck Studio 1.0.5 · Family Branch Management & AI Integration Update
 
+## In ontwikkeling · 1.0.6 · Betrouwbaarheid, privacy en veiligheid
+
+Annuleer een lopend verzoek om een familietak te verwijderen in de MCP-client of in Studio. Zodra de client de MCP-annulering doorgeeft, vervalt het verzoek, ook als het bevestigingsvenster al openstaat. Een time-out in de client garandeert geen ontvangst. Staat het venster nog open, annuleer dan ook in Studio. Er kan al een back-up bestaan. Controleer bij verbindingsverlies rond de bevestiging de projectgeschiedenis. Annuleren draait een opgeslagen revisie niet terug. Gebruik zo nodig Ongedaan maken in Studio. Herhaal een verwijdering nooit automatisch. Begin met een nieuwe analyse en voorvertoning.
+
+Laat contactgegevens uitgeschakeld voor een openbaar rapport. Het filter behoudt geldige ISO-datums en historische perioden zoals 1850-1910. Een expliciete telefoonaanduiding gaat voor. Controleer dubbelzinnige cijferreeksen en vrije tekst vóór het delen. Ook in grote stambomen vergelijkt Studio volledige naamdelen. Een beschermde NN verandert Hannover niet meer. Controleer plaatsen en bronverwijzingen in de voorvertoning. De afzonderlijke keuze om alleen geboortejaren te tonen blijft gelden.
+
+De Markdown-tabellen voor projectbevindingen, validatie, mogelijke duplicaten en werkboeken hebben nu evenveel kolommen in de kop en de scheidingsrij. Regeleinden binnen een cel blijven in die cel. Bestaande projecten behouden hun revisies en gereserveerde identificaties zonder conversie.
+
 ## Familietakken en MCP-toegang
 
 Kinderen staan op volgorde van BIRT/DATE. Bij gedeeltelijke datums telt de vroegst mogelijke dag. Onbekende, ongeldige en tegenstrijdige datums komen onderaan. Bij gelijke datums en binnen die laatste groep blijft de CHIL-volgorde behouden. Een doopdatum vervangt geen geboortedatum. De volgorde in het GEDCOM-bestand verandert niet. Grafische exports respecteren afscherming en de keuze om alleen jaren te tonen.

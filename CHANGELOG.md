@@ -6,6 +6,13 @@
 
 [Release assets and installation notes](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.5) · [Local release notes](RELEASE_NOTES.md). Research Skill 0.1.2 is distributed separately.
 
+# 1.0.6 · Reliability, Privacy & Safety Update (unreleased)
+
+* #14 · Await the Studio pipe asynchronously. Revoke a cancelled branch request during review, confirmation and final transaction verification.
+* #14 · Share whole-token masking across research and publications. Remove the 3,000-term cutoff. Retain historical date ranges and valid ISO dates in the contact filter.
+* #14 · Use one Markdown table writer for reports and project findings, including multiline and pipe-containing cells.
+* #14 · Reuse the in-memory reservation index for appended revisions. Recheck history on invalidation. Add Windows pull request regression coverage.
+
 # 1.0.4 · Data Integrity & Safety Update
 
 * #12 — Add per-user Windows setup and optional .gcs Open with registration.

@@ -15,8 +15,19 @@ def reserved(p):
     """Include redo, even when the next commit will discard that history."""
     if not hasattr(p, "db"):
         return set(getattr(p, "reserved_ids", ()))
-    result = set()
-    for content, raw in p.db.execute("select content,marks from revisions order by id desc"):
+    db = p.db
+    version = db.execute("pragma data_version").fetchone()
+    cache = getattr(p, "_reservation_cache", None)
+    if cache and not db.in_transaction and cache[:3] == (db, version, db.total_changes):
+        high, previous = cache[3:]
+        result = set(previous)
+        rows = db.execute("select id,content,marks from revisions where id>?", (high,))
+    else:
+        high = None
+        result = set()
+        rows = db.execute("select id,content,marks from revisions")
+    for revision, content, raw in rows:
+        high = revision if high is None else max(revision, high)
         result.update(re.findall(r"(?:^|[\r\n])0{1,2} (@[^@\s]+@) ", content))
         marks = json.loads(raw)
         result.update(marks.get("_retiredIds", ()))
@@ -24,7 +35,21 @@ def reserved(p):
             result.update(row[k] for k in (*ROLES, "source") if row.get(k))
         # Retired sets are cumulative. Older versions can also write revisions,
         # so inspect their contents instead of trusting a version marker.
+    if high is not None and not db.in_transaction:
+        p._reservation_cache = (db, version, db.total_changes, high, frozenset(result))
     return result
+
+
+def appended(p, before, revision):
+    """Advance only across a committed append and head update.
+
+    Redo truncation, triggers, rollback, direct SQL and external writes all
+    force a fresh scan. Never persist or trust a marker from a project file.
+    """
+    cache = getattr(p, "_reservation_cache", None)
+    if (cache and cache[0] is p.db and cache[2] == before
+            and revision > cache[3] and p.db.total_changes == before + 2):
+        p._reservation_cache = (*cache[:2], p.db.total_changes, *cache[3:])
 
 
 def protect(p, records, marks):

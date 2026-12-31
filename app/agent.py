@@ -49,19 +49,13 @@ class View:
     def redact(self, data):
         if self.living:
             return data
-        import re
-        terms = set()
-        for n in self.tree.kind("INDI"):
-            if not self.allowed(n):
-                if n.id:
-                    terms.add(n.id)
-                for name in n.all("NAME"):
-                    raw = name.value.strip()
-                    terms.update([raw, raw.replace("/", "").strip()])
-        terms.discard("")
-        if not terms:
+        from .redaction import Redactor
+        hidden = [n for n in self.tree.kind("INDI") if not self.allowed(n)]
+        if not hidden:
             return data
-        pattern = re.compile("|".join(map(re.escape, sorted(terms, key=len, reverse=True))), re.I)
+        pattern = Redactor((name.value for n in hidden for name in n.all("NAME")),
+                           (n.id for n in hidden))
+
         def clean(v):
             if isinstance(v, str):
                 return pattern.sub("[…]", v)

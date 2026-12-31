@@ -1,5 +1,13 @@
 # GeneaCheck Studio 1.0.5 · Family Branch Management & AI Integration Update
 
+## In development · 1.0.6 · Reliability, Privacy & Safety Update
+
+Cancel a pending branch removal in the MCP client or in Studio. A client that sends the MCP cancellation notification withdraws the pending request, including an open confirmation. A timeout in the client alone does not guarantee delivery. If Studio still shows a prompt, cancel there too. A backup may already exist. Check project history if the connection failed around confirmation. Cancellation cannot reverse a committed revision. Use Undo in Studio if appropriate. Never retry a deletion automatically. Start with a new analysis and preview.
+
+For a public report, leave contact details disabled. The filter keeps valid ISO dates and historical year ranges such as 1850-1910. Explicit telephone labels take precedence. Review ambiguous number strings and free text before sharing. Names are matched as whole tokens even in large trees. A protected NN no longer changes Hannover. Check the places and source citations in the preview. The separate year-only birth setting still applies.
+
+Markdown exports now use matching column counts in project findings, validation, duplicate review and workbooks. A line break inside a cell stays in that cell. Existing projects keep their revision history and reserved identifiers without conversion.
+
 ## Family branches and MCP access
 
 Children are displayed by BIRT/DATE, using the first possible day for partial dates. Unknown, invalid and conflicting dates come last. Ties and that final group retain CHIL order. Baptism dates are never substituted. The GEDCOM order stays intact. Chart exports respect masking and year-only settings.

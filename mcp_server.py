@@ -182,7 +182,20 @@ def catalog(service):
 
 
 class Input:
+    def __init__(self):
+        self.active = set()
+        self.closed = False
+
     async def __aiter__(self):
+        try:
+            async for line in self.lines():
+                yield line
+        finally:
+            self.closed = True
+            for scope in self.active:
+                scope.cancel()
+
+    async def lines(self):
         size = 1048576
         stream = sys.stdin.buffer
         while raw := await asyncio.to_thread(stream.readline, size + 1):
@@ -219,6 +232,7 @@ async def serve(service):
     server = Server("geneacheck", version=VERSION)
     tools = catalog(service)
     owner = None
+    incoming = Input()
 
     @server.list_tools()
     async def listing():
@@ -253,6 +267,19 @@ async def serve(service):
                 owner = session
             elif session is not owner:
                 raise PermissionError()
+            if name == "branch_execute":
+                if incoming.closed:
+                    raise PermissionError()
+                # The SDK cancels the enclosing request scope for its exact ID.
+                # EOF also revokes all outstanding Studio requests.
+                with anyio.CancelScope() as scope:
+                    incoming.active.add(scope)
+                    try:
+                        return reply(await service.branches.call(
+                            service, name, arguments, asynchronous=True))
+                    finally:
+                        incoming.active.discard(scope)
+                raise ValueError("cancelled")
             client = session.client_params.clientInfo
             return reply(
                 service.call(name, arguments, client.name + " " + client.version)
@@ -280,7 +307,7 @@ async def serve(service):
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     async with stdio_server(
-        stdin=Input(), stdout=anyio.wrap_file(sys.stdout)
+        stdin=incoming, stdout=anyio.wrap_file(sys.stdout)
     ) as streams:
         try:
             await server.run(*streams, server.create_initialization_options())

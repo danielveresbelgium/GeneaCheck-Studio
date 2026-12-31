@@ -1,4 +1,5 @@
 from app.ui import *
+from app import i18n
 from app.network import Network, create
 from app.merge import Plan
 from app.matching import profiles, candidates, score
@@ -150,8 +151,15 @@ class Family(unittest.TestCase):
 
     def test_custom(self):
         self.p.change("test", self.orig.replace("_INDEX", "_ARCHIVE"))
-        with self.assertRaisesRegex(ValueError, "custom"):
-            self.plan()
+        # A previous window may have selected either interface language.
+        for code, expected in (
+            ("en", "_ARCHIVE · Conflicting custom fields require expert review."),
+            ("nl", "_ARCHIVE · Afwijkende aangepaste velden vereisen beoordeling."),
+        ):
+            with self.subTest(language=code), patch.object(i18n, "current", code):
+                with self.assertRaises(ValueError) as raised:
+                    self.plan()
+                self.assertEqual(str(raised.exception), expected)
 
     def test_text_ref(self):
         self.p.change(

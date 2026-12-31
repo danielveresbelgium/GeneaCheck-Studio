@@ -109,6 +109,139 @@ class Access(unittest.TestCase):
         self.assertEqual(seen[0], ("@R@", True, False, False))
         return result
 
+    def test_disconnect_during_review(self):
+        self.studio()
+        c = Client(self.path, "--edit")
+        self.addCleanup(c.p.stderr.close)
+        self.addCleanup(c.p.stdout.close)
+        self.addCleanup(c.p.wait, 10)
+        self.addCleanup(c.p.kill)
+        self.addCleanup(c.p.stdin.close)
+        v = c.tool("branch_preview", id="@R@", include_partners=True)
+        args = dict(preview_id=v["data"]["preview_id"], revision=v["revision"])
+        c.send(dict(id=100, method="tools/call",
+                    params=dict(name="branch_execute", arguments=args)))
+        seen = []
+        end = time.monotonic() + 8
+
+        def disconnect():
+            w = app.activeModalWidget()
+            if isinstance(w, BranchDialog):
+                if not seen:
+                    seen.append(True)
+                    c.p.stdin.close()
+                if time.monotonic() > end:
+                    seen.append(False)
+                    w.reject()
+
+        timer = QTimer()
+        timer.timeout.connect(disconnect)
+        timer.start(20)
+        while time.monotonic() < end and not seen:
+            app.processEvents()
+            time.sleep(.005)
+        timer.stop()
+        self.assertEqual(seen, [True])
+        self.assertIsNone(app.activeModalWidget())
+        self.assertEqual((self.p.head, self.p.s), (1, self.before))
+        self.assertFalse(backups.folder(self.path).exists())
+
+    def test_client_cancellation(self):
+        from app.branch import verified_backup
+        self.studio()
+        c = self.client("--edit")
+        for stage in ("review", "confirm", "backup", "commit"):
+            with self.subTest(stage=stage):
+                v = c.tool("branch_preview", id="@R@", include_partners=True)
+                args = dict(preview_id=v["data"]["preview_id"], revision=v["revision"])
+                c.seq += 1
+                request = c.seq
+                c.send(dict(id=request, method="tools/call",
+                            params=dict(name="branch_execute", arguments=args)))
+                sent = []
+                errors = []
+
+                def cancel():
+                    sent.append(stage)
+                    c.send(dict(method="notifications/cancelled",
+                                params=dict(requestId=request, reason="withdrawn")))
+                    c.send(dict(id=900, method="ping", params={}))
+
+                original_binding = mcp_branch.binding
+
+                def binding(project, plan, remote):
+                    result = original_binding(project, plan, remote)
+                    if stage == "commit" and project.db.in_transaction:
+                        withdraw()
+                    return result
+
+                def backup(project):
+                    verified_backup(project)
+                    if stage == "backup":
+                        withdraw()
+
+                def withdraw():
+                    cancel()
+                    # Hold the GUI thread until the server has processed cancellation.
+                    try:
+                        replies.result(5)
+                    except Exception as exc:
+                        errors.append(exc)
+
+                def respond():
+                    w = app.activeModalWidget()
+                    if time.monotonic() > end and w:
+                        errors.append("Modal dialog did not close")
+                        w.reject()
+                        return
+                    if isinstance(w, BranchDialog):
+                        if sent:
+                            return
+                        if stage == "review":
+                            cancel()
+                        else:
+                            QTimer.singleShot(0, w.review.click)
+                    elif isinstance(w, QMessageBox) and not sent:
+                        if stage == "confirm":
+                            cancel()
+                        else:
+                            next(b for b in w.buttons()
+                                 if w.buttonRole(b) == QMessageBox.DestructiveRole).click()
+
+                timer = QTimer()
+                timer.timeout.connect(respond)
+                timer.start(20)
+                with (ThreadPoolExecutor(1) as pool,
+                      patch("app.branch.verified_backup", side_effect=backup),
+                      patch("app.mcp_branch.binding", side_effect=binding)):
+                    replies = pool.submit(lambda: [json.loads(c.p.stdout.readline()) for _ in range(2)])
+                    end = time.monotonic() + 8
+                    while time.monotonic() < end:
+                        app.processEvents()
+                        if replies.done() and not app.activeModalWidget():
+                            break
+                        time.sleep(.005)
+                    timer.stop()
+                    if not replies.done():
+                        c.p.kill()
+                        self.fail("Cancellation timed out")
+                    received = {item["id"]: item for item in replies.result()}
+                self.assertEqual(errors, [])
+                self.assertEqual(sent, [stage])
+                self.assertIn("error", received[request])
+                self.assertIn("result", received[900])
+                self.assertIsNone(app.activeModalWidget())
+                self.assertEqual((self.p.head, self.p.s), (1, self.before))
+                self.assertEqual(len(self.p.history()), 1)
+                reopened = Project(self.path, readonly=True)
+                try:
+                    self.assertEqual((reopened.head, reopened.s), (1, self.before))
+                finally:
+                    reopened.db.close()
+                if stage in ("review", "confirm"):
+                    self.assertFalse(backups.folder(self.path).exists())
+                self.assertEqual(c.tool("branch_execute", **args)["code"], "denied")
+
     def test_stdio(self):
         self.studio()
         c = self.client("--edit")
@@ -122,7 +255,10 @@ class Access(unittest.TestCase):
             self.assertTrue(preview["ok"], preview)
             data = dict(preview_id=preview["data"]["preview_id"], revision=preview["revision"])
             self.assertEqual(c.tool("branch_execute", **data, include_root=True)["code"], "arguments")
-            result = self.execute(c, data, approve)
+            def unrelated():
+                c.send(dict(method="notifications/cancelled", params=dict(requestId=99999)))
+                time.sleep(.05)
+            result = self.execute(c, data, approve, unrelated if approve else None)
             self.assertEqual(c.tool("branch_execute", **data)["code"], "denied")
             if not approve:
                 self.assertEqual(result["code"], "cancelled")
