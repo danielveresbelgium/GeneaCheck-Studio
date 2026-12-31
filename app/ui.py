@@ -276,6 +276,10 @@ class Window(QMainWindow):
         self.statusBar().showMessage(t('ui.checks_complete'), 4000)
 
     def render(self, page):
+        if getattr(self, "people_search", None) is not None:
+            self.people_search.stop()
+            self.all_people = self.pending = self.matches = self.ranks = None
+        self.people_search = None
         if self.host.count():
             previous=self.host.takeAt(0).widget()
             previous.hide()
@@ -479,7 +483,12 @@ class Window(QMainWindow):
             self.review = QComboBox(panel)
             self.review.addItems(list(map(t, states[:3])))
             self.review.hide()
-        self.table = a = QTableWidget()
+        virtual = page == 1 and len(self.tree.roots) >= 1000
+        if virtual:
+            from .people_table import PeopleTable
+            self.table = a = PeopleTable(self.tree)
+        else:
+            self.table = a = QTableWidget()
         if page == 2:
             a.setContextMenuPolicy(Qt.CustomContextMenu)
             def familyMenu(pos):
@@ -506,7 +515,12 @@ class Window(QMainWindow):
             h.setSectionsClickable(True)
             h.setSortIndicatorShown(True)
             h.sectionClicked.connect(self.sort_records)
-        if page:
+        if virtual:
+            self.people_search = QTimer(self.query)
+            self.people_search.setSingleShot(True)
+            self.people_search.timeout.connect(self.search_people)
+            self.query.textChanged.connect(self.queue_people)
+        elif page:
             self.query.textChanged.connect(self.populate)
         footer = row(box)
         self.info = label(footer, "")
@@ -534,6 +548,37 @@ class Window(QMainWindow):
         self.sort_col = col
         self.populate()
 
+    def queue_people(self):
+        self.people_search.stop()
+        self.pending = iter(self.all_people)
+        self.matches = []
+        self.ranks = {}
+        self.rows = []
+        self.table.display([])
+        self.info.setText("…")
+        self.people_search.start(250)
+
+    def search_people(self):
+        from itertools import islice
+        from .api import Core
+        query = self.query.text().casefold()
+        batch = list(islice(self.pending, 256)) if query else []
+        if batch:
+            nodes = [self.tree.roots[i] for i, _ in batch]
+            self.ranks.update((n.i, Core.name_rank(hit)) for n, hit in Core.search_names(nodes, query))
+            for node, pair in zip(nodes, batch):
+                if (node.i in self.ranks or query in " ".join(pair[1]).casefold()
+                        or query in node.line.body.casefold() + " ".join(n.value.casefold() for n in node.walk())):
+                    self.matches.append(pair)
+            self.info.setText(f"{len(self.matches)} …")
+            self.people_search.start(1)
+            return
+        self.rows = self.matches if query else list(self.all_people)
+        if self.sort_col == 0:
+            self.rows.sort(key=lambda pair: self.ranks.get(pair[0], (True, 0)))
+        self.table.display(self.rows)
+        self.info.setText(str(len(self.rows)) + t('ui.entries') if self.rows else t('ui.no_matching_entries'))
+
     def populate(self, *args):
         p = self.p
         a = self.table
@@ -542,6 +587,9 @@ class Window(QMainWindow):
         rows = []
         q = self.query.text().casefold()
         ranks = {}
+        virtual = page == 1 and self.people_search is not None
+        if virtual:
+            q = ""
         if q and page in (1, 2):
             from .api import Core
             ranks = {n.i: Core.name_rank(hit) for n, hit in
@@ -688,6 +736,15 @@ class Window(QMainWindow):
                 col, Qt.DescendingOrder if self.sort_down else Qt.AscendingOrder
             )
         self.rows = rows
+        if virtual:
+            self.all_people = rows
+            if self.query.text():
+                self.queue_people()
+                return
+            self.people_search.stop()
+            a.display(rows)
+            self.info.setText(str(len(rows)) + t('ui.entries') if rows else t('ui.no_matching_entries'))
+            return
         a.clear()
         a.setRowCount(0)
         a.setColumnCount(len(heads))

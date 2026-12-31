@@ -4,7 +4,7 @@ from .presentation import *
 from .tree import Tree, date_input
 from .check import check
 from .project import measurable
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QStandardItem, QStandardItemModel
 from PySide6.QtCore import QSignalBlocker
 from . import widgets
 
@@ -48,19 +48,26 @@ def picker(layout, choices, current):
     c = QComboBox()
     c.setEditable(True)
     c.setInsertPolicy(QComboBox.NoInsert)
-    c.addItem(t('forms.select_a_person'), "")
-    for key, text in choices:
-        c.addItem(text, key)
-    if current and c.findData(current) < 0:
-        c.addItem(t('forms.unlinked_entry'), current)
-    c.setCurrentIndex(max(0, c.findData(current)))
-    # Keep display labels concise while matching either name order.
-    for i in range(1, c.count()):
-        text = c.itemText(i)
+    model = QStandardItemModel(c)
+
+    def append(key, text):
+        item = QStandardItem(text)
+        item.setData(key, Qt.UserRole)
         surname, sep, given = text.split(" · ")[0].partition(", ")
-        c.setItemData(
-            i, text + (" " + given + " " + surname if sep else ""), Qt.UserRole + 1
-        )
+        item.setData(text + (" " + given + " " + surname if sep else ""), Qt.UserRole + 1)
+        model.appendRow(item)
+
+    append("", t('forms.select_a_person'))
+    selected = 0
+    for key, text in choices:
+        if current and key == current and not selected:
+            selected = model.rowCount()
+        append(key, text)
+    if current and not selected:
+        selected = model.rowCount()
+        append(current, t('forms.unlinked_entry'))
+    c.setModel(model)
+    c.setCurrentIndex(selected)
 
     class NameCompletion(QCompleter):
         def pathFromIndex(self, index):

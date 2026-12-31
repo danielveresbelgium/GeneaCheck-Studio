@@ -207,3 +207,8 @@ GEDCOM bewaart de stamboom, bronvermeldingen, citaties en bestaande mediaverwijz
 
 Volledige stamboomgegevens in GEDCOM en JSON bevatten ook privégegevens. Bewaar voor herstel het project en de documentenmap. Rapporten kunnen delen van het onderzoek bevatten. Er wordt niets automatisch gepubliceerd.
 
+## Duplicaten beoordelen in de ontwikkelversie
+
+Alleen een gelijke naam scoort standaard 34 punten, onder de gebruikelijke grens van 38. De score daalt bij exacte geboortedatums die meer dan 30 dagen verschillen, twee volledig verschillende ouderparen of een exact overlijden vóór de andere exacte geboorte. Ontbreken beide bruikbare geboortedatums, dan tellen exacte doopdatums die meer dan 30 dagen verschillen tegen een overeenkomst bij kinderen met een gedeelde ouder. Deze gewichten zijn instelbaar. Controleer het bewijs vóór het samenvoegen. Eerdere beslissingen blijven bewaard als een paar onder de drempel valt.
+
+Grote personenlijsten zoeken na een korte typauze in stappen. Nieuwe invoer vervangt de lopende zoekopdracht. Wacht op het definitieve aantal voordat u een persoon kiest.

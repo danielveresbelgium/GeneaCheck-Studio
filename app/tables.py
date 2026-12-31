@@ -95,6 +95,10 @@ def workbook(pub):
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
 
+    alignment = Alignment(wrap_text=True, vertical="center", indent=1)
+    heading = Font(name="Calibri", size=11, color="FFFFFF", bold=True)
+    body = Font(name="Calibri", size=11, color="183448", bold=False)
+    fills = [PatternFill("solid", fgColor=color) for color in ("FFFFFF", "EBF5F4", "087868")]
     book = Workbook()
     book.remove(book.active)
     book.properties.creator = "GeneaCheck Studio"
@@ -131,17 +135,9 @@ def workbook(pub):
                 cell.value = s
                 cell.data_type = "s"
                 cell.number_format = "@"
-                cell.alignment = Alignment(wrap_text=True, vertical="center", indent=1)
-                cell.font = Font(
-                    name="Calibri",
-                    size=11,
-                    color="FFFFFF" if num == 1 else "183448",
-                    bold=num == 1,
-                )
-                cell.fill = PatternFill(
-                    "solid",
-                    fgColor="087868" if num == 1 else "EBF5F4" if num % 2 else "FFFFFF",
-                )
+                cell.alignment = alignment
+                cell.font = heading if num == 1 else body
+                cell.fill = fills[2 if num == 1 else num % 2]
                 lines = max(
                     lines,
                     sum(

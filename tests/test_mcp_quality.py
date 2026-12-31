@@ -51,11 +51,23 @@ class Quality(unittest.TestCase):
                 count,
             )
 
+    def include_weak_namesakes(self):
+        # Check the new default first, then exercise the original relationship
+        # and redaction assertions with an explicitly permissive project.
+        from app.i18n import legacy
+        self.assertEqual(self.scan("possible_duplicates")["total"], 0)
+        with Core(self.path, ALL) as core:
+            p = core._p
+            p.change("Settings", settings=p.settings | {
+                "threshold": 10, "weights": {legacy("matching.name_variant"): 50}
+            })
+
     def test_visible_ancestry(self):
         self.make(
             "0 @A@ INDI\n1 NAME Jan /Aal/\n1 DEAT\n2 DATE 1584\n0 @B@ INDI\n1 BURI\n2 PLAC Town\n0 @C@ INDI\n1 NAME Johannes /Aal/\n1 BIRT\n2 DATE 1575\n1 DEAT\n2 DATE 1636\n0 @H@ INDI\n1 NAME Secret /Aal/\n1 BIRT\n2 DATE 1450\n0 @L@ INDI\n1 DEAT N\n0 @F@ FAM\n1 HUSB @A@\n1 WIFE @H@\n1 CHIL @B@\n0 @G@ FAM\n1 HUSB @B@\n1 CHIL @C@\n0 @K@ FAM\n1 HUSB @L@\n",
             mode="strict",  # Birth in 1450 alone must not qualify in strict mode.
         )
+        self.include_weak_namesakes()
         for tool in AUDITS:
             r = self.service.call(tool, dict(detail=True))["data"]
             for protected in ("@H@", "@L@", "Secret", "1450"):
@@ -85,6 +97,7 @@ class Quality(unittest.TestCase):
         self.make(
             "0 @A@ INDI\n1 NAME Jan /Aal/\n1 DEAT Y\n0 @B@ INDI\n0 @C@ INDI\n1 NAME Jan /Aal/\n1 DEAT Y\n0 @F@ FAM\n1 HUSB @A@\n1 CHIL @B@\n0 @G@ FAM\n1 HUSB @B@\n1 CHIL @C@\n"
         )
+        self.include_weak_namesakes()
         r = self.scan("possible_duplicates", detail=True)["items"][0]
         self.assertFalse(r["cycle_risk"])
         self.assertEqual(r["relationship"]["type"], "not_established")
@@ -117,6 +130,7 @@ class Quality(unittest.TestCase):
             "0 @A@ INDI\n1 NAME Jo /Post/\n1 DEAT\n2 DATE 1800\n0 @B@ INDI\n1 NAME Jo /Post/\n1 BIRT\n2 DATE 1810\n0 @F@ FAM\n1 HUSB @A@\n1 CHIL @B@\n",
             True,
         )
+        self.include_weak_namesakes()
         d = self.scan("possible_duplicates")["items"][0]
         self.assertEqual(d["relationship"]["type"], "parent")
         self.assertTrue(d["cycle_risk"])

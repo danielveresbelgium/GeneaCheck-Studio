@@ -245,3 +245,8 @@ Save, reconnect, refresh the tool list and enable tools for the chat. Run `proje
 
 Check coverage, privacy exclusions and revision before interpreting counts. Hidden relatives can conceal a cycle. Follow next_offset until null and restart if the revision changes.
 
+## Duplicate review in development
+
+A name alone scores 34 by default, below the usual minimum of 38. Exact births more than 30 days apart, two disjoint parent pairs and a recorded exact death before the other exact birth reduce the score. When both births are unavailable, exact baptisms more than 30 days apart count against a match for children sharing a parent. These are adjustable clues, never proof of identity. Check the comparison breakdown before merging. Existing review decisions remain stored even when a pair falls below the threshold.
+
+Large People lists search in batches after a short typing pause. Changing the query replaces the pending search. Wait for the final count before selecting a record.

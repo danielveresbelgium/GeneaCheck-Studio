@@ -21,6 +21,11 @@ weights = {
     legacy('matching.occupations'): 5,
     legacy('matching.residences'): 6,
     legacy('nav.sources'): 5,
+    legacy('matching.name_only'): 10,
+    legacy('matching.birth_conflict'): 35,
+    legacy('matching.baptism_conflict'): 45,
+    legacy('matching.parent_conflict'): 40,
+    legacy('matching.lifespan_conflict'): 65,
 }
 variants = "John Johannes Jan Johan Jean Johann\nElizabeth Elisabeth Liz Eliza Els\nMary Maria Marie\nWilliam Willem Wilhelm Guillaume\nKatherine Catherine Catharina Katrina\nJames Jacob Jacques\nPieter Peter Pierre"
 
@@ -108,6 +113,7 @@ def profiles(rs, settings):
             set(map(norm, r.all("OCCU"))) - {""},
             places["RESI"] | set(filter(None, map(norm, r.all("RESI")))),
             sources,
+            span(r.date("BAPM") or r.date("CHR")),
         ]
     return people
 
@@ -147,12 +153,30 @@ def score(a, b, settings):
                 if gap <= 0
                 else (-1.6 if gap > 730 else -0.4),
             )
-    for k in range(6, len(a)):
+    for k in range(6, 14):
         if a[k] and b[k]:
             if a[k] & b[k]:
                 add(k + 1)
             elif k in (6, 7, 8):
                 add(k + 1, -0.55)
+    if not any(value > 0 for _, value in notes[1:]):
+        add(15, -1)
+
+    def exact(d):
+        return d and not d[2] and d[0] == d[1]
+
+    x, y = a[4], b[4]
+    if exact(x) and exact(y) and abs((x[0] - y[0]).days) > 30:
+        add(16, -1)
+    if not x and not y and a[8] & b[8]:
+        u, v = a[14], b[14]
+        if exact(u) and exact(v) and abs((u[0] - v[0]).days) > 30:
+            add(17, -1)
+    if len(a[8]) == len(b[8]) == 2 and a[8].isdisjoint(b[8]):
+        add(18, -1)
+    if any(exact(d) and exact(birth) and d[0] < birth[0]
+           for d, birth in ((a[5], y), (b[5], x))):
+        add(19, -1)
     return max(0, min(100, sum(v for _, v in notes))), notes
 
 

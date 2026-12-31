@@ -115,9 +115,12 @@ class Project:
         self.research = workspace(self.marks)
         self.settings = limits | json.loads(c)
         self.saved_settings = c
-        if reuse is None or reuse != (self.s,self.settings):
+        if reuse is None or reuse[:2] != (self.s, self.settings):
             self.rs = parse(self.s)
             self.results = check(self.rs, self.settings)
+        else:
+            self.rs, self.results = reuse[2:]
+        self._checked = (self.s, self.saved_settings, tuple(self.results))
 
     def save(self):
         """Check committed state through an independent read-only connection."""
@@ -217,12 +220,11 @@ class Project:
                 reference('project.conversion_blocked_tags_dates_and_links_may')
             )
         s.encode(self.codec)
-        # Only the single-call external submission host owns this fresh snapshot.
-        # No GEDCOM changes, mutation callbacks, history jumps or settings edits.
-        reuse = getattr(self, "_fresh_submission", False) and s == self.s and not (
-            step or verify or critical or settings is not None
-        )
-        records = self.rs if reuse else parse(s)
+        # Only reuse a checked snapshot for a marks-only revision.
+        ordinary = not (step or verify or critical or settings is not None)
+        reuse = (ordinary and s == self.s and self.settings == limits | json.loads(self.saved_settings)
+                 and self._checked == (s, self.saved_settings, tuple(self.results)))
+        records = self.rs if reuse or (step and s == self.s) else parse(s)
         if s != self.s:
             removed = {r[0].id for r in self.rs if r[0].tag == "SOUR" and r[0].id} - {
                 r[0].id for r in records if r[0].tag == "SOUR"
@@ -234,7 +236,7 @@ class Project:
                 raise ValueError(
                     reference('project.a_source_is_still_linked_keep_its')
                 )
-        current = self.results if reuse else check(records, settings or self.settings)
+        current = self.results if reuse or step else check(records, settings or self.settings)
         if not step:
             marks = dict(self.marks if marks is None else marks)
             from .identity import protect
@@ -394,7 +396,9 @@ class Project:
         if not step:
             from .identity import appended
             appended(self, before_changes, target)
-        self.load(reuse=(s,self.settings) if reuse else None)
+        # Reuse only after a successful commit and a matching database readback.
+        snapshot = (s, self.settings, records, current) if ordinary and not critical else None
+        self.load(reuse=snapshot)
 
     def export(self, path, lang=0):
         p = local_files.local(path)
