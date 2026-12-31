@@ -1,3 +1,4 @@
+from html import escape as escape_tooltip
 from .forms import *
 from .archive import *
 from .viewer import Viewer
@@ -270,7 +271,7 @@ class Document(Entry):
         g = section(self.body, t('library.file_location'))
         self.path = label(
             g,
-            str(document_path(self.p, item))
+            str(item.get("path", ""))
             if item
             else t(
                 'library.choose_a_local_image_pdf_or_text'
@@ -345,6 +346,11 @@ class Document(Entry):
             self.setfile(file)
 
     def setfile(self, file):
+        try:
+            local_files.local(file)
+        except local_files.UnsafePath as exc:
+            self.msg.setText(t(str(exc)))
+            return
         self.file = file
         self.path.setText(str(file))
         if not self.fields["title"].text():
@@ -494,6 +500,7 @@ class Library:
                     'library.managed',
                     'library.external',
                     'assistant.missing',
+                    "files.unchecked",
                 ],
                 "tasks": statuses,
                 "evidence": assessments,
@@ -595,7 +602,7 @@ class Library:
         for i, (_, vals) in enumerate(rows):
             for j, v in enumerate(vals):
                 cell = QTableWidgetItem(str(v or "—"))
-                cell.setToolTip(str(v))
+                cell.setToolTip(escape_tooltip(str(v)))
                 a.setItem(i, j, cell)
         if rows:
             a.selectRow(0)
@@ -650,8 +657,8 @@ class Library:
             ]
             hashes = [v["sha"] for v in self.data[m].values()]
             for key, d in self.data[m].items():
-                path = document_path(self.p, d)
-                idx = 3 if not path.is_file() else 1 if d["managed"] else 2
+                path = Path(str(d.get("path", "")))
+                idx = document_status(self.p, d)
                 add(
                     key,
                     [

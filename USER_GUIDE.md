@@ -1,4 +1,4 @@
-# GeneaCheck Studio 1.0.6 · Reliability, Privacy & Safety Update
+# GeneaCheck Studio 1.0.6 · Security, Privacy & Reliability Update
 
 ## Changes in this version
 
@@ -195,6 +195,9 @@ Scrolling a closed selector moves the surrounding form. Open a list to browse it
 4. Open Source checks. A broken pointer is a technical error. A missing event citation, incomplete locator, similar title or uncited record is a research lead. Check a possible duplicate title against the archive and reference.
 
 ## Documents
+
+Keep projects and media on a local disk without redirects. Studio skips network files during automatic checks and reporting. “Not checked” means Studio could not safely check the location. When opening an existing network document, review the displayed path. Grant one-time access only if you trust the destination. Windows may authenticate you to the server. If unsure, link a trusted local copy instead. Studio blocks symbolic links, junctions and some cloud folders.
+
 Choose Import document. An external link leaves the file where it is. A managed copy uses extra space and remains usable without the original. Choose an image (JPG, JPEG, PNG, TIFF, WebP), PDF, plain text or Markdown. Add a description, type, date, sources, people or families and notes. Identical content is identified by its hash. Multiple links are allowed deliberately.
 
 Select Open viewer. Drag an image to pan, use the wheel or zoom buttons, Fit page, 100%, Rotate or F11. Rotation only affects viewing. PDFs also have previous and next page controls and Fit width. Toggle Transcription panel to read side by side. Import UTF-8 or BOM-marked UTF-16 TXT or Markdown from Scriptum Studio or another program. Imported text appends to existing text. Save transcription before closing. No OCR is performed.

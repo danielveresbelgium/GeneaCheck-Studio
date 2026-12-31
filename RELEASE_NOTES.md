@@ -1,4 +1,6 @@
-# 1.0.6 · Reliability, Privacy & Safety Update
+# GeneaCheck Studio 1.0.6 – Security, Privacy & Reliability Update
+
+Studio now checks file locations before automatic document and media access. Opening a supported network document requires explicit approval each time. Use local copies for reports and backups. We thank the independent reviewer for reporting this privately.
 
 Thank you to @tomvercauteren77-cmd for reporting all eight findings in [issue #14](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/14).
 

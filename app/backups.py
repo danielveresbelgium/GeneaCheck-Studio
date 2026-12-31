@@ -1,5 +1,6 @@
 """Per-project recovery sets. Only verified scheduled sets are pruned."""
 
+from . import local_files
 from .i18n import reference
 from contextlib import closing
 from datetime import datetime
@@ -17,8 +18,8 @@ from . import VERSION
 
 
 def folder(path):
-    path = Path(path).absolute()
-    return path.with_name(path.name + ".backups")
+    path = local_files.local(path)
+    return local_files.local(path.with_name(path.name + ".backups"))
 
 
 def read_options():
@@ -35,7 +36,7 @@ def read_options():
 
 
 def checksum(path):
-    with path.open("rb") as f:
+    with local_files.local(path).open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
@@ -43,8 +44,12 @@ def entries(path):
     root = folder(path)
     if root.is_symlink() or root.is_junction():
         raise ValueError(reference("message.unsafe_directory"))
-    for f in root.glob("*/info.json"):
+    for sub in root.glob("*"):
         try:
+            if not re.fullmatch(r"\d{8}-\d{6}-\d{6}-[a-f0-9]{8}", sub.name):
+                continue
+            f = local_files.local(sub / "info.json")
+            local_files.project_file(sub / "snapshot.gcs")
             if f.parent.is_symlink() or f.parent.is_junction() or f.is_symlink():
                 continue
             info = json.loads(f.read_text(encoding="utf8"))
@@ -66,7 +71,7 @@ def entries(path):
         except (ValueError, OSError):
             continue
     for f in path.parent.glob("*.bak"):
-        if f.name.startswith(path.name + ".") and f.is_file():
+        if f.name.startswith(path.name + ".") and local_files.local_file(f):
             stat = f.stat()
             yield (
                 f,
@@ -89,7 +94,7 @@ def due(path, frequency, start, now):
     if frequency not in ("session", "daily", "weekly"):
         return False
     for file, info in listing(path):
-        if info["type"] == "scheduled" and file.is_file():
+        if info["type"] == "scheduled" and local_files.local_file(file):
             last = datetime.fromisoformat(info["date"])
             return {
                 "session": last < start,
@@ -107,7 +112,7 @@ def remove(path, file):
         return
     if file.parent.parent != folder(path):
         raise ValueError(reference("message.unsafe_directory"))
-    documents = file.with_name(file.name + ".documents")
+    documents = local_files.local(file.with_name(file.name + ".documents"))
     if documents.is_symlink() or documents.is_junction():
         raise ValueError(reference("message.unsafe_directory"))
     if documents.is_dir():
@@ -122,7 +127,7 @@ def schedule(path, frequency, start, keep):
 
     if frequency == "off":
         return
-    lock = QLockFile(str(folder(path)) + ".lock")
+    lock = QLockFile(str(local_files.local(str(folder(path)) + ".lock")))
     if lock.tryLock(0):
         try:
             if due(path, frequency, start, datetime.now()):
@@ -176,11 +181,11 @@ def restore(path, file, target):
         or (info.get("sha") and checksum(file) != info["sha"])
     ):
         raise ValueError(reference("message.backup_integrity_check_failed"))
-    with closing(sqlite3.connect(file.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+    with closing(sqlite3.connect(local_files.project_file(file).resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.execute("pragma trusted_schema=off")
         if db.execute("pragma integrity_check").fetchall() != [("ok",)]:
             raise ValueError(reference("message.backup_integrity_check_failed"))
-    if Path(target).exists() or Path(str(target) + ".documents").exists():
+    if local_files.project_file(target).exists() or local_files.local(str(target) + ".documents").exists():
         raise FileExistsError(target)
     source = Project(file)
     with closing(source.db):

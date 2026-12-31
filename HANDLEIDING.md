@@ -1,4 +1,4 @@
-# GeneaCheck Studio 1.0.6 · Reliability, Privacy & Safety Update
+# GeneaCheck Studio 1.0.6 · Security, Privacy & Reliability Update
 
 ## Wijzigingen in deze versie
 
@@ -181,6 +181,9 @@ Kies Bronnen en Nieuwe bron. Vul titel, type, instantie, archief, publicatiegege
 Kies Broncontrole voor verbroken verwijzingen, onvolledige citaties, gebeurtenissen zonder bron, vergelijkbare titels en ontbrekende bestanden. Een onderzoeksadvies hoeft geen fout te betekenen.
 
 ## Documenten
+
+Bewaar projecten en media op een lokale schijf zonder omleidingen. Studio slaat netwerkbestanden over bij automatische controles en rapporten. ‘Niet gecontroleerd’ betekent dat Studio de locatie niet veilig kon controleren. Als u een bestaand netwerkdocument zelf opent, controleer dan het getoonde pad. Geef alleen voor een vertrouwde locatie eenmalig toestemming. Windows kan u bij de server aanmelden. Gebruik bij twijfel een vertrouwde lokale kopie en koppel die opnieuw. Symbolische koppelingen, junctions en sommige cloudmappen worden geblokkeerd.
+
 Importeer JPG, JPEG, PNG, TIFF, WebP, PDF, TXT of Markdown. Een externe koppeling gebruikt het oorspronkelijke pad. Een beheerde kopie komt in de .gcs.documents-map naast het project. Identieke inhoud wordt herkend via een hash. Koppel het document aan bronnen, personen of gezinnen. Voeg titel, beschrijving, type, datum en onderzoeksnotities toe.
 
 Open de viewer. Sleep om te verschuiven en zoom met het wiel. Draaien verandert alleen de weergave. Gebruik F11 voor volledig scherm. Bij PDF kun je bladeren en de breedte aanpassen. Het transcriptiepaneel toont de tekst naast het document. Importeer TXT of Markdown in UTF-8 of UTF-16 met BOM, bijvoorbeeld uit Scriptum Studio. De tekst wordt toegevoegd. Kies Transcriptie opslaan.

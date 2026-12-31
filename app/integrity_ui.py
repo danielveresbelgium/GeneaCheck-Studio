@@ -5,6 +5,8 @@ from pathlib import Path
 from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QLabel,
                                QMessageBox, QPushButton, QTableWidget,
                                QTableWidgetItem, QVBoxLayout)
+from html import escape as escape_tooltip
+from . import local_files
 from .i18n import translate as t
 from .identity import diagnostics
 
@@ -53,7 +55,7 @@ def label(key):
 
 
 def export(path, revision, rows):
-    path = Path(path)
+    path = local_files.local(path)
     if path.suffix.lower() != ".json":
         raise ValueError
     data = json.dumps(dict(revision=revision, findings=rows), indent=2)
@@ -103,7 +105,7 @@ class Integrity(QDialog):
                 ref = label(row["group"]) + " · " + ref
             for j, value in enumerate((label(row["certainty"]), label(row["reason"]), ref)):
                 item = QTableWidgetItem(value)
-                item.setToolTip(value)
+                item.setToolTip(escape_tooltip(value))
                 table.setItem(i, j, item)
         # Account for the Studio theme's cell padding before the first paint.
         metrics = table.fontMetrics()

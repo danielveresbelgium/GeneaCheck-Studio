@@ -2,6 +2,7 @@
 
 from .i18n import legacy, reference
 from .tree import Tree
+from . import local_files
 from .network import insert
 from pathlib import Path
 from copy import deepcopy
@@ -261,17 +262,48 @@ def save_citation(p, source, addr, values, existing=False):
 
 
 def digest(path):
-    with Path(path).open("rb") as f:
+    with local_files.local(path).open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def document_path(p, item):
-    path = Path(item["path"])
+def document_path(p, item, *, confirm=None):
+    raw = item.get("path")
+    if not isinstance(raw, str) or not raw or Path(raw).suffix.lower() not in extensions:
+        raise local_files.UnsafePath()
     if item.get("managed"):
-        if path.is_absolute() or ".." in path.parts:
-            raise ValueError(reference('message.invalid_relative_path'))
-        return p.path.parent / path
-    return path
+        path = Path(raw)
+        if (path.anchor or len(path.parts) != 2 or
+                path.parent.name != p.path.name + ".documents"):
+            raise ValueError(reference("message.invalid_relative_path"))
+        return local_files.local(p.path.parent / path)
+    return local_files.linked(raw, confirm)
+
+
+def media_path(p, value, *, relative_only=False):
+    path = Path(value)
+    if path.anchor:
+        if relative_only:
+            raise local_files.UnsafePath()
+        return local_files.local(value)
+    if not value or ":" in value or not p.source or (relative_only and ".." in path.parts):
+        raise local_files.UnsafePath()
+    base = local_files.local(p.source).parent
+    # GEDCOM may keep a local media directory beside the source directory.
+    # Validate any traversed directory before stepping back out of it.
+    if ".." in path.parts:
+        for part in path.parts:
+            base = base.parent if part == ".." else local_files.local(base / part)
+        return base
+    return local_files.local(base / path)
+
+
+def document_status(p, item):
+    try:
+        if not document_path(p, item).is_file():
+            return 3
+        return 1 if item.get("managed") else 2
+    except (OSError, ValueError, TypeError):
+        return 4
 
 
 def save_document(p, key, values, file=None, managed=False):
@@ -279,7 +311,7 @@ def save_document(p, key, values, file=None, managed=False):
     new = not key
     key = key or uid()
     if file:
-        path = Path(file).resolve(strict=True)
+        path = local_files.local(file).resolve(strict=True)
         if path.suffix.lower() not in extensions:
             raise ValueError(reference('archive.unsupported_file'))
         sha = digest(path)
@@ -290,10 +322,12 @@ def save_document(p, key, values, file=None, managed=False):
             )
         if managed:
             folder = p.path.parent / (p.path.name + ".documents")
+            local_files.local(folder)
             folder.mkdir(exist_ok=True)
             if folder.resolve().parent != p.path.parent.resolve():
                 raise ValueError(reference('message.unsafe_directory'))
             target = folder / (uid() + path.suffix.lower())
+            local_files.local(target)
             with path.open("rb") as src, target.open("xb") as dest:
                 shutil.copyfileobj(src, dest)
             if digest(target) != sha:
@@ -311,17 +345,13 @@ def research_checks(p, tree, events):
     titles = {}
     for r in tree.roots:
         for key, n in addresses(r):
-            if (
-                n.tag == "FILE"
-                and n.value
-                and not re.match(r"^[a-zA-Z]+://", n.value)
-                and not n.value.startswith(("\\\\", "//"))
-            ):
-                file = Path(n.value)
-                if not file.is_absolute():
-                    file = Path(p.source).parent / file
-                if not file.is_file():
-                    yield 1, reference('archive.missing_media_file'), r.id, n.value
+            if n.tag == "FILE" and n.value:
+                try:
+                    file = media_path(p, n.value)
+                    if not file.is_file():
+                        yield 1, reference('archive.missing_media_file'), r.id, n.value
+                except (OSError, ValueError, TypeError):
+                    yield 1, reference("files.unchecked"), r.id, n.value
             if n.tag == "SOUR" and n != r and r.tag != "HEAD":
                 ref = tree.find(n.value)
                 if not n.value or (
@@ -344,7 +374,10 @@ def research_checks(p, tree, events):
         ):
             yield 3, reference('archive.uncited_source'), r.id, ""
     for k, d in w["documents"].items():
-        if not document_path(p, d).is_file():
+        status = document_status(p, d)
+        if status == 4:
+            yield 1, reference("files.unchecked"), k, d.get("title", "")
+        elif status == 3:
             yield 1, reference('archive.missing_document'), k, d["title"]
     for k, e in w["evidence"].items():
         if e.get("status") == 4 or e.get("conflict"):

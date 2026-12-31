@@ -1,3 +1,4 @@
+from . import local_files
 from .i18n import reference
 from .locking import serialized
 import csv
@@ -58,22 +59,23 @@ def measurable(item, rs):
 class Project:
     @classmethod
     def new(cls, path, name, author="", description=""):
-        path = Path(path)
-        if not name.strip() or path.suffix.lower() != ".gcs" or path.with_name(path.name + ".documents").exists():
+        path = local_files.project_file(path)
+        if not name.strip() or path.suffix.lower() != ".gcs" or local_files.local(path.with_name(path.name + ".documents")).exists():
             raise ValueError(reference('message.choose_a_new_gcs_project_name'))
-        if path.with_name(path.name + ".backups").exists():
+        if local_files.local(path.with_name(path.name + ".backups")).exists():
             raise FileExistsError(path)
         meta = dict(name=name.strip(), author=author.strip(), description=description.strip())
         return cls(path, metadata=meta)
 
     def __init__(self, path, source=None, *, metadata=None, readonly=False):
-        self.path = Path(path)
+        self.path = local_files.project_file(path)
         if metadata:
             s = "0 HEAD\n1 GEDC\n2 VERS 7.0\n1 SOUR GeneaCheck\n0 TRLR\n"
             data = s.encode()
             self.path.touch(exist_ok=False)
         elif source:
-            data = Path(source).read_bytes()
+            source = local_files.local(source)
+            data = source.read_bytes()
             s, codec, bom = decode(data)
             parse(s)
             if bom + s.encode(codec) != data:
@@ -81,7 +83,7 @@ class Project:
             self.path.touch(exist_ok=False)
         elif not self.path.is_file():
             raise FileNotFoundError(path)
-        self.db = db = sqlite3.connect(self.path.as_uri()+"?mode=ro", uri=True) if readonly else sqlite3.connect(path)
+        self.db = db = sqlite3.connect(self.path.as_uri()+"?mode=ro", uri=True) if readonly else sqlite3.connect(self.path)
         db.execute("pragma trusted_schema=off")
         if source or metadata:
             db.executescript("""create table meta(source,original,head);
@@ -123,7 +125,7 @@ class Project:
 
         if self.db.in_transaction:
             raise ValueError(reference('message.a_change_is_still_in_progress'))
-        with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        with closing(sqlite3.connect(local_files.project_file(self.path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("pragma trusted_schema=off")
             row = db.execute(
                 "select source, head, content, marks, settings from meta join revisions on id=head"
@@ -138,9 +140,9 @@ class Project:
         from shutil import copyfile
         from .archive import digest, document_path, workspace
 
-        target = Path(path).absolute()
-        folder = target.with_name(target.name + ".documents")
-        if target.suffix.lower() != ".gcs" or target.resolve() == Path(self.source).absolute():
+        target = local_files.project_file(path)
+        folder = local_files.local(target.with_name(target.name + ".documents"))
+        if target.suffix.lower() != ".gcs" or target.resolve() == Path(self.source):
             raise ValueError(reference('message.choose_a_new_gcs_project_name'))
         if target.exists() or folder.exists() or target.is_symlink() or folder.is_symlink():
             raise FileExistsError(target)
@@ -204,7 +206,7 @@ class Project:
 
     @serialized
     def change(self, label="", s=None, marks=None, settings=None, step=0, verify=None, critical=None):
-        if self.path.name=="snapshot.gcs" and (self.path.parent/"info.json").is_file():
+        if self.path.name=="snapshot.gcs" and local_files.local(self.path.parent/"info.json").is_file():
             raise ValueError("project.protected")
         s = self.s if s is None else s
         if (
@@ -395,9 +397,9 @@ class Project:
         self.load(reuse=(s,self.settings) if reuse else None)
 
     def export(self, path, lang=0):
-        p = Path(path)
+        p = local_files.local(path)
         ext = p.suffix.lower()
-        if ":" in p.name or p.resolve() == Path(self.source).absolute():
+        if ":" in p.name or p.resolve() == Path(self.source):
             raise ValueError('project.protected')
         from .report import translate
         tr = lambda s: translate(s, lang)

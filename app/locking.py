@@ -11,7 +11,8 @@ class Locked(OSError):
 
 @contextmanager
 def lease(path, exclusive):
-    with path.open("rb") as f:
+    from .local_files import project_file
+    with project_file(path).open("rb") as f:
         if os.name == "nt":
             import ctypes, msvcrt
             from ctypes import wintypes

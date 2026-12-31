@@ -3,6 +3,7 @@
 import json, re
 from html import escape
 
+from . import local_files
 from .widgets import *
 from . import research as r
 from .presentation import name, event
@@ -495,9 +496,10 @@ class Results(QWidget):
         )
         if path:
             try:
+                local_files.local(path)
                 if Path(path).suffix.lower() != ".txt":
                     path += ".txt"
-                    if Path(path).exists():
+                    if local_files.local(path).exists():
                         raise OSError()
                 if (
                     (Path(path).exists() and Path(path).stat().st_nlink != 1)

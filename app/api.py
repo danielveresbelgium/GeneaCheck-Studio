@@ -7,6 +7,7 @@ from pathlib import Path
 from uuid import uuid4
 from copy import deepcopy, copy
 from contextlib import contextmanager
+from . import local_files
 from .locking import lease, Locked
 
 import json, difflib, sqlite3
@@ -821,7 +822,7 @@ class Core:
                 from contextlib import closing
 
                 with closing(
-                    sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+                    sqlite3.connect(local_files.project_file(path).resolve().as_uri() + "?mode=ro", uri=True)
                 ) as db:
                     require(
                         db.execute("pragma integrity_check").fetchall() == [("ok",)]
@@ -837,7 +838,7 @@ class Core:
         self._need("files")
         from .check import check
 
-        raw = path.read_bytes()
+        raw = local_files.local(path).read_bytes()
         text, codec, bom = decode(raw)
         require(bom + text.encode(codec) == raw)
         records = parse(text)

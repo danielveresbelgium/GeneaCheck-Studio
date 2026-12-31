@@ -1,5 +1,6 @@
 """Core v1 external research service. Only explicit projections cross this boundary."""
 
+from . import local_files
 from . import privacy, mcp_access
 from functools import cached_property
 from itertools import islice
@@ -341,6 +342,7 @@ class AgentService:
             or ":" in str(path)[2:]
         ):
             raise ValueError()
+        local_files.project_file(path)
         if os.name == "nt":
             import ctypes
 
@@ -369,7 +371,7 @@ class AgentService:
             and os.access(path, os.W_OK)
             and os.access(path.parent, os.W_OK)
             and not (
-                path.name == "snapshot.gcs" and (path.parent / "info.json").is_file()
+                path.name == "snapshot.gcs" and local_files.local(path.parent / "info.json").is_file()
             )
         )
         self.policy = policy
@@ -389,6 +391,7 @@ class AgentService:
         # SQLite may access sidecars even for a read. Recheck for every lease.
         for suffix in ("-wal", "-shm", "-journal", ".documents", ".backups"):
             side = self.path.with_name(self.path.name + suffix)
+            local_files.local(side)
             if side.is_symlink() or side.is_junction() or (
                 side.is_file() and side.stat().st_nlink != 1
             ):

@@ -1,3 +1,4 @@
+from html import escape as escape_tooltip
 from .forms import *
 from . import widgets
 from PySide6.QtGui import QFont, QIcon, QPixmap, QPainter
@@ -155,7 +156,7 @@ class Window(QMainWindow):
             self.location.setTextFormat(Qt.PlainText)
             self.location.setTextInteractionFlags(Qt.TextSelectableByMouse)
             self.location.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-            self.location.setToolTip(location)
+            self.location.setToolTip(escape_tooltip(location))
             project.addWidget(self.location, 1)
             self.setWindowTitle(f"{self.p.path.name} — GeneaCheck Studio {VERSION}")
         main = row(layout)
@@ -702,7 +703,7 @@ class Window(QMainWindow):
         for n, (key, vals) in enumerate(rows):
             for j, v in enumerate(vals):
                 cell = QTableWidgetItem(str(v))
-                cell.setToolTip(str(v))
+                cell.setToolTip(escape_tooltip(str(v)))
                 a.setItem(n, j, cell)
                 if page in (1,2) and j==0:
                     from .names import NameDelegate

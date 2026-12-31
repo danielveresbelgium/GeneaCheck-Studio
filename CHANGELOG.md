@@ -1,7 +1,8 @@
-# 1.0.6 · Reliability, Privacy & Safety Update
+# 1.0.6 · Security, Privacy & Reliability Update
 
 Thank you to @tomvercauteren77-cmd for reporting all eight findings in [issue #14](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/14).
 
+* Require local paths for automatic file access and one-time approval for supported network documents.
 * #14 · Await the Studio pipe asynchronously. Revoke a cancelled branch request during review, confirmation and final transaction verification.
 * #14 · Share whole-token masking across research and publications. Remove the 3,000-term cutoff. Retain historical date ranges and valid ISO dates in the contact filter.
 * #14 · Use one Markdown table writer for reports and project findings, including multiline and pipe-containing cells.

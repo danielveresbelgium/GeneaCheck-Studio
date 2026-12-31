@@ -3,6 +3,9 @@
     "code": "nl",
     "name": "Nederlands"
   },
+  "files.blocked": "Deze locatie kan niet veilig worden gebruikt. Kies een lokaal bestand zonder omleidingen.",
+  "files.unchecked": "Niet gecontroleerd (afgeschermde locatie)",
+  "files.network": "Dit netwerkdocument eenmalig openen? Windows kan uw aanmeldgegevens naar de server sturen. Ga alleen verder als u deze locatie vertrouwt.",
   "access.read_only": "Alleen-lezen",
   "access.research": "Onderzoeksmodus",
   "access.edit": "Bewerkingsmodus",

@@ -18,11 +18,12 @@ def generate(pub, fmt):
 
 
 def save(p, path, fmt, data=None, lang=0):
-    dest = Path(path)
+    from .local_files import local
+    dest = local(path)
     if (
         dest.suffix.lower() != "." + fmt
         or ":" in dest.name
-        or dest.resolve() in (Path(p.source).resolve(), p.path.resolve())
+        or dest in (Path(p.source), p.path.absolute())
     ):
         raise ValueError(reference('message.protected_file_or_unexpected_extension'))
     if fmt in ("json", "ged"):

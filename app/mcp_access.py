@@ -7,6 +7,7 @@ from pathlib import Path
 import secrets
 import tempfile
 
+from . import local_files
 from . import privacy
 from .i18n import unique
 
@@ -18,14 +19,14 @@ def digest(value):
 
 
 def identity(path):
-    path = Path(path).resolve(strict=True)
+    path = local_files.local(path).resolve(strict=True)
     s = path.stat()
     return digest([os.path.normcase(str(path)), s.st_dev, s.st_ino, s.st_birthtime_ns])
 
 
 def location(path):
-    key = digest(os.path.normcase(str(Path(path).resolve(strict=True))))
-    return privacy.location().parent / "mcp-access" / (key + ".json")
+    key = digest(os.path.normcase(str(local_files.local(path).resolve(strict=True))))
+    return local_files.local(privacy.location().parent / "mcp-access" / (key + ".json"))
 
 
 @dataclass(frozen=True)

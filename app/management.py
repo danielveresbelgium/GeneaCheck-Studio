@@ -2,6 +2,7 @@ from datetime import datetime
 import os
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtCore import QUrl, QStandardPaths
+from . import local_files
 from .widgets import *
 from . import backups, i18n
 
@@ -70,7 +71,7 @@ class NewProject(QDialog):
         directory = Path(self.location.text())
         if (
             not directory.is_absolute()
-            or not directory.is_dir()
+            or not local_files.local_dir(directory)
             or not name
             or name in (".", "..")
             or Path(name).name != name
@@ -82,7 +83,7 @@ class NewProject(QDialog):
             return
         if self.parent().p:
             self.parent().p.save()
-        if (directory / (name + ".gcs")).exists():
+        if local_files.local(directory / (name + ".gcs")).exists():
             QMessageBox.warning(self, self.windowTitle(), t("project.occupied"))
             return
         self.project = Project.new(
@@ -105,7 +106,7 @@ def scheduled(w):
     path = w.p.path
     frequency, keep, _ = backups.read_options()
     try:
-        if path.is_file() and backups.due(path, frequency, START, datetime.now()):
+        if local_files.local_file(path) and backups.due(path, frequency, START, datetime.now()):
             w.busy = True
             w.p.save()
             backups.run_task(lambda: backups.schedule(path, frequency, START, keep))

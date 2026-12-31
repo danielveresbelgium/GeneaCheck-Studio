@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+from . import local_files
 from .widgets import (QDialog,QVBoxLayout,QLabel,QLineEdit,QPushButton,QFileDialog,
                       QCheckBox,QComboBox,QPlainTextEdit,QApplication,t)
 import sys
@@ -68,7 +69,7 @@ class Setup(QDialog):
 
         def refresh():
             path = Path(project.text())
-            available = path.is_file() and path.suffix.lower()==".gcs"
+            available = local_files.local_file(path) and path.suffix.lower()==".gcs"
             level = self.access.currentIndex()
             self.save_access.setEnabled(available)
             valid = exe.is_file() and available
@@ -85,7 +86,7 @@ class Setup(QDialog):
 
         def load():
             path = Path(project.text())
-            mode = mcp_access.load(path).mode if path.is_file() else "read_only"
+            mode = mcp_access.load(path).mode if local_files.local_file(path) else "read_only"
             self.access.setCurrentIndex(mcp_access.MODES.index(mode))
             refresh()
 

@@ -567,7 +567,9 @@ def launch(w, target="", doc=None):
     reset(src.currentIndex())
 
     def attach(path):
-        img = QImage(str(path))
+        from .local_files import local
+        from .viewer import _raster
+        img = _raster(local(path))
         r.require(not img.isNull(), reference('message.invalid_image'))
         buf = QBuffer()
         buf.open(QIODevice.WriteOnly)
@@ -588,7 +590,8 @@ def launch(w, target="", doc=None):
         if path:
             from .viewer import text_file
 
-            file = Path(path)
+            from .local_files import local
+            file = local(path)
             r.require(file.stat().st_size < 20000000)
             sourceFields.controls["reference"].setText(file.name)
             if file.suffix.lower() in (".txt", ".md", ".ged", ".csv", ".json"):
@@ -609,7 +612,10 @@ def launch(w, target="", doc=None):
     if doc:
         from .archive import document_path
 
-        path = document_path(p, doc.doc)
+        try:
+            path = document_path(p, doc.doc)
+        except (OSError, ValueError):
+            path = Path()
         if path.suffix.lower() in (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp"):
             button(
                 bar, 'assistant.attach_scan', lambda: run(d, lambda: attach(path))

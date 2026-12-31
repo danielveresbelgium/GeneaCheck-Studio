@@ -1,3 +1,4 @@
+from html import escape as escape_tooltip
 from .forms import *
 from .network import Network, create
 from .matching import canonical, dictionary
@@ -825,7 +826,7 @@ class Graph:
             line.setToolTip(
                 t(pedigrees.get(desc, 'forms.other'))
                 if kind == "child"
-                else t('assistant.marriage') + " " + desc
+                else t('assistant.marriage') + " " + escape_tooltip(desc)
                 if kind == "marriage"
                 else t("Partners")
             )
@@ -856,7 +857,7 @@ class Graph:
                     z.setScale(196 / z.boundingRect().width())
 
             c.setToolTip(
-                name(self.tree, n)
+                escape_tooltip(name(self.tree, n))
                 + "\n"
                 + t(
                     'graph.double_click_to_edit_right_click_for'

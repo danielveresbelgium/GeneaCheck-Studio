@@ -3,6 +3,9 @@
     "code": "en",
     "name": "English"
   },
+  "files.blocked": "This location cannot be used safely. Choose a local file without redirects.",
+  "files.unchecked": "Not checked (restricted location)",
+  "files.network": "Open this network document once? Windows may send your sign-in information to the server. Only continue if you trust this location.",
   "access.read_only": "Read-only",
   "access.research": "Research Mode",
   "access.edit": "Edit Mode",

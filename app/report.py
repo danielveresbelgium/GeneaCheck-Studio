@@ -15,7 +15,7 @@ from .labels import events, states, severity, titles, explanations, pedigrees
 from .archive import (
     workspace,
     multiline,
-    document_path,
+    document_path, media_path,
     statuses,
     assessments,
     types,
@@ -458,7 +458,10 @@ class Publication:
                 "validation",
                 "duplicates",
             ):
-                img = self.picture(document_path(p, d), d.get("sha"))
+                try:
+                    img = self.picture(document_path(p, d), d.get("sha"))
+                except (OSError, ValueError, TypeError):
+                    self.warning.append(T("files.unchecked"))
             self.docs.append(
                 [
                     self.safe(d.get("title", "")),
@@ -475,18 +478,13 @@ class Publication:
             and not self.restricted_assets
             and o.private
         ):
-            base = Path(p.source).parent.resolve()
             for i, item in body.items():
                 for link in tree.roots[i].all("OBJE"):
                     media = tree.find(link.value) or link
                     for f in media.all("FILE"):
-                        path = Path(f.value)
-                        if (
-                            path.is_absolute()
-                            or ".." in path.parts
-                            or ":" in f.value
-                            or not (base / path).resolve().is_relative_to(base)
-                        ):
+                        try:
+                            path = media_path(p, f.value, relative_only=True)
+                        except (OSError, ValueError, TypeError):
                             self.warning.append(
                                 T(
                                     'report.skipped_non_local_or_external_media'
@@ -502,7 +500,7 @@ class Publication:
                             ".webp",
                         ):
                             continue
-                        image = self.picture(base / path)
+                        image = self.picture(path)
                         if image:
                             item["images"].append(
                                 [
@@ -620,6 +618,8 @@ class Publication:
 
     def picture(self, path, expected=None):
         try:
+            from .local_files import local
+            path = local(path)
             from PIL import Image, ImageOps
 
             if expected and digest(path) != expected:
@@ -640,7 +640,7 @@ class Publication:
                     )
                 )
             else:
-                with Image.open(path) as src:
+                with Image.open(path, formats=("JPEG", "PNG", "TIFF", "WEBP")) as src:
                     im = ImageOps.exif_transpose(src).convert("RGB")
             im.thumbnail((1800, 1800))
             im.info.clear()

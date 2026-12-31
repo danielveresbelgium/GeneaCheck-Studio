@@ -161,7 +161,8 @@ def local(value, suffix):
         and not p.root
     ):
         raise Usage()
-    p = p.absolute()
+    from app import local_files
+    p = local_files.local(p)
     if os.name == "nt":
         import ctypes
 
@@ -344,7 +345,8 @@ def run(a, out):
     if name is None and not path.is_file():
         raise Missing()
     for suffix in ("-wal", "-shm", "-journal", ".documents", ".backups"):
-        side = path.with_name(path.name + suffix)
+        from app import local_files
+        side = local_files.local(path.with_name(path.name + suffix))
         if (
             side.is_symlink()
             or side.is_junction()

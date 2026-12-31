@@ -9,7 +9,7 @@ Studio 1.0.6 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/rele
 
 # GeneaCheck Studio
 
-## 1.0.6 · Reliability, Privacy & Safety Update
+## 1.0.6 · Security, Privacy & Reliability Update
 
 See the [release notes](RELEASE_NOTES.md) for the Windows files and verification instructions.
 

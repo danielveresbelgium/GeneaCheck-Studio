@@ -5,7 +5,44 @@ from PySide6.QtGui import QPixmap, QImage, QTransform, QKeySequence, QShortcut
 import pypdfium2 as pdfium
 
 
+def confirm_network(parent, path):
+    prompt = QMessageBox(parent)
+    prompt.setIcon(QMessageBox.Warning)
+    prompt.setWindowTitle(t("nav.documents"))
+    prompt.setTextFormat(Qt.PlainText)
+    prompt.setText(t("files.network"))
+    prompt.setInformativeText(path)
+    prompt.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+    prompt.setDefaultButton(QMessageBox.No)
+    prompt.setEscapeButton(QMessageBox.No)
+    return prompt.exec() == QMessageBox.Yes
+
+
+def _raster(path):
+    # Use the approved file only. Do not let Qt search for adjacent variants
+    # or autodetect a different format with embedded resource references.
+    from PySide6.QtCore import QFile, QIODevice
+    from PySide6.QtGui import QImageReader
+    fmt = path.suffix[1:].lower()
+    fmt = {"jpg": "jpeg", "tif": "tiff"}.get(fmt, fmt)
+    if fmt not in ("jpeg", "png", "webp", "tiff"):
+        raise ValueError("viewer.unreadable_image")
+    stream = QFile(str(path))
+    if not stream.open(QIODevice.ReadOnly):
+        raise ValueError("viewer.unreadable_image")
+    try:
+        reader = QImageReader(stream, fmt.encode("ascii"))
+        reader.setAutoDetectImageFormat(False)
+        return reader.read()
+    finally:
+        stream.close()
+
+
 def text_file(path):
+    return _read_text(local_files.local(path))
+
+
+def _read_text(path):
     raw = Path(path).read_bytes()
     return raw.decode(
         "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
@@ -18,7 +55,7 @@ class Viewer(QDialog):
         self.p = p
         self.key = key
         self.doc = workspace(p.marks)["documents"][key]
-        path = document_path(p, self.doc)
+        path = document_path(p, self.doc, confirm=lambda target: confirm_network(parent, target))
         ext = path.suffix.lower()
         self.setWindowTitle(self.doc["title"])
         self.resize(1260, 790)
@@ -41,7 +78,7 @@ class Viewer(QDialog):
         if ext in (".md", ".markdown", ".txt"):
             data = QPlainTextEdit()
             data.setReadOnly(True)
-            data.setPlainText(text_file(path))
+            data.setPlainText(_read_text(path))
             area.addWidget(data)
         else:
             bar = row(area)
@@ -61,7 +98,7 @@ class Viewer(QDialog):
                 self.page.valueChanged.connect(self.render)
                 button(bar, 'viewer.fit_width', self.widthFit)
             else:
-                self.original = QPixmap(str(path))
+                self.original = QPixmap.fromImage(_raster(path))
                 if self.original.isNull():
                     raise ValueError('viewer.unreadable_image')
                 self.angle = 0
