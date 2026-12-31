@@ -11,7 +11,7 @@ Studio 1.0.7 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/rele
 
 ## 1.0.7 · Duplicate review and large projects
 
-See the [release notes](RELEASE_NOTES.md) for the Windows files and verification instructions.
+[Download 1.0.7](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.7) · See the [English and Dutch release notes](RELEASE_NOTES.md) for the Windows files and verification instructions.
 
 - #15 · Studio and MCP score namesakes using dates and family evidence. MCP uses visible records. Existing review decisions are retained.
 - #16 · Large lists use virtual tables, searches run in batches and selected calculations support cancellation. Note changes reuse checked data. Each revision still stores the full GEDCOM text.

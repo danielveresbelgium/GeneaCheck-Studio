@@ -1,14 +1,32 @@
-# GeneaCheck Studio 1.0.7 · Duplicate review and large projects
+# GeneaCheck Studio 1.0.7 · Namesakes and large family trees
 
-- #15 · Studio and MCP score namesakes using dates and family evidence. MCP uses visible records. Existing review decisions are retained.
-- #16 · Large lists use virtual tables, searches run in batches and selected calculations support cancellation. Note changes reuse checked data. Each revision still stores the full GEDCOM text.
-- Some operations can still pause the interface on large trees. Wait for cancellation to finish before continuing.
+Thank you to Tom (@tomvercauteren77-cmd) for the examples of people sharing a name in [#15](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/15) and for measuring and documenting window freezes in [#16](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/16).
 
-Planned files for distribution validation. Verify SHA256SUMS.txt before use.
+* Studio and MCP use dates and family relationships to distinguish people who share a name. MCP considers only visible records. Existing review decisions are preserved. Review each suggestion before merging people.
+* Large lists display rows on demand. Searches run in batches. Supported background tasks show progress and let you cancel. Wait for the task to stop before continuing.
+* Some operations can still pause the window on large trees. Each revision stores the complete GEDCOM text.
 
-- GeneaCheck-Studio-1.0.7-Windows-x64-Setup.exe
-- GeneaCheck-Studio-1.0.7-Windows-x64.zip
-- GeneaCheck-Studio-1.0.7-Source.zip
+Back up your projects before upgrading. Verify your download against SHA256SUMS.txt. Install the Microsoft Visual C++ x64 runtime separately. Use the Windows x64 installer or extract the portable ZIP into a new folder. The executables are unsigned. Source code is available in the separate Source.zip archive.
+
+## GeneaCheck Studio 1.0.7 · Naamgenoten en grote stambomen
+
+Dank aan Tom (@tomvercauteren77-cmd) voor de voorbeelden van naamgenoten in [#15](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/15) en de metingen en beschrijving van vastlopende vensters in [#16](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/16).
+
+* Studio en MCP wegen datums en familieverbanden mee om naamgenoten beter te onderscheiden. MCP gebruikt alleen zichtbare gegevens. Eerdere beoordelingen blijven bewaard. Controleer elk voorstel voordat je personen samenvoegt.
+* Grote lijsten tonen de benodigde rijen op aanvraag. Zoeken gebeurt in stappen. Bij ondersteunde achtergrondtaken kun je de voortgang volgen en annuleren. Wacht tot de taak gestopt is voordat je verder werkt.
+* Sommige bewerkingen kunnen bij grote stambomen nog tijdelijk het venster blokkeren. Elke revisie bewaart de volledige GEDCOM-tekst.
+
+Maak vóór de upgrade een reservekopie. Controleer de download met SHA256SUMS.txt. Installeer de Microsoft Visual C++ x64-runtime afzonderlijk. Gebruik de Windows x64-installer of pak de draagbare ZIP uit in een nieuwe map. De programma’s zijn niet digitaal ondertekend. De broncode staat in de afzonderlijke Source.zip.
+
+## SHA256
+
+~~~text
+d3fa97d476abfef40812be235bfdede3143eaee4fac6abd790665fd3917ffc99  GeneaCheck-Studio-1.0.7-Source.zip
+2f6c963208efc40666977ae17fbe9b4fd32723564fb43bc8fa6c5f5b084ccf61  GeneaCheck-Studio-1.0.7-Windows-x64.zip
+431a1c9eeea1dd559d9d2145d798a15e0823308c080ecd0e7dfcac8ad3adae59  GeneaCheck-Studio-1.0.7-Windows-x64-Setup.exe
+~~~
+
+[Download all four release files](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/tag/v1.0.7) · SHA256SUMS.txt
 
 # GeneaCheck Studio 1.0.6 – Security, Privacy & Reliability Update
 
