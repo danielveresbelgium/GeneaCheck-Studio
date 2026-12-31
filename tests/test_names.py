@@ -1,3 +1,6 @@
+import os
+from unittest.mock import patch
+from app import privacy
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -63,6 +66,10 @@ class NameSearch(unittest.TestCase):
             self.assertEqual(self.ids(q, fuzzy=.1), [])
 
     def test_fuzzy_rank_and_privacy(self):
+        # Strict privacy must be tested independently of prior GUI launches.
+        profile = self.enterContext(TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, LOCALAPPDATA=profile))
+        privacy.save(privacy.Policy("strict"))
         q = "Fictoria Alexander"
         expected = ["@A@", "@TEST53@", "@C@"]
         self.assertEqual(self.ids(q, fuzzy=.1), expected)

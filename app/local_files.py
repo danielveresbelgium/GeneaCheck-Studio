@@ -43,7 +43,18 @@ def _valid(part):
             and ":" not in part and not os.path.isreserved(part))
 
 
-def _classify(value):
+def _long_name(path):
+    # Only expand DOS aliases after the entire existing prefix passed the
+    # local drive and reparse checks. Do not follow links to canonicalize.
+    buf = ctypes.create_unicode_buffer(32768)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    size = kernel.GetLongPathNameW(str(path), buf, len(buf))
+    if not 0 < size < len(buf):
+        raise UnsafePath()
+    return Path(buf.value)
+
+
+def _classify(value, *, expand=True):
     raw = os.fspath(value)
     if (not isinstance(raw, str) or not raw or raw != raw.strip()
             or re.search(r"[\x00-\x1f\u202a-\u202e\u2066-\u2069]", raw)):
@@ -74,12 +85,23 @@ def _classify(value):
         if not re.fullmatch(r"\\Device\\(?:HarddiskVolume|CdRom|Floppy)\d+", device, re.I):
             raise UnsafePath()
     # Check ancestors top down. A leaf-only stat or resolve follows parent links.
+    existing = None
     for part in (*reversed(path.parents), path):
         flags = _attributes(part)
         if flags is None:
             break
         if flags & 0x400:  # FILE_ATTRIBUTE_REPARSE_POINT, including junctions
             raise UnsafePath()
+        existing = part
+    if expand and os.name == "nt" and existing and "~" in str(existing):
+        # A new project or export may not exist yet. Keep its missing suffix.
+        long = _long_name(existing)
+        if long != existing:
+            candidate = long / path.relative_to(existing)
+            checked, remote = _classify(candidate, expand=False)
+            if remote or checked.drive != path.drive or not existing.samefile(long):
+                raise UnsafePath()
+            return checked, None
     return path, None
 
 

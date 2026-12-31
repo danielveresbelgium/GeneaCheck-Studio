@@ -317,7 +317,7 @@ class Sources(unittest.TestCase):
         with self.assertRaises(ValueError):
             save_document(p, k, {}, self.file)
         save_document(p, k, {}, other)
-        self.assertEqual(document_path(p, p.research["documents"][k]), other)
+        self.assertEqual(document_path(p, p.research["documents"][k]), other.resolve(strict=True))
 
     def test_portable(self):
         p = self.p

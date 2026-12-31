@@ -13,7 +13,7 @@ class Saving(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve(strict=True)
         self.w = Window()
         self.w.show()
         self.original = self.root / "sample.gcs"

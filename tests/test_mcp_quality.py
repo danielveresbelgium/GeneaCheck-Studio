@@ -10,7 +10,7 @@ from test_mcp import Client
 
 
 class Quality(unittest.TestCase):
-    def make(self, records, living=False):
+    def make(self, records, living=False, *, mode=None):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "test.gcs"
@@ -18,7 +18,7 @@ class Quality(unittest.TestCase):
         ged.write_text("0 HEAD\n1 GEDC\n2 VERS 7.0\n" + records + "0 TRLR\n")
         with Core(self.path, ALL, gedcom=ged):
             pass
-        self.service = AgentService(self.path, living=living, reports=True)
+        self.service = AgentService(self.path, living=living, reports=True, mode=mode)
 
     def scan(self, name, **args):
         return self.service.call("project_" + name, dict(limit=50, **args))["data"]
@@ -53,7 +53,8 @@ class Quality(unittest.TestCase):
 
     def test_visible_ancestry(self):
         self.make(
-            "0 @A@ INDI\n1 NAME Jan /Aal/\n1 DEAT\n2 DATE 1584\n0 @B@ INDI\n1 BURI\n2 PLAC Town\n0 @C@ INDI\n1 NAME Johannes /Aal/\n1 BIRT\n2 DATE 1575\n1 DEAT\n2 DATE 1636\n0 @H@ INDI\n1 NAME Secret /Aal/\n1 BIRT\n2 DATE 1450\n0 @L@ INDI\n1 DEAT N\n0 @F@ FAM\n1 HUSB @A@\n1 WIFE @H@\n1 CHIL @B@\n0 @G@ FAM\n1 HUSB @B@\n1 CHIL @C@\n0 @K@ FAM\n1 HUSB @L@\n"
+            "0 @A@ INDI\n1 NAME Jan /Aal/\n1 DEAT\n2 DATE 1584\n0 @B@ INDI\n1 BURI\n2 PLAC Town\n0 @C@ INDI\n1 NAME Johannes /Aal/\n1 BIRT\n2 DATE 1575\n1 DEAT\n2 DATE 1636\n0 @H@ INDI\n1 NAME Secret /Aal/\n1 BIRT\n2 DATE 1450\n0 @L@ INDI\n1 DEAT N\n0 @F@ FAM\n1 HUSB @A@\n1 WIFE @H@\n1 CHIL @B@\n0 @G@ FAM\n1 HUSB @B@\n1 CHIL @C@\n0 @K@ FAM\n1 HUSB @L@\n",
+            mode="strict",  # Birth in 1450 alone must not qualify in strict mode.
         )
         for tool in AUDITS:
             r = self.service.call(tool, dict(detail=True))["data"]

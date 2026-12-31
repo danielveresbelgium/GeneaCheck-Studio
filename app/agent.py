@@ -342,7 +342,7 @@ class AgentService:
             or ":" in str(path)[2:]
         ):
             raise ValueError()
-        local_files.project_file(path)
+        path = local_files.project_file(path)
         if os.name == "nt":
             import ctypes
 

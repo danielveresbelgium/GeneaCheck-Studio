@@ -8,6 +8,9 @@ from zipfile import ZipFile
 from openpyxl import load_workbook
 from docx import Document as Word
 from PIL import Image
+import os
+from unittest.mock import patch
+from app import privacy
 import unittest, pypdfium2 as pdfium
 from xml.etree import ElementTree as ET
 
@@ -243,6 +246,10 @@ class Reports(unittest.TestCase):
         self.assertIn(b"\\u003c", raw)
 
     def test_private(self):
+        # Strict privacy must be tested independently of prior GUI launches.
+        profile = self.enterContext(TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, LOCALAPPDATA=profile))
+        privacy.save(privacy.Policy("strict"))
         p = self.p
         p.change(
             "personal",
