@@ -73,8 +73,12 @@ class Record(list):
 
 
 def parse(s):
+    from .work_progress import report
+    report("task.read")
     records = []
     for n, m in enumerate(re.finditer(r"[^\r\n]*(?:\r\n|\r|\n|$)", s), 1):
+        if n % 2048 == 0:
+            report("task.read", m.start(), len(s))
         if not m[0]:
             break
         line = Line(m[0], n)

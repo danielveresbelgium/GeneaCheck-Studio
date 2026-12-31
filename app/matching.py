@@ -1,6 +1,7 @@
 """Bounded candidate retrieval and evidence scoring."""
 
 from .i18n import legacy
+from .work_progress import report
 import re, unicodedata
 from collections import defaultdict, deque
 from difflib import SequenceMatcher
@@ -21,11 +22,12 @@ weights = {
     legacy('matching.occupations'): 5,
     legacy('matching.residences'): 6,
     legacy('nav.sources'): 5,
-    legacy('matching.name_only'): 10,
+    legacy('matching.name_only'): 12,
     legacy('matching.birth_conflict'): 35,
     legacy('matching.baptism_conflict'): 45,
     legacy('matching.parent_conflict'): 40,
     legacy('matching.lifespan_conflict'): 65,
+    legacy('matching.baptism_agreement'): 12,
 }
 variants = "John Johannes Jan Johan Jean Johann\nElizabeth Elisabeth Liz Eliza Els\nMary Maria Marie\nWilliam Willem Wilhelm Guillaume\nKatherine Catherine Catharina Katrina\nJames Jacob Jacques\nPieter Peter Pierre"
 
@@ -65,13 +67,20 @@ def canonical(s, d):
     )
 
 
-def profiles(rs, settings):
+def profiles(rs, settings, *, include=None):
     from .check import span, limits
 
     d = dictionary(settings)
+
+    def baptism(record):
+        dates = set(record.dates("BAPM")) | set(record.dates("CHR"))
+        return span(dates.pop()) if len(dates) == 1 else None
+
     people = {}
     relations = defaultdict(lambda: [set(), set(), set()])
-    for f in rs:
+    for count, f in enumerate(rs):
+        if count % 1024 == 0:
+            report("task.profiles", count, len(rs))
         if f[0].tag != "FAM":
             continue
         parents = set(f.all("HUSB") + f.all("WIFE"))
@@ -82,12 +91,17 @@ def profiles(rs, settings):
         for x in children:
             relations[x][0].update(parents)
     for i, r in enumerate(rs):
-        if r[0].tag != "INDI" or not r.get("NAME").strip(" /"):
+        if i % 512 == 0:
+            report("task.profiles", i, len(rs))
+        if include is not None and i not in include:
             continue
-        a = r.get("NAME")
-        names = {norm(x) for x in r.all("NAME") if norm(x)}
+        if r[0].tag != "INDI":
+            continue
+        usable = [(x, norm(x)) for x in r.all("NAME")]
+        names = {value for _, value in usable if value}
         if not names:
             continue
+        a = next(x for x, value in usable if value)
         places = defaultdict(set)
         sources = set()
         tag = ""
@@ -113,7 +127,8 @@ def profiles(rs, settings):
             set(map(norm, r.all("OCCU"))) - {""},
             places["RESI"] | set(filter(None, map(norm, r.all("RESI")))),
             sources,
-            span(r.date("BAPM") or r.date("CHR")),
+            baptism(r),
+            any(len(list(r.dates(k))) > 1 for k in ("BIRT", "DEAT")),
         ]
     return people
 
@@ -159,41 +174,61 @@ def score(a, b, settings):
                 add(k + 1)
             elif k in (6, 7, 8):
                 add(k + 1, -0.55)
-    if not any(value > 0 for _, value in notes[1:]):
-        add(15, -1)
+    if not a[4] and not b[4] and a[14] and a[14] == b[14]:
+        if a[14][0] == a[14][1] and not a[14][2]:
+            add(20)
+    # A shared occupation or source collection alone is weak support.
+    if not any(value > 0 and key not in (keys[12], keys[14]) for key, value in notes[1:]):
+        # A common register and trade together must not undo the name-only penalty.
+        weak = sum(value > 0 and key in (keys[12], keys[14]) for key, value in notes)
+        add(15, -1.5 if weak == 2 else -1)
 
     def exact(d):
         return d and not d[2] and d[0] == d[1]
 
     x, y = a[4], b[4]
-    if exact(x) and exact(y) and abs((x[0] - y[0]).days) > 30:
+    unambiguous = not (a[15] or b[15])
+    if unambiguous and exact(x) and exact(y) and abs((x[0] - y[0]).days) > 30:
         add(16, -1)
-    if not x and not y and a[8] & b[8]:
+    if unambiguous and not x and not y and a[8] & b[8]:
         u, v = a[14], b[14]
         if exact(u) and exact(v) and abs((u[0] - v[0]).days) > 30:
             add(17, -1)
     if len(a[8]) == len(b[8]) == 2 and a[8].isdisjoint(b[8]):
         add(18, -1)
-    if any(exact(d) and exact(birth) and d[0] < birth[0]
-           for d, birth in ((a[5], y), (b[5], x))):
+    # Even year-only intervals can establish a strict separation. A baptism
+    # after a death alone cannot establish that the other birth was later.
+    # Internally impossible dates cannot establish separate lifetimes.
+    inconsistent = any(birth and death and death[1] < birth[0]
+                       for birth, death in ((x, a[5]), (y, b[5])))
+    if unambiguous and not inconsistent and any(
+        death and birth and not death[2] and not birth[2] and death[1] < birth[0]
+        for death, birth in ((a[5], y), (b[5], x))
+    ):
         add(19, -1)
     return max(0, min(100, sum(v for _, v in notes))), notes
 
 
 def candidates(data, settings):
     index = defaultdict(lambda: deque(maxlen=32))
-    for i, a in data.items():
+    for count, (i, a) in enumerate(data.items()):
+        if count % 128 == 0:
+            report("task.match", count, len(data))
         name = a[3]
         year = a[4][0].year if a[4] else None
         blocks = [("name", x) for x in sorted(a[2])] + [("variant", name)]
-        if not re.search(r"\d", name):
+        # Keep precise dates searchable even after common-name queues fill.
+        for tag, date in (("birth", a[4]), ("death", a[5]), ("baptism", a[14])):
+            if date and not date[2] and date[0] == date[1]:
+                blocks.append((tag, name, date[0]))
+        if name and not re.search(r"\d", name):
             blocks.extend(
                 [
                     ("surname", name.split()[-1], name[:1]),
                     ("given", name.split()[0], name.split()[-1][:2]),
                 ]
             )
-        if year and not re.search(r"\d", name):
+        if year and name and not re.search(r"\d", name):
             parts = name.split()
             blocks.extend(
                 [

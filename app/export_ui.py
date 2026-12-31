@@ -495,7 +495,18 @@ class ExportDialog(QDialog):
                 )
             else:
                 pub = Publication(self.p, o)
-                self.data = generate(pub, self.format)
+                if self.format == "xlsx" and len(self.p.rs) >= 1000:
+                    from .gui_task import calculate
+                    from concurrent.futures import CancelledError
+                    try:
+                        self.data = calculate(self, lambda: generate(pub, "xlsx"), "task.list")
+                    except CancelledError:
+                        self.invalidate()
+                        self.msg.setPlainText(t("message.cancelled"))
+                        self.stack.setCurrentIndex(0)
+                        return
+                else:
+                    self.data = generate(pub, self.format)
                 self.summary.setText(
                     pub.summary()
                     + "\n"

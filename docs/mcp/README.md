@@ -1,4 +1,4 @@
-# GeneaCheck Studio 1.0.6 · Local MCP
+# GeneaCheck Studio 1.0.7 · Local MCP
 
 Access level and privacy are separate. Save the project’s [access level](configuration.md) in Studio. The [privacy profile](privacy.md) determines which people can be disclosed.
 

@@ -67,7 +67,8 @@ class Project:
         meta = dict(name=name.strip(), author=author.strip(), description=description.strip())
         return cls(path, metadata=meta)
 
-    def __init__(self, path, source=None, *, metadata=None, readonly=False):
+    def __init__(self, path, source=None, *, metadata=None, readonly=False, calculate=None):
+        prepared = None
         self.path = local_files.project_file(path)
         if metadata:
             s = "0 HEAD\n1 GEDC\n2 VERS 7.0\n1 SOUR GeneaCheck\n0 TRLR\n"
@@ -77,9 +78,14 @@ class Project:
             source = local_files.local(source)
             data = source.read_bytes()
             s, codec, bom = decode(data)
-            parse(s)
+            def inspect_source():
+                records = parse(s)
+                return s, dict(limits), records, check(records, dict(limits))
+
+            prepared = calculate(inspect_source) if calculate else inspect_source()
             if bom + s.encode(codec) != data:
                 raise ValueError(reference('message.round_trip'))
+            self.path = local_files.project_file(self.path)
             self.path.touch(exist_ok=False)
         elif not self.path.is_file():
             raise FileNotFoundError(path)
@@ -101,25 +107,38 @@ class Project:
         self._snapshot = db.execute("pragma data_version").fetchone()
         self.source, data, self.head = db.execute("select * from meta").fetchone()
         _, self.codec, self.bom = decode(data)
-        self.load()
+        try:
+            self.load(reuse=prepared, calculate=calculate)
+        except BaseException:
+            db.close()
+            raise
 
-    def load(self, *, reuse=None):
-
-        self.head = self.db.execute("select head from meta").fetchone()[0]
-        self.s, m, c = self.db.execute(
-            "select content,marks,settings from revisions where id=?", (self.head,)
-        ).fetchone()
-        self.marks = json.loads(m)
+    def load(self, *, reuse=None, calculate=None):
         from .archive import workspace
 
-        self.research = workspace(self.marks)
-        self.settings = limits | json.loads(c)
-        self.saved_settings = c
-        if reuse is None or reuse[:2] != (self.s, self.settings):
-            self.rs = parse(self.s)
-            self.results = check(self.rs, self.settings)
+        def state():
+            return (self.db.total_changes, self.db.execute("pragma data_version").fetchone()[0])
+
+        initial = state()
+        head, content, m, c = self.db.execute(
+            "select head,content,marks,settings from meta join revisions on id=head"
+        ).fetchone()
+        marks = json.loads(m)
+        research = workspace(marks)
+        settings = limits | json.loads(c)
+        if reuse is not None and reuse[:2] == (content, settings):
+            records, results = reuse[2:]
         else:
-            self.rs, self.results = reuse[2:]
+            def inspect():
+                rows = parse(content)
+                return rows, check(rows, settings)
+
+            records, results = calculate(inspect) if calculate else inspect()
+        if initial != state():
+            raise ValueError("project.reopen_project")
+        self.head, self.s, self.marks, self.research = head, content, marks, research
+        self.settings, self.saved_settings = settings, c
+        self.rs, self.results = records, results
         self._checked = (self.s, self.saved_settings, tuple(self.results))
 
     def save(self):
@@ -222,8 +241,11 @@ class Project:
         s.encode(self.codec)
         # Only reuse a checked snapshot for a marks-only revision.
         ordinary = not (step or verify or critical or settings is not None)
-        reuse = (ordinary and s == self.s and self.settings == limits | json.loads(self.saved_settings)
-                 and self._checked == (s, self.saved_settings, tuple(self.results)))
+        unchanged = (
+            s == self.s and self.settings == (limits | json.loads(self.saved_settings))
+            and self._checked == (s, self.saved_settings, tuple(self.results))
+        )
+        reuse = ordinary and unchanged
         records = self.rs if reuse or (step and s == self.s) else parse(s)
         if s != self.s:
             removed = {r[0].id for r in self.rs if r[0].tag == "SOUR" and r[0].id} - {
@@ -267,7 +289,7 @@ class Project:
             resolved = normalized
             from collections import defaultdict
 
-            active = {identity(r, records) for r in current}
+            active = {identity(r, records) for r in current} if not reuse or resolved else set()
 
             def review_index(rows, source):
                 index = defaultdict(set)
@@ -277,8 +299,8 @@ class Project:
                     index[(header.tag, owner, severity, msg, detail)].add(key)
                 return index
 
-            before_reviews = review_index(self.results, self.rs)
-            after_reviews = review_index(current, records)
+            before_reviews = {} if reuse else review_index(self.results, self.rs)
+            after_reviews = {} if reuse else review_index(current, records)
             prefixes = ("", "note:", "pair:")
             transfers = {}
             finding_moves = {}
@@ -307,7 +329,7 @@ class Project:
             reconcile(self, records if s != self.s else self.rs, marks, finding_moves, current)
 
             positions = defaultdict(list)
-            for pos, record in enumerate(records):
+            for pos, record in enumerate(records if not reuse or resolved else ()):
                 if record[0].id:
                     positions[record[0].id].append(pos)
 
@@ -326,7 +348,7 @@ class Project:
                 current_item[1] = matches[0]
                 return measurable(current_item, records)
 
-            for item in self.results:
+            for item in (() if reuse else self.results):
                 token = identity(item, self.rs)
                 if token not in active and still_measurable(token, item):
                     resolved[token] = [
@@ -374,19 +396,36 @@ class Project:
                 self.saved_settings,
             ):
                 raise ValueError('project.reopen_project')
+            # Updating the head rewrites meta.original on SQLite overflow pages.
+            # Reuse those pages immediately, within this one atomic transaction.
+            # Keep the original write order for callbacks, triggers and history moves.
+            early_head = reuse and not db.execute(
+                "select 1 from sqlite_schema where type='trigger' "
+                "union all select 1 from sqlite_temp_schema where type='trigger' limit 1"
+            ).fetchone()
             if not step:
                 db.execute("delete from revisions where id>?", (self.head,))
-                db.execute(
-                    "insert into revisions values(?,datetime('now','localtime'),?,?,?,?)",
-                    (
-                        target,
-                        label,
-                        s,
-                        json.dumps(self.marks if marks is None else marks),
-                        json.dumps(settings or self.settings),
-                    ),
-                )
-            db.execute("update meta set head=?", (target,))
+                if early_head:
+                    db.execute("update meta set head=?", (target,))
+                payload = json.dumps(self.marks if marks is None else marks)
+                options = json.dumps(settings or self.settings, separators=(",", ":"))
+                if reuse:
+                    # Keep full TEXT rows readable by older Studio versions. SQLite
+                    # copies the already verified text without another Python binding.
+                    inserted = db.execute(
+                        "insert into revisions select ?,datetime('now','localtime'),"
+                        "?,content,?,? from revisions where id=?",
+                        (target, label, payload, options, self.head),
+                    )
+                    if inserted.rowcount != 1:
+                        raise ValueError("project.reopen_project")
+                else:
+                    db.execute(
+                        "insert into revisions values(?,datetime('now','localtime'),?,?,?,?)",
+                        (target, label, s, payload, options),
+                    )
+            if not early_head:
+                db.execute("update meta set head=?", (target,))
             if verify:
                 verify(
                     db.execute(
@@ -398,6 +437,8 @@ class Project:
             appended(self, before_changes, target)
         # Reuse only after a successful commit and a matching database readback.
         snapshot = (s, self.settings, records, current) if ordinary and not critical else None
+        if step and unchanged and not (verify or critical or settings is not None):
+            snapshot = (self.s, self.settings, self.rs, self.results)
         self.load(reuse=snapshot)
 
     def export(self, path, lang=0):

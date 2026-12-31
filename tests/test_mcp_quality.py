@@ -10,7 +10,7 @@ from test_mcp import Client
 
 
 class Quality(unittest.TestCase):
-    def make(self, records, living=False, *, mode=None):
+    def make(self, records, living=False, *, mode="strict"):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "test.gcs"
@@ -59,7 +59,10 @@ class Quality(unittest.TestCase):
         with Core(self.path, ALL) as core:
             p = core._p
             p.change("Settings", settings=p.settings | {
-                "threshold": 10, "weights": {legacy("matching.name_variant"): 50}
+                "threshold": 10, "weights": {
+                    legacy("matching.name_variant"): 50,
+                    legacy("matching.lifespan_conflict"): 0,
+                }
             })
 
     def test_visible_ancestry(self):

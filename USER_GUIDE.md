@@ -1,4 +1,4 @@
-# GeneaCheck Studio 1.0.6 · Security, Privacy & Reliability Update
+# GeneaCheck Studio 1.0.7 · Duplicate review and large projects
 
 ## Changes in this version
 
@@ -37,7 +37,7 @@ Compare all 64 characters with the entry for that exact filename. Stop if missin
 - **Before starting** — Keep projects, backups and media outside program folders. Before upgrading make an independent copy including linked documents. Close Studio, CLI and MCP.
 - **Setup** — Run the verified installer. Upgrade in the same directory. The Start menu shortcut is included. Desktop shortcut and **Open with** for `.gcs` are optional. Choose the default app in Windows.
 - **Portable** — Extract the complete ZIP into a fresh directory. Keep `_internal`, locales and docs beside `GeneaCheck.exe` and launch it. Retain the previous folder until you verify a project copy.
-- **After changes** — Check the MCP path, restart the client and inspect `project_info`. No schema migration is required for 1.0.6.
+- **After changes** — Check the MCP path, restart the client and inspect `project_info`. No schema migration is required for 1.0.7.
 - **Removal** — Disconnect the MCP client first. Use **Settings → Apps → Installed apps → GeneaCheck Studio → Uninstall** or remove only the extracted program folder for portable use. Review retained preferences, keys and data separately.
 
 ### Update checks
@@ -247,6 +247,14 @@ Check coverage, privacy exclusions and revision before interpreting counts. Hidd
 
 ## Duplicate review in development
 
-A name alone scores 34 by default, below the usual minimum of 38. Exact births more than 30 days apart, two disjoint parent pairs and a recorded exact death before the other exact birth reduce the score. When both births are unavailable, exact baptisms more than 30 days apart count against a match for children sharing a parent. These are adjustable clues, never proof of identity. Check the comparison breakdown before merging. Existing review decisions remain stored even when a pair falls below the threshold.
+An exact name alone scores 32 by default, below the usual minimum of 38. Exact births more than 30 days apart, two disjoint parent pairs and a death interval entirely before the other birth interval reduce the score. When both births are unavailable, a single matching exact baptism date adds 12 points. Exact baptisms more than 30 days apart count against a match for children sharing a parent. These are adjustable clues, never proof of identity. Check the comparison breakdown before merging. Existing review decisions remain stored even when a pair falls below the threshold.
 
 Large People lists search in batches after a short typing pause. Changing the query replaces the pending search. Wait for the final count before selecting a record.
+
+### Working with large projects
+
+Use Cancel in the progress window to stop a calculation. Studio checks for cancellation between batches. Wait for the window to close. Cancelling the initial GEDCOM check leaves the destination uncreated. Once the project has been saved, cancelling its display leaves the file intact. A cancelled list can be reopened from the sidebar. For an Excel preview, run Preview again before saving.
+
+Each revision still contains complete GEDCOM text. Saving a note or moving between revisions with identical data and settings can reuse the previous checks. Keep enough free space for complete revisions and recovery copies.
+
+An impossible death before the same person’s birth cannot establish separate lifetimes. A shared trade and register together incur 1.5 times the name-only penalty without other positive evidence. Candidate lists are bounded. Even with extra indexes for exact dates, some matches may be missed among frequent names.

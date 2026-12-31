@@ -1,5 +1,9 @@
 from html import escape as escape_tooltip
 from .forms import *
+from concurrent.futures import CancelledError
+from .gui_task import calculate
+from .work_progress import report
+from .finding_table import FindingTable
 from . import widgets
 from PySide6.QtGui import QFont, QIcon, QPixmap, QPainter
 from PySide6.QtCore import QStandardPaths, QSize
@@ -82,7 +86,7 @@ class Window(QMainWindow):
         QListWidget::item{padding:14px}
         QListWidget::item:selected{background:#087868;border-radius:6px}
         QHeaderView::section{background:BG;padding:8px;border:0;font-weight:bold}
-        QTableWidget,QTreeWidget{background:PANEL;border:1px solid EDGE;selection-background-color:#087868;selection-color:white}
+        QTableView,QTreeWidget{background:PANEL;border:1px solid EDGE;selection-background-color:#087868;selection-color:white}
         QLabel#card{background:PANEL;border:1px solid EDGE;border-radius:9px;padding:20px;font-size:15pt}
         """.replace("INK", "#e7eff4" if self.dark else "#183448")
             .replace("BG", "#14232f" if self.dark else "#f1f5f7")
@@ -270,8 +274,23 @@ class Window(QMainWindow):
             )
         )
 
+    def compute(self, work):
+        return calculate(self, work)
+
+    def choose_project(self, path, source=None):
+        try:
+            project = Project(path, source, calculate=self.compute)
+        except CancelledError:
+            self.statusBar().showMessage(t("message.cancelled"), 3000)
+            return
+        self.select(project)
+
     def run(self):
-        self.p.load()
+        try:
+            self.p.load(calculate=self.compute)
+        except CancelledError:
+            self.statusBar().showMessage(t("message.cancelled"), 3000)
+            return
         self.render(0) if self.nav.currentRow() == 0 else self.nav.setCurrentRow(0)
         self.statusBar().showMessage(t('ui.checks_complete'), 4000)
 
@@ -280,6 +299,9 @@ class Window(QMainWindow):
             self.people_search.stop()
             self.all_people = self.pending = self.matches = self.ranks = None
         self.people_search = None
+        if getattr(self, "filter_timer", None) is not None:
+            self.filter_timer.stop()
+        self.filter_timer = None
         if self.host.count():
             previous=self.host.takeAt(0).widget()
             previous.hide()
@@ -297,7 +319,15 @@ class Window(QMainWindow):
                 or self.tree.p is not p
                 or getattr(self, "rendered", None) != p.head
             ):
-                self.tree = Tree(p)
+                if len(p.rs) >= 10000:
+                    try:
+                        self.tree = calculate(self, lambda: Tree(p), "task.list")
+                    except CancelledError:
+                        self.rows = []
+                        label(box, t("message.cancelled"))
+                        return
+                else:
+                    self.tree = Tree(p)
             self.rendered = p.head
         if page in (11,12) and p:
             heading(box,t(pages[page]))
@@ -406,6 +436,8 @@ class Window(QMainWindow):
             QApplication.setOverrideCursor(Qt.WaitCursor)
             try:
                 self.graph = Graph(self, box)
+            except CancelledError:
+                label(box, t("message.cancelled"))
             finally:
                 QApplication.restoreOverrideCursor()
             return
@@ -467,13 +499,23 @@ class Window(QMainWindow):
                 ['ui.current_findings'] + states + ['ui.all_statuses'],
             )
             self.person = combo(filters, ['ui.all_people'])
-            self.person.addItems(
-                list(
-                    dict.fromkeys(
-                        name(self.tree, r) for r in ordered(self.tree, "INDI")
-                    )
-                )
-            )
+            self.person.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            self.person.view().setUniformItemSizes(True)
+            tree = self.tree
+            def filter_names():
+                return list(dict.fromkeys(name(tree, r) for r in ordered(tree, "INDI")))
+
+            if len(tree.roots) >= 10000:
+                try:
+                    if not hasattr(tree, "filter_names"):
+                        tree.filter_names = calculate(self, filter_names, "task.list")
+                    self.person.addItems(tree.filter_names)
+                except CancelledError:
+                    label(box, t("message.cancelled"))
+                    self.rows = []
+                    return
+            else:
+                self.person.addItems(filter_names())
             for c in [self.sev, self.kind, self.status, self.person]:
                 c.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
                 c.currentIndexChanged.connect(self.populate)
@@ -484,7 +526,9 @@ class Window(QMainWindow):
             self.review.addItems(list(map(t, states[:3])))
             self.review.hide()
         virtual = page == 1 and len(self.tree.roots) >= 1000
-        if virtual:
+        if page in (3, 4) and len(self.tree.roots) >= 1000:
+            self.table = a = FindingTable(page, self.dark, self.editRow)
+        elif virtual:
             from .people_table import PeopleTable
             self.table = a = PeopleTable(self.tree)
         else:
@@ -507,7 +551,8 @@ class Window(QMainWindow):
         a.setEditTriggers(QAbstractItemView.NoEditTriggers)
         a.setWordWrap(True)
         a.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
-        a.doubleClicked.connect(self.edit)
+        a.doubleClicked.connect(lambda index: self.edit() if index.column() != 4
+                                or not isinstance(a, FindingTable) else None)
         if page in (1, 2):
             self.sort_col = 0
             self.sort_down = False
@@ -520,6 +565,16 @@ class Window(QMainWindow):
             self.people_search.setSingleShot(True)
             self.people_search.timeout.connect(self.search_people)
             self.query.textChanged.connect(self.queue_people)
+        elif isinstance(a, FindingTable):
+            self.filter_timer = QTimer(self.query)
+            self.filter_timer.setSingleShot(True)
+            self.filter_timer.timeout.connect(self.populate)
+            def queue_filter():
+                self.rows = []
+                a.display([])
+                self.info.setText("…")
+                self.filter_timer.start(250)
+            self.query.textChanged.connect(queue_filter)
         elif page:
             self.query.textChanged.connect(self.populate)
         footer = row(box)
@@ -619,7 +674,30 @@ class Window(QMainWindow):
                         len(group),
                     ],
                 )
-        if page in (1, 2, 5):
+        if virtual:
+            self.people_search.stop()
+            a.model().tree = tree
+            col, reverse = self.sort_col, self.sort_down
+
+            def person_rows():
+                result = []
+                for count, person in enumerate(tree.kind("INDI")):
+                    if count % 256 == 0:
+                        report("task.list", count, len(tree.roots))
+                    vals = [name(tree, person), *(event(person, tag) for tag in ("BIRT", "DEAT", "OCCU"))]
+                    result.append((person.i, vals))
+                result.sort(key=lambda pair: record_key(tree, tree.roots[pair[0]])
+                            if col == 0 else fold(pair[1][col]), reverse=reverse)
+                return result
+
+            try:
+                rows = calculate(self, person_rows, "task.list")
+            except CancelledError:
+                self.rows = self.all_people = []
+                a.display([])
+                self.info.setText(t("message.cancelled"))
+                return
+        if not virtual and page in (1, 2, 5):
             heads = {
                 1: [
                     'assistant.name',
@@ -676,60 +754,95 @@ class Window(QMainWindow):
                     (r, 3, (rev, note))
                     for rev, r, note in p.marks.get("_resolved", {}).values()
                 )
-            for item, state, archive in items:
-                level, i, msg, detail, key = item
-                if page == 4 and not msg.startswith("Possible duplicate"):
-                    continue
-                if self.sev.currentIndex() not in (
-                    0,
-                    level + 1,
-                ) or self.status.currentIndex() not in (0, state + 1, 5):
-                    continue
-                if self.kind.currentIndex() and title(item) != self.kind.currentText():
-                    continue
-                source = tree
-                if archive:
-                    from types import SimpleNamespace
+            sev, status_filter = self.sev.currentIndex(), self.status.currentIndex()
+            kind, kind_text = self.kind.currentIndex(), self.kind.currentText()
+            person_filter, person_text = self.person.currentIndex(), self.person.currentText()
 
-                    old = p.db.execute(
-                        "select content from revisions where id=?", (archive[0],)
-                    ).fetchone()[0]
-                    source = Tree(SimpleNamespace(rs=parse(old), settings=p.settings))
-                people, text, dates = describe(source, item)
-                if msg.startswith("Possible duplicate") and not archive:
-                    text = evidence(tree, related(tree, item)) or text
-                if (
-                    self.person.currentIndex()
-                    and self.person.currentText() not in people
-                ):
-                    continue
-                status = t(states[state])
-                if not archive and p.marks.get("pair:" + key):
-                    status += "\n" + t(
-                        'forms.not_duplicates'
-                        if p.marks["pair:" + key] == "different"
-                        else 'report.deferred'
+            large_findings = isinstance(a, FindingTable)
+
+            def finding_rows():
+                if large_findings and not hasattr(tree, "review_profiles"):
+                    from .matching import profiles
+                    pairs = [item for item, _, archive in items
+                             if not archive and item[2].startswith("Possible duplicate")]
+                    selected = {n.i for item in pairs for n in related(tree, item)}
+                    if selected:
+                        tree.review_profiles = profiles(p.rs, p.settings, include=selected)
+                for count, (item, state, archive) in enumerate(items):
+                    if count % 128 == 0:
+                        report("task.list", count, len(items))
+                    level, i, msg, detail, key = item
+                    if page == 4 and not msg.startswith("Possible duplicate"):
+                        continue
+                    if sev not in (
+                        0,
+                        level + 1,
+                    ) or status_filter not in (0, state + 1, 5):
+                        continue
+                    if kind and title(item) != kind_text:
+                        continue
+                    source = tree
+                    if archive:
+                        from types import SimpleNamespace
+
+                        old = p.db.execute(
+                            "select content from revisions where id=?", (archive[0],)
+                        ).fetchone()[0]
+                        source = Tree(SimpleNamespace(rs=parse(old), settings=p.settings))
+                    people, text, dates = describe(source, item)
+                    if msg.startswith("Possible duplicate") and not archive:
+                        text = evidence(tree, related(tree, item), getattr(tree, "review_profiles", None)) or text
+                    if (
+                        person_filter
+                        and person_text not in people
+                    ):
+                        continue
+                    status = t(states[state])
+                    if not archive and p.marks.get("pair:" + key):
+                        status += "\n" + t(
+                            'forms.not_duplicates'
+                            if p.marks["pair:" + key] == "different"
+                            else 'report.deferred'
+                        )
+                    add(
+                        (item, archive),
+                        [
+                            t(severity[level]),
+                            title(item) + "\n" + people,
+                            join([text, dates], "\n"),
+                            status,
+                            "",
+                        ],
                     )
-                add(
-                    (item, archive),
-                    [
-                        t(severity[level]),
-                        title(item) + "\n" + people,
-                        join([text, dates], "\n"),
-                        status,
-                        "",
-                    ],
-                )
+            if large_findings:
+                self.filter_timer.stop()
+                try:
+                    # Historical snapshots require the owning SQLite connection.
+                    if any(archive for _, _, archive in items):
+                        finding_rows()
+                    else:
+                        calculate(self, finding_rows, "task.list")
+                except CancelledError:
+                    self.rows = []
+                    a.display([])
+                    self.info.setText(t("message.cancelled"))
+                    return
+                self.rows = rows
+                a.display(rows)
+                self.info.setText(str(len(rows)) + t("ui.entries") if rows else t("ui.no_matching_entries"))
+                return
+            finding_rows()
         if page in (1, 2):
             col = self.sort_col
-            rows.sort(
-                key=lambda pair: (
-                    record_key(tree, tree.roots[pair[0]])
-                    if col == 0
-                    else fold(pair[1][col])
-                ),
-                reverse=self.sort_down,
-            )
+            if not virtual:
+                rows.sort(
+                    key=lambda pair: (
+                        record_key(tree, tree.roots[pair[0]])
+                        if col == 0
+                        else fold(pair[1][col])
+                    ),
+                    reverse=self.sort_down,
+                )
             if page == 1 and ranks and col == 0:
                 rows.sort(key=lambda pair: ranks.get(pair[0], (True, 0)))
             a.horizontalHeader().setSortIndicator(
@@ -846,7 +959,10 @@ class Window(QMainWindow):
         self.edit()
 
     def mark(self):
-        item, _ = self.rows[self.table.currentRow()][0]
+        index = self.table.currentRow()
+        if not 0 <= index < len(self.rows):
+            return
+        item, _ = self.rows[index][0]
         self.p.change(
             "Review", marks=self.p.marks | {item[-1]: self.review.currentIndex()}
         )
@@ -889,6 +1005,7 @@ class Window(QMainWindow):
         if d.exec():
             self.tree = Tree(self.p)
             if page in (3, 4):
+                self.rendered = self.p.head
                 for c, values in ((self.kind, {title(r) for r in self.p.results}),):
                     for v in sorted(values):
                         if c.findText(v) < 0:
@@ -909,6 +1026,17 @@ class Window(QMainWindow):
             self.populate()
 
     def select(self, p):
+        if len(p.rs) >= 10000:
+            try:
+                prepared = calculate(self, lambda: Tree(p), "task.list")
+            except CancelledError:
+                p.db.close()
+                self.statusBar().showMessage(t("message.cancelled"), 3000)
+                return
+            if p.db.execute("pragma data_version").fetchone() != p._snapshot:
+                p.db.close()
+                raise ValueError("project.reopen_project")
+            self.tree, self.rendered = prepared, p.head
         if self.p:
             self.p.db.close()
         self.statusBar().clearMessage()
@@ -948,18 +1076,14 @@ class Window(QMainWindow):
                 self, t('ui.new_project'), src + ".gcs", "GeneaCheck (*.gcs)"
             )[0]
             if path:
-                self.select(
-                    Project(
-                        path if path.lower().endswith(".gcs") else path + ".gcs", src
-                    )
-                )
+                self.choose_project(path if path.lower().endswith(".gcs") else path + ".gcs", src)
 
     def openFile(self):
         path = QFileDialog.getOpenFileName(
             self, "GeneaCheck", "", "GeneaCheck (*.gcs *.bak);;*"
         )[0]
         if path:
-            self.select(Project(path))
+            self.choose_project(path)
 
     def rules(self):
         d = QDialog(self)

@@ -64,6 +64,7 @@
   "check.young_parent": "Young parent|Jonge ouder",
   "check.young_spouse": "Young spouse|Jonge partner",
   "discoveries.alternative_name": "Alternative name|Andere naam",
+  "matching.baptism_agreement": "Same exact baptism date|Identieke exacte doopdatum",
   "matching.name_only": "Name without corroboration|Naam zonder aanvullend bewijs",
   "matching.birth_conflict": "Conflicting exact births|Tegenstrijdige exacte geboortedatums",
   "matching.baptism_conflict": "Conflicting sibling baptisms|Tegenstrijdige doopdatums bij kinderen van dezelfde ouders",

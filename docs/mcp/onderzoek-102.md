@@ -1,4 +1,4 @@
-# Projectonderzoek met GeneaCheck 1.0.6
+# Projectonderzoek met GeneaCheck 1.0.7
 
 ## Unsloth Desktop
 

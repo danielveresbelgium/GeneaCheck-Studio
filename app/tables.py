@@ -91,6 +91,7 @@ def sheets(pub):
 
 
 def workbook(pub):
+    from .work_progress import report
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
@@ -122,6 +123,8 @@ def workbook(pub):
         for col, width in enumerate(widths, 1):
             ws.column_dimensions[get_column_letter(col)].width = width
         for num, row in enumerate([header] + rows, 1):
+            if num % 128 == 1:
+                report("task.list", num, len(rows) + 1)
             lines = 1
             for col, data in enumerate(row, 1):
                 s = str(data)

@@ -1,4 +1,4 @@
-# GeneaCheck Studio 1.0.6 · Security, Privacy & Reliability Update
+# GeneaCheck Studio 1.0.7 · Duplicaten beoordelen en grote projecten
 
 ## Wijzigingen in deze versie
 
@@ -37,7 +37,7 @@ Vergelijk alle 64 tekens met de regel voor precies die bestandsnaam. Stop bij ee
 - **Vooraf** — Bewaar projecten, back-ups en media buiten de programmamap. Maak vóór een upgrade een afzonderlijke kopie, ook van gekoppelde documenten. Sluit Studio, CLI en MCP.
 - **Installatie** — Start het gecontroleerde installatieprogramma. Gebruik voor upgrades dezelfde map. De snelkoppeling in het startmenu is inbegrepen, de bureaubladsnelkoppeling en **Openen met** voor `.gcs` zijn optioneel. Kies uw standaardapp in Windows.
 - **Portable** — Pak de volledige ZIP uit in een nieuwe map. Houd `_internal`, talen en documentatie bij `GeneaCheck.exe` en start dat bestand. Bewaar de vorige map tot u een projectkopie hebt gecontroleerd.
-- **Na een wijziging** — Controleer het MCP-pad, herstart de client en vraag `project_info` op. Bij 1.0.6 is geen schemamigratie nodig.
+- **Na een wijziging** — Controleer het MCP-pad, herstart de client en vraag `project_info` op. Bij 1.0.7 is geen schemamigratie nodig.
 - **Verwijderen** — Koppel eerst de MCP-client los. Kies **Instellingen → Apps → Geïnstalleerde apps → GeneaCheck Studio → Verwijderen** of verwijder bij portable gebruik uitsluitend de uitgepakte programmamap. Controleer apart welke instellingen, sleutels en gegevens u wilt bewaren.
 
 ### Updatecontrole
@@ -209,6 +209,14 @@ Volledige stamboomgegevens in GEDCOM en JSON bevatten ook privégegevens. Bewaar
 
 ## Duplicaten beoordelen in de ontwikkelversie
 
-Alleen een gelijke naam scoort standaard 34 punten, onder de gebruikelijke grens van 38. De score daalt bij exacte geboortedatums die meer dan 30 dagen verschillen, twee volledig verschillende ouderparen of een exact overlijden vóór de andere exacte geboorte. Ontbreken beide bruikbare geboortedatums, dan tellen exacte doopdatums die meer dan 30 dagen verschillen tegen een overeenkomst bij kinderen met een gedeelde ouder. Deze gewichten zijn instelbaar. Controleer het bewijs vóór het samenvoegen. Eerdere beslissingen blijven bewaard als een paar onder de drempel valt.
+Alleen een exact gelijke naam scoort standaard 32 punten, onder de gebruikelijke grens van 38. De score daalt bij exacte geboortedatums die meer dan 30 dagen verschillen, twee volledig verschillende ouderparen of een overlijdensperiode die volledig vóór de andere geboorteperiode ligt. Ontbreken beide bruikbare geboortedatums, dan levert één overeenkomende exacte doopdatum 12 punten op. Exacte doopdatums die meer dan 30 dagen verschillen tellen tegen een overeenkomst bij kinderen met een gedeelde ouder. Deze gewichten zijn instelbaar. Controleer het bewijs vóór het samenvoegen. Eerdere beslissingen blijven bewaard als een paar onder de drempel valt.
 
 Grote personenlijsten zoeken na een korte typauze in stappen. Nieuwe invoer vervangt de lopende zoekopdracht. Wacht op het definitieve aantal voordat u een persoon kiest.
+
+### Werken met grote projecten
+
+Met Annuleren in het voortgangsvenster stopt u een berekening. Studio controleert tussen groepen records of u hebt geannuleerd. Wacht tot het venster sluit. Breekt u de eerste GEDCOM-controle af, dan wordt het doelbestand niet aangemaakt. Is het project al opgeslagen, dan blijft het bestand bij het annuleren van de weergave behouden. Open een geannuleerde lijst opnieuw via de zijbalk. Maak na het annuleren van een Excel-voorbeeld een nieuw voorbeeld voordat u opslaat.
+
+Iedere revisie bevat de volledige GEDCOM-tekst. Bij een notitie of bij het wisselen tussen revisies met dezelfde gegevens en instellingen kan Studio de controles hergebruiken. Zorg voor voldoende vrije ruimte voor volledige revisies en herstelkopieën.
+
+Een overlijden vóór de eigen geboorte bewijst geen gescheiden levensperioden. Bij een gedeeld beroep en register zonder andere positieve aanwijzingen geldt 1,5 maal de aftrek voor alleen een naam. Kandidatenlijsten zijn begrensd. Ook met extra indexen voor exacte datums kunnen bij veelvoorkomende namen dubbels ontbreken.

@@ -4,8 +4,8 @@ from .presentation import *
 from .tree import Tree, date_input
 from .check import check
 from .project import measurable
-from PySide6.QtGui import QColor, QStandardItem, QStandardItemModel
-from PySide6.QtCore import QSignalBlocker
+from PySide6.QtGui import QColor
+from PySide6.QtCore import QSignalBlocker, QAbstractListModel, QModelIndex
 from . import widgets
 
 
@@ -46,27 +46,61 @@ def scroll(layout):
 
 def picker(layout, choices, current):
     c = QComboBox()
+    # Apply the window stylesheet while the model is empty. Reparenting a
+    # populated combo prompts Qt to query every role of every entry.
+    layout.addWidget(c, 1)
+    c.view().setUniformItemSizes(True)
     c.setEditable(True)
     c.setInsertPolicy(QComboBox.NoInsert)
-    model = QStandardItemModel(c)
-
-    def append(key, text):
-        item = QStandardItem(text)
-        item.setData(key, Qt.UserRole)
-        surname, sep, given = text.split(" · ")[0].partition(", ")
-        item.setData(text + (" " + given + " " + surname if sep else ""), Qt.UserRole + 1)
-        model.appendRow(item)
-
-    append("", t('forms.select_a_person'))
-    selected = 0
-    for key, text in choices:
-        if current and key == current and not selected:
-            selected = model.rowCount()
-        append(key, text)
+    entries = [("", t('forms.select_a_person')), *choices]
+    selected = next((i for i, (key, _) in enumerate(entries) if key == current), 0)
     if current and not selected:
-        selected = model.rowCount()
-        append(current, t('forms.unlinked_entry'))
-    c.setModel(model)
+        selected = len(entries)
+        entries.append((current, t('forms.unlinked_entry')))
+
+    display_roles = (Qt.DisplayRole, Qt.EditRole)
+    identity_role, search_role = Qt.UserRole, Qt.UserRole + 1
+
+    class Choices(QAbstractListModel):
+        # QComboBox.addItems inserts blank rows before assigning labels.
+        def insertRows(self, row, count, parent=QModelIndex()):
+            if parent.isValid() or count < 1 or not 0 <= row <= len(entries):
+                return False
+            self.beginInsertRows(parent, row, row + count - 1)
+            entries[row:row] = [(None, "")] * count
+            self.endInsertRows()
+            return True
+
+        def setData(self, index, value, role=Qt.EditRole):
+            if not index.isValid() or not 0 <= index.row() < len(entries):
+                return False
+            key, text = entries[index.row()]
+            if role in display_roles:
+                entries[index.row()] = (key, str(value))
+            elif role == identity_role:
+                entries[index.row()] = (value, text)
+            else:
+                return False
+            self.dataChanged.emit(index, index)
+            return True
+
+        def rowCount(self, parent=QModelIndex()):
+            return 0 if parent.isValid() else len(entries)
+
+        def data(self, index, role):
+            if not index.isValid():
+                return None
+            key, text = entries[index.row()]
+            if role in display_roles:
+                return text
+            if role == identity_role:
+                return key
+            if role == search_role:
+                surname, sep, given = text.split(" · ")[0].partition(", ")
+                return text + (" " + given + " " + surname if sep else "")
+
+    c.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+    c.setModel(Choices(c))
     c.setCurrentIndex(selected)
 
     class NameCompletion(QCompleter):
@@ -78,7 +112,6 @@ def picker(layout, choices, current):
     c.completer().setCompletionRole(Qt.UserRole + 1)
     c.completer().setFilterMode(Qt.MatchContains)
     c.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-    layout.addWidget(c, 1)
     return c
 
 

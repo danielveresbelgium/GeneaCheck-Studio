@@ -5,21 +5,22 @@
   <a href="https://danielveresbelgium.github.io/Software-Documentation/nl/"><img src="https://img.shields.io/badge/Nederlandstalige-Handleiding-147561?style=for-the-badge" alt="Nederlandstalige Handleiding"></a>
 </p>
 
-Studio 1.0.6 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
+Studio 1.0.7 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
 
-## 1.0.6 · Security, Privacy & Reliability Update
+## 1.0.7 · Duplicate review and large projects
 
 See the [release notes](RELEASE_NOTES.md) for the Windows files and verification instructions.
 
-* #14 — Pending MCP deletions respond to cancellation. Studio rechecks permissions before committing.
-* Reports preserve places and citations on large trees. Markdown exports keep table structure and literal cell text. Historical ID checks reuse validated revisions.
+- #15 · Studio and MCP score namesakes using dates and family evidence. MCP uses visible records. Existing review decisions are retained.
+- #16 · Large lists use virtual tables, searches run in batches and selected calculations support cancellation. Note changes reuse checked data. Each revision still stores the full GEDCOM text.
+- Some operations can still pause the interface on large trees. Wait for cancellation to finish before continuing.
 * Core API v1 and the Research Skill 0.1.2 tool catalog are unchanged.
 
 [Download the latest stable version](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) · [Versie installeren](HANDLEIDING.md#installeren-en-bijwerken). Per-user setup or portable ZIP. See [installation and opt-in updates](USER_GUIDE.md#installation-and-updates). [Roadmap](ROADMAP.md) · [Integrity checks](docs/identity.md)
 
-**1.0.6 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
+**1.0.7 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
 
 [Quick start](QUICKSTART.md) · [Snel aan de slag](QUICKSTART-NL.md) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
 

@@ -12,11 +12,11 @@ from app import updates
 class Updates(unittest.TestCase):
     def setUp(self):
         self.data = b"synthetic release"
-        self.name = "GeneaCheck-Studio-1.0.7-Windows-x64.zip"
+        self.name = "GeneaCheck-Studio-1.0.8-Windows-x64.zip"
         self.asset = dict(name=self.name, size=len(self.data),
-                          browser_download_url=updates.WEB + "/download/v1.0.7/" + self.name,
+                          browser_download_url=updates.WEB + "/download/v1.0.8/" + self.name,
                           digest="sha256:" + hashlib.sha256(self.data).hexdigest())
-        self.meta = dict(tag_name="v1.0.7", draft=False, prerelease=False,
+        self.meta = dict(tag_name="v1.0.8", draft=False, prerelease=False,
                          assets=[self.asset], body="Synthetic notes")
 
     def get(self, installed=False):
@@ -34,9 +34,9 @@ class Updates(unittest.TestCase):
         self.assertFalse(self.get().digest)
 
     def test_only_new_stable(self):
-        for values in (dict(prerelease=True), dict(draft=True), dict(tag_name="v1.0.7-beta"),
+        for values in (dict(prerelease=True), dict(draft=True), dict(tag_name="v1.0.8-beta"),
                        dict(tag_name="v1.0.3"), dict(tag_name="v1.0.4"), dict(tag_name="v1.0.5"),
-                       dict(tag_name="v1.0.6")):
+                       dict(tag_name="v1.0.6"), dict(tag_name="v1.0.7")):
             with patch.dict(self.meta, values):
                 self.assertIsNone(self.get())
 

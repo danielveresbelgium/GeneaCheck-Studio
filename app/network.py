@@ -11,7 +11,11 @@ class Network:
         self.tree = tree
         self.edges = defaultdict(list)
         self.alerts = defaultdict(list)
-        for f in tree.kind("FAM"):
+        from .work_progress import report
+        families = tree.kind("FAM")
+        for count, f in enumerate(families):
+            if count % 256 == 0:
+                report("task.list", count, len(families))
             partners = [tree.find(n.value) for n in f.all("HUSB") + f.all("WIFE")]
             children = [tree.find(n.value) for n in f.all("CHIL")]
             for a in partners:
