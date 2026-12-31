@@ -55,6 +55,22 @@ def tree_actions(menu):
 
 
 def choices(tree):
+    from .work_progress import report
+
+    families = {}
+    prefixes = {"FAMC": t("graph.parents"), "FAMS": t("graph.family")}
+
+    def family_label(link):
+        if link.value not in families:
+            families[link.value] = name(tree, tree.find(link.value))
+        return prefixes[link.tag] + families[link.value]
+
+    def people():
+        for i, n in enumerate(ordered(tree, "INDI")):
+            if i % 256 == 0:
+                report("task.list", i, len(tree.roots))
+            yield n
+
     return [
         (
             n.id,
@@ -64,12 +80,7 @@ def choices(tree):
                     event(n, "BIRT"),
                     event(n, "DEAT"),
                     *(
-                        t(
-                            'graph.parents'
-                            if r.tag == "FAMC"
-                            else 'graph.family'
-                        )
-                        + name(tree, tree.find(r.value))
+                        family_label(r)
                         for r in n.kids
                         if r.tag in ("FAMC", "FAMS")
                     ),
@@ -77,7 +88,7 @@ def choices(tree):
                 ]
             ),
         )
-        for n in ordered(tree, "INDI")
+        for n in people()
         if tree.find(n.id)
     ]
 
@@ -681,7 +692,12 @@ class Graph:
     def __init__(self, w, box):
         self.w = w
         self.tree = w.tree
-        self.network = Network(w.tree)
+        if len(self.tree.roots) >= 10000:
+            from .gui_task import calculate
+            tree = self.tree
+            self.network, options = calculate(w, lambda: (Network(tree), choices(tree)), "task.list")
+        else:
+            self.network, options = Network(w.tree), None
         self.closed = set()
         people = self.tree.kind("INDI")
         if not people:
@@ -695,7 +711,7 @@ class Graph:
         n = self.tree.find(getattr(w, "focusID", "")) or people[0]
         self.root = self.current = n.i
         bar = row(box)
-        self.search = selectPerson(bar, self.tree, n.id)
+        self.search = picker(bar, options, n.id) if options is not None else selectPerson(bar, self.tree, n.id)
         self.search.setToolTip(
             t(
                 'graph.type_part_of_a_name_select_a'

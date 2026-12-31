@@ -5,10 +5,12 @@ from types import SimpleNamespace
 import json
 
 
-def evidence(tree, people):
-    if not hasattr(tree, "profiles"):
-        tree.profiles = profiles(tree.p.rs, tree.p.settings)
-    pair = [tree.profiles.get(n.i) for n in people]
+def evidence(tree, people, data=None):
+    if data is None:
+        if not hasattr(tree, "profiles"):
+            tree.profiles = profiles(tree.p.rs, tree.p.settings)
+        data = tree.profiles
+    pair = [data.get(n.i) for n in people]
     if len(pair) != 2 or not all(pair):
         return ""
     v, why = score(*pair, tree.p.settings)

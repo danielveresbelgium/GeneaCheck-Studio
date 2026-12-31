@@ -1,3 +1,15 @@
+# GeneaCheck Studio 1.0.7 · Duplicate review and large projects
+
+- #15 · Studio and MCP score namesakes using dates and family evidence. MCP uses visible records. Existing review decisions are retained.
+- #16 · Large lists use virtual tables, searches run in batches and selected calculations support cancellation. Note changes reuse checked data. Each revision still stores the full GEDCOM text.
+- Some operations can still pause the interface on large trees. Wait for cancellation to finish before continuing.
+
+Planned files for distribution validation. Verify SHA256SUMS.txt before use.
+
+- GeneaCheck-Studio-1.0.7-Windows-x64-Setup.exe
+- GeneaCheck-Studio-1.0.7-Windows-x64.zip
+- GeneaCheck-Studio-1.0.7-Source.zip
+
 # GeneaCheck Studio 1.0.6 – Security, Privacy & Reliability Update
 
 Studio now checks file locations before automatic document and media access. Opening a supported network document requires explicit approval each time. Use local copies for reports and backups. We thank the independent reviewer for reporting this privately.

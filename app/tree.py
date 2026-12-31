@@ -86,7 +86,10 @@ class Tree:
         self.roots = []
         self.index = defaultdict(list)
         self.end = next((l.end for r in p.rs for l in r if l.end), "\r\n")
+        from .work_progress import report
         for i, r in enumerate(p.rs):
+            if i % 512 == 0:
+                report("task.list", i, len(p.rs))
             stack = []
             for l in r:
                 node = Node(l)

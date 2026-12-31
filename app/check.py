@@ -57,6 +57,7 @@ def span(s, pad=3):
 
 
 def check(rs, settings):
+    from .work_progress import report
     old, mar, young, mother, delay, pad = [settings[k] for k in limits]
     out = []
     ids = defaultdict(list)
@@ -89,6 +90,8 @@ def check(rs, settings):
     if not any(l.tag == "VERS" and l.value.startswith(("5.5", "7.0")) for l in rs[0]):
         flag(0, 1, legacy('check.check_version'))
     for i, r in enumerate(rs):
+        if i % 512 == 0:
+            report("task.check", i, len(rs))
         h = r[0]
         if h.id:
             ids[h.id].append(i)
@@ -129,6 +132,8 @@ def check(rs, settings):
         "SNOTE": "SNOTE",
     }
     for i, r in enumerate(rs):
+        if i % 512 == 0:
+            report("task.check", i, len(rs))
         h = r[0]
         context = ""
         for l in r[1:]:
@@ -307,4 +312,5 @@ def check(rs, settings):
         if group in seen:
             flag(i, 1, legacy('check.similar_families'), seen[group])
         seen[group] = r[0].id
+    report("task.finish")
     return sorted(out)

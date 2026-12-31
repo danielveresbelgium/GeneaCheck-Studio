@@ -1,3 +1,9 @@
+# 1.0.7 · Duplicate review and large projects
+
+- #15 · Studio and MCP score namesakes using dates and family evidence. MCP uses visible records. Existing review decisions are retained.
+- #16 · Large lists use virtual tables, searches run in batches and selected calculations support cancellation. Note changes reuse checked data. Each revision still stores the full GEDCOM text.
+- Some operations can still pause the interface on large trees. Wait for cancellation to finish before continuing.
+
 # 1.0.6 · Security, Privacy & Reliability Update
 
 Thank you to @tomvercauteren77-cmd for reporting all eight findings in [issue #14](https://github.com/danielveresbelgium/GeneaCheck-Studio/issues/14).

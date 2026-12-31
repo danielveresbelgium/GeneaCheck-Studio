@@ -1,6 +1,12 @@
-# GeneaCheck Studio 1.0.6 architecture
+# GeneaCheck Studio 1.0.7 architecture
 
 Studio, CLI and the local [MCP adapter](docs/mcp/architecture.md) share Core API v1 and one project. Settings renders configuration in memory. Filtered MCP source lookups require a visible personal citation. CLI sessions reject approval and application capabilities at construction.
+
+## Studio 1.0.7
+
+Background jobs use a modal Qt event loop and cooperative cancellation. SQLite stays on the owning thread. Revision reuse requires matching content and settings.
+
+Run python benchmark.py 50000 and python benchmark.py 100000 in separate Windows processes with PYTHONHASHSEED=0 and QT_QPA_PLATFORM=offscreen. Times are seconds. Load includes synchronous import and selection. Detection repeats matching separately. First and redraw include graph capture. People measures navigation, search includes debounce and checks the final ID. SearchGap measures event-loop gaps only during search. Note measures a project write without repaint. Peak memory is the process peak working set in MiB. Repeat on the same machine before comparing.
 
 ## Studio 1.0.6
 

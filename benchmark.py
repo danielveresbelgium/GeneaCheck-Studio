@@ -75,10 +75,32 @@ def run(n):
             app.processEvents()
             w.graph.view.grab()
         redraw = (clock() - start) / 5
+        start = clock()
+        w.nav.setCurrentRow(1)
+        app.processEvents()
+        people = clock() - start
+        assert len(w.rows) == n
+        start = last = clock()
+        gap = 0
+        w.query.setText(f"@I{n}@")
+        while getattr(w, "people_search", None) and w.people_search.isActive():
+            app.processEvents()
+            now = clock()
+            gap = max(gap, now - last)
+            last = now
+            if now - start > 120:
+                raise TimeoutError("People search")
+            time.sleep(.001)
+        search = clock() - start
+        assert len(w.rows) == 1 and w.tree.roots[w.rows[0][0]].id == f"@I{n}@"
+        start = clock()
+        p.change("Benchmark", marks={**p.marks, "note:benchmark": "synthetic"})
+        note = clock() - start
         print(
             json.dumps(
                 dict(
-                    size=n,
+                    size=n, people=round(people, 3), search=round(search, 3),
+                    searchGap=round(gap, 3), note=round(note, 3),
                     load=round(load, 3),
                     detect=round(detect, 3),
                     first=round(first, 3),

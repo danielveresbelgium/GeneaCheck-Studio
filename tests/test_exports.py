@@ -196,6 +196,13 @@ class Reports(unittest.TestCase):
         for ws in book:
             self.assertEqual(ws.freeze_panes, "A2")
             self.assertTrue(ws.auto_filter.ref)
+            self.assertTrue(ws["A1"].font.bold)
+            self.assertEqual(ws["A1"].fill.fgColor.rgb[-6:], "087868")
+            for n in range(2, min(4, ws.max_row + 1)):
+                cell = ws.cell(n, 1)
+                self.assertEqual(cell.fill.fgColor.rgb[-6:], "EBF5F4" if n % 2 else "FFFFFF")
+                self.assertTrue(cell.alignment.wrap_text)
+                self.assertEqual(cell.number_format, "@")
             for row in ws:
                 for c in row:
                     self.assertNotEqual(c.data_type, "f")

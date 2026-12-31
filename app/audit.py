@@ -5,7 +5,7 @@ from itertools import combinations
 from graphlib import CycleError, TopologicalSorter
 from .archive import addresses
 from .check import span, limits
-from .ordering import parts, tokens
+from .ordering import parts
 
 EVENTS = set(
     "BIRT CHR BAPM DEAT BURI CREM RESI EMIG IMMI MARR DIV EVEN ADOP OCCU CENS".split()
@@ -388,72 +388,71 @@ def family_context(view, n):
 
 
 def duplicates(view, people, families, parents, settings):
-    index = defaultdict(lambda: deque(maxlen=32))
+    from .matching import candidates, profiles
+
+    options = view.c._p.settings
+    # Keep candidate blocking and scoring inside the visible projection.
+    records = view.c._p.rs
+    data = profiles([records[n.i] for n in people + families], options)
+    for i, profile in data.items():
+        if not view.living:
+            profile[11] = set()  # Occupations are outside the public person projection.
+        profile[13] = {r["source"] for r in view.evidence(people[i])}
 
     def values(n):
         return dict(
             places={e.val("PLAC").casefold() for e in n.kids if e.val("PLAC")},
             sources={r["source"] for r in view.evidence(n)},
-            families={f.id for f, _ in view.graph.links[n]},
+            families={f.id for f, _ in view.graph.links[n] if f.id in visible_ids},
         )
 
-    for p in people:
-        keys = {
-            (tuple(tokens(last)), first)
-            for last, given in map(parts, p.all("NAME"))
-            if tokens(last)
-            for first in tokens(given)
+    visible_ids = {f.id for f in families}
+    for i, j, _, _ in candidates(data, options):
+        p, q = people[i], people[j]
+        left, right = values(p), values(q)
+        reasons = {
+            k: (
+                "unknown"
+                if not v or not right[k]
+                else "shared"
+                if v & right[k]
+                else "different"
+            )
+            for k, v in left.items()
         }
-        seen = set()
-        for key in sorted(keys):
-            for q in index[key]:
-                if q in seen:
-                    continue
-                seen.add(q)
-                left, right = values(p), values(q)
-                reasons = {
-                    k: (
-                        "unknown"
-                        if not v or not right[k]
-                        else "shared"
-                        if v & right[k]
-                        else "different"
-                    )
-                    for k, v in left.items()
-                }
-                for tag in ("BIRT", "DEAT"):
-                    x, y = date(p, tag), date(q, tag)
-                    a, b = span(x, settings[-1]), span(y, settings[-1])
-                    reasons[tag] = (
-                        "unknown"
-                        if not a or not b
-                        else "same"
-                        if x == y
-                        else "disjoint"
-                        if a[1] < b[0] or b[1] < a[0]
-                        else "overlap"
-                    )
-                relation, risk = kinship(p, q, parents)
-                reasons["lifespan"] = lifetime(p, q, settings[-1])
-                family = [family_context(view, n) for n in (p, q)]
-                if relation["type"] == "not_established" and any(
-                    not child and (q, False) in view.graph.members[f]
-                    for f, child in view.graph.links[p]
-                ):
-                    relation = dict(type="partner")
-                yield (
-                    "candidate",
-                    "name_variant",
-                    [p.id, q.id],
-                    dict(
-                        comparison=reasons,
-                        cycle_risk=risk,
-                        relationship=relation,
-                        visible_family=family,
-                        records=[view.person(p), view.person(q)],
-                    ),
-                )
-            index[key].append(p)
+        for tag in ("BIRT", "DEAT"):
+            x, y = date(p, tag), date(q, tag)
+            a, b = span(x, settings[-1]), span(y, settings[-1])
+            reasons[tag] = (
+                "unknown"
+                if not a or not b
+                else "same"
+                if x == y
+                else "disjoint"
+                if a[1] < b[0] or b[1] < a[0]
+                else "overlap"
+            )
+        relation, risk = kinship(p, q, parents)
+        reasons["lifespan"] = lifetime(p, q, settings[-1])
+        family = [family_context(view, n) for n in (p, q)]
+        if relation["type"] == "not_established" and any(
+            not child and (q, False) in view.graph.members[f]
+            for f, child in view.graph.links[p]
+        ):
+            relation = dict(type="partner")
+        yield (
+            "candidate",
+            "name_variant",
+            [p.id, q.id],
+            dict(
+                comparison=reasons,
+                cycle_risk=risk,
+                relationship=relation,
+                visible_family=family,
+                records=[view.person(p), view.person(q)],
+            ),
+        )
+
 
 
 AUDITS = dict(

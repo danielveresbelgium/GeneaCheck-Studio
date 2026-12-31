@@ -1,3 +1,7 @@
+# 1.0.7 source review
+
+The duplicate scan uses visible individuals and eligible families. Restricted projections omit occupation scoring and use visible source evidence. GUI workers return results to the owner thread for project and database checks. Existing MCP permissions and approval checks remain in force. No dependencies were added. Distribution checks remain pending.
+
 # 1.0.6 source review
 
 Studio checks the current project permissions again after the final branch computation. A received cancellation invalidates the pending request. A committed operation still requires Undo. Markdown tables escape embedded image syntax. Review free text and ambiguous contact details before sharing. Distribution checks are pending.

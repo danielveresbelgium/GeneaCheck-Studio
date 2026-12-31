@@ -1,9 +1,9 @@
 ﻿; Build with Inno Setup 6.7.3. Full staging directory including manifests required.
 #ifndef Version
-  #define Version "1.0.6"
+  #define Version "1.0.7"
 #endif
 #ifndef Payload
-  #define Payload "dist\1.0.6\GeneaCheck"
+  #define Payload "dist\1.0.7\GeneaCheck"
 #endif
 #ifdef Isolated
   #define Identity "GeneaCheckStudioQA106"

@@ -1,10 +1,10 @@
-# GeneaCheck Studio 1.0.6 source access
+# GeneaCheck Studio 1.0.7 source access
 
 Keep the corresponding source archive available alongside the installer and portable ZIP.
 
-The separate source asset is GeneaCheck-Studio-1.0.6-Source.zip. Extract it separately into a short writable path. Its GeneaCheck folder contains the application, build scripts, Sources/INDEX.txt, Compliance/Additional-sources and PDFium checkout list in Compliance/PDFium-pins.csv. Use the supplement's 2.19.1 LCMS archive. Retrieve PDFium external Git trees at the specified commits following Compliance/README.md. External access must be maintained or mirrored. Keep both downloads freely available together for the entire binary offer. GitHub's automatic repository snapshot is insufficient.
+The separate source asset is GeneaCheck-Studio-1.0.7-Source.zip. Extract it separately into a short writable path. Its GeneaCheck folder contains the application, build scripts, Sources/INDEX.txt, Compliance/Additional-sources and PDFium checkout list in Compliance/PDFium-pins.csv. Use the supplement's 2.19.1 LCMS archive. Retrieve PDFium external Git trees at the specified commits following Compliance/README.md. External access must be maintained or mirrored. Keep both downloads freely available together for the entire binary offer. GitHub's automatic repository snapshot is insufficient.
 
-App source, third-party source archives, notices and relinking materials are combined in the Source ZIP. The intact Compliance folder is RC3 provenance. Its release status, checksums for earlier packages and original relink directions are historical. Use the root RELINK.md and relink.py for 1.0.6. Verify the release SHA256SUMS.txt and the source archive's FILES.sha256.
+App source, third-party source archives, notices and relinking materials are combined in the Source ZIP. The intact Compliance folder is RC3 provenance. Its release status, checksums for earlier packages and original relink directions are historical. Use the root RELINK.md and relink.py for 1.0.7. Verify the release SHA256SUMS.txt and the source archive's FILES.sha256.
 
 Studio is GPL-3.0-only. Retain LICENSE, THIRD_PARTY_NOTICES.md and notices including notices/RC2/index.txt. Use the GPLv3 option for PySide and Shiboken and available GPLv3 terms for Qt modules. Preserve LGPLv3 rights wherever applicable including replacement of shared libraries and debugging modifications. Replace ABI-compatible DLLs in _internal/PySide6 and _internal/shiboken6 with Studio closed. PySide Setup contains Shiboken. Qt Base contains Core, GUI, Network and Widgets. SVG, Image Formats and Translations are separate archives. certifi source is provided under MPL 2.0. Preserve BSD, MIT, Apache NOTICE, PSF history, PDFium component notices and PyInstaller exceptions. Older notice files are historical supplements. Use DEPENDENCIES.md for current pins.
 
@@ -20,14 +20,14 @@ Extract the application source into a fresh directory. Use a private copy of [Py
     .\Build.bat
     .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 
-Output is dist/1.0.6/GeneaCheck. Regenerate native hashes after rebuilding. These steps use upstream wheels. Building the wheels from source requires their upstream toolchains. See the included source trees and [Qt for Python build guide](https://doc.qt.io/qtforpython-6/building_from_source/index.html).
+Output is dist/1.0.7/GeneaCheck. Regenerate native hashes after rebuilding. These steps use upstream wheels. Building the wheels from source requires their upstream toolchains. See the included source trees and [Qt for Python build guide](https://doc.qt.io/qtforpython-6/building_from_source/index.html).
 
 
 ## Windows delivery
 
 Stage the final portable directory, including FILES.sha256 and Native-files.csv. Compile GeneaCheck.iss with Inno Setup 6.7.3 using ISCC.exe GeneaCheck.iss. Use GeneaCheck-Studio-X.Y.Z-Windows-x64-Setup.exe and GeneaCheck-Studio-X.Y.Z-Windows-x64.zip as official asset names. Only publish after approval, with matching complete sources and notices. Test-only /DIsolated redirects associations and shortcuts and uses a separate AppId. Do not distribute that variant.
 
-## 1.0.6 OpenSSL preparation
+## 1.0.7 OpenSSL preparation
 
 Start in a fresh writable copy of Sources with Git for Windows, native Perl and an x64 Visual Studio developer PowerShell. Use MSVC 14.51.36231 and Perl 5.40.5. The release builder used jom 1.1.4 with CL=/FS for parallel compilation after nmake build_generated. Serial nmake is sufficient.
 

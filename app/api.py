@@ -586,11 +586,7 @@ class Core:
                 question=data.objective,
                 researchDate=data.date,
             )
-            p._fresh_submission = self._origin in ("CLI", "MCP") and p._leased
-            try:
-                research.review(p, p.marks.get("_discoveries", []) + [row])
-            finally:
-                p._fresh_submission = False
+            research.review(p, p.marks.get("_discoveries", []) + [row])
         return wire(result)
 
     def review(
