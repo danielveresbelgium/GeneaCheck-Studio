@@ -36,3 +36,7 @@ Open **Privacy & Research** in Studio settings. Choose a mode, inspect excluded 
 First launch with empty Studio settings initializes historical mode. Existing profiles without a policy start in strict mode. Missing or invalid settings fall back to strict when read. Choose strict privacy in Studio for sensitive projects. Check the effective profile with the CLI command `project info`. Review free text separately because partial names and indirect clues can remain.
 
 Use the global `--local-full` switch only for authorized local inspection. The research group rejects this override.
+
+## Legacy project input
+
+Studio, CLI and MCP share project decoding. ANSEL is distinct from Windows-1252 (ANSI, CP1252 or WINDOWS-1252). Resolve encoding errors and header conflicts interactively in Studio before opening the project here. No new permissions or conversion commands are granted. A research privacy profile does not filter a full GEDCOM file.

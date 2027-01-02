@@ -21,3 +21,7 @@ Use a compatible desktop client to ask focused questions about one project. Stud
 No account or network is required by this server.
 
 [Unsloth Desktop en onderzoeksopdrachten](onderzoek-102.md) · 18 default tools, four extra reads with --reports, one optional submission with --submit. [Edit Mode](configuration.md) also offers branch preview and locally confirmed deletion.
+
+## Legacy project input
+
+Studio, CLI and MCP share project decoding. ANSEL is distinct from Windows-1252 (ANSI, CP1252 or WINDOWS-1252). Resolve encoding errors and header conflicts interactively in Studio before opening the project here. No new permissions or conversion commands are granted. A research privacy profile does not filter a full GEDCOM file.

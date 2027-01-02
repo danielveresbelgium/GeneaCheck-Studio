@@ -222,3 +222,7 @@ Met Annuleren in het voortgangsvenster stopt u een berekening. Studio controleer
 Iedere revisie bevat de volledige GEDCOM-tekst. Bij een notitie of bij het wisselen tussen revisies met dezelfde gegevens en instellingen kan Studio de controles hergebruiken. Zorg voor voldoende vrije ruimte voor volledige revisies en herstelkopieën.
 
 Een overlijden vóór de eigen geboorte bewijst geen gescheiden levensperioden. Bij een gedeeld beroep en register zonder andere positieve aanwijzingen geldt 1,5 maal de aftrek voor alleen een naam. Kandidatenlijsten zijn begrensd. Ook met extra indexen voor exacte datums kunnen bij veelvoorkomende namen dubbels ontbreken.
+
+## Oudere GEDCOM-bestanden
+
+Kies op het beginscherm **Importeren met codering…** als een naam verkeerd verschijnt. Vergelijk het voorbeeld met een bekende spelling. Bevestig alleen als de voorgestelde CHAR-regel bij de bronbytes past. Importeer het origineel opnieuw in een nieuw project om de keuze te herzien. ANSI, CP1252 en WINDOWS-1252 staan hier voor Windows-1252. Zonder declaratie probeert Studio eerst strikt UTF-8. Ook ASCII, GEDCOM ANSEL en UTF-8 of UTF-16 met een bytevolgordemarkering (BOM) zijn mogelijk. De BOM heeft voorrang. Losse accenten en wijzigingen die de codering niet kan weergeven worden geweigerd. Laat oude ANSEL-letters op halve hoogte op hun oorspronkelijke regel staan. Er is geen automatische omzetting naar UTF-8.

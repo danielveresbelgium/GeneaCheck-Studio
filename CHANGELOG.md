@@ -170,3 +170,8 @@ Initial local Windows release with GEDCOM line storage, SQLite revisions, checks
 
 
 Additional 1.0.2 QA: configurable baptism delay, coverage reasons, visible ancestry across mixed families, lifespan comparison, name components and event citation scope.
+
+## Unreleased · GEDCOM interchange
+
+- #18 adds strict GEDCOM ANSEL, CP1252, an explicit import preview for encoding corrections and checks across edits and reopening.
+- #19 phase A makes preview optional for full GED files. Each export requires confirmation in Studio. Verification and cancellation precede publication. Filtered GED copies remain unavailable.

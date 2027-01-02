@@ -260,3 +260,7 @@ Use Cancel in the progress window to stop a calculation. Studio checks for cance
 Each revision still contains complete GEDCOM text. Saving a note or moving between revisions with identical data and settings can reuse the previous checks. Keep enough free space for complete revisions and recovery copies.
 
 An impossible death before the same person’s birth cannot establish separate lifetimes. A shared trade and register together incur 1.5 times the name-only penalty without other positive evidence. Candidate lists are bounded. Even with extra indexes for exact dates, some matches may be missed among frequent names.
+
+## Legacy GEDCOM files
+
+On the start screen choose **Import with encoding…** if a name looks wrong. Compare the sample with a known spelling. Confirm only if the proposed CHAR declaration matches the source bytes. To undo the choice import the original again into a new project. ANSI, CP1252 and WINDOWS-1252 mean Windows-1252 here. With no declaration Studio tries strict UTF-8 first. It also reads ASCII, GEDCOM ANSEL and BOM-marked UTF-8 or UTF-16. A BOM takes precedence. Orphan accents and unrepresentable edits are rejected. Keep obsolete ANSEL mid-line letters on their original lines. No automatic conversion to UTF-8 occurs.

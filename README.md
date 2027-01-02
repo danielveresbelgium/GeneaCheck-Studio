@@ -152,3 +152,7 @@ In this task the QA build used 15.2% less context than 1.0.1 and produced a more
 ## Licence
 
 Copyright © 2026 GeneaCheck Studio contributors. The application code, original artwork and project documentation are licensed under [GNU GPL version 3 only](LICENSE) (GPL-3.0-only), without warranty. Dependencies retain their respective licences. See [Third-party notices](THIRD_PARTY_NOTICES.md) and [licence texts](notices/).
+
+## Development branch · GEDCOM files
+
+Studio reads GEDCOM ANSEL and treats ANSI, CP1252 and WINDOWS-1252 as Windows-1252. Review mislabeled files in Studio before using them with other clients. Full GED export includes living people and media paths whatever your research privacy profile. Review the [encoding and verification rules](ARCHITECTURE.md#gedcom-interchange) before sharing.
