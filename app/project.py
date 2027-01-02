@@ -9,7 +9,8 @@ import sqlite3
 from pathlib import Path
 
 from .check import check, limits, span
-from .core import decode, parse, version
+from .core import parse, version
+from .ged_encoding import decode, imported, encoded, repair
 
 
 def measurable(item, rs):
@@ -67,7 +68,7 @@ class Project:
         meta = dict(name=name.strip(), author=author.strip(), description=description.strip())
         return cls(path, metadata=meta)
 
-    def __init__(self, path, source=None, *, metadata=None, readonly=False, calculate=None):
+    def __init__(self, path, source=None, *, metadata=None, readonly=False, calculate=None, encoding=None, expected=None):
         prepared = None
         self.path = local_files.project_file(path)
         if metadata:
@@ -77,14 +78,16 @@ class Project:
         elif source:
             source = local_files.local(source)
             data = source.read_bytes()
-            s, codec, bom = decode(data)
+            if expected is not None and data != expected:
+                raise ValueError("project.reopen_project")
+
             def inspect_source():
+                s, codec, bom = imported(data, encoding)
                 records = parse(s)
                 return s, dict(limits), records, check(records, dict(limits))
 
             prepared = calculate(inspect_source) if calculate else inspect_source()
-            if bom + s.encode(codec) != data:
-                raise ValueError(reference('message.round_trip'))
+            s = prepared[0]
             self.path = local_files.project_file(self.path)
             self.path.touch(exist_ok=False)
         elif not self.path.is_file():
@@ -101,13 +104,21 @@ class Project:
                 "insert into revisions values(1,datetime('now','localtime'),'Import',?,'{}',?)",
                 (s, json.dumps(limits)),
             )
+            if encoding:
+                db.execute("update revisions set marks=? where id=1",
+                           (json.dumps({"_import_encoding": encoding}),))
             if metadata:
                 db.execute("update revisions set label=?,marks=?", ("New Project", json.dumps({"_project": metadata})))
             db.commit()
         self._snapshot = db.execute("pragma data_version").fetchone()
         self.source, data, self.head = db.execute("select * from meta").fetchone()
-        _, self.codec, self.bom = decode(data)
         try:
+            first = db.execute("select marks from revisions where id=1").fetchone()
+            choice = json.loads(first[0]).get("_import_encoding") if first else None
+            _, self.codec, self.bom = decode(data, choice)
+            self._aliases = None
+            if self.codec == "gedcom_ansel" and (b"\xcd" in data or b"\xce" in data):
+                self._aliases = repair(data.decode("latin1"), choice).encode("latin1") if choice else data
             self.load(reuse=prepared, calculate=calculate)
         except BaseException:
             db.close()
@@ -231,14 +242,11 @@ class Project:
         if self.path.name=="snapshot.gcs" and local_files.local(self.path.parent/"info.json").is_file():
             raise ValueError("project.protected")
         s = self.s if s is None else s
-        if (
-            version(self.s) != version(s)
-            or decode(self.bom + s.encode(self.codec))[0] != s
-        ):
+        if version(self.s) != version(s):
             raise ValueError(
                 reference('project.conversion_blocked_tags_dates_and_links_may')
             )
-        s.encode(self.codec)
+        encoded(s, self.codec, self.bom, self._aliases)
         # Only reuse a checked snapshot for a marks-only revision.
         ordinary = not (step or verify or critical or settings is not None)
         unchanged = (

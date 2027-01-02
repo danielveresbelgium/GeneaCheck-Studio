@@ -1,4 +1,10 @@
 {
+  "encoding.alias": "An obsolete ANSEL mid-line letter would lose its byte value. Keep its line intact or obtain a new source export.",
+  "encoding.question": "Check the sample. Import with {codec} and set CHAR to {codec} in the project? The source stays unchanged. To reverse this choice, import the source again.",
+  "encoding.select": "Import with encoding…",
+  "encoding.conflict": "Check the GEDCOM header. Use a single CHAR declaration matching the byte order mark.",
+  "encoding.edit": "Character at position {offset} cannot be saved in {codec}. Check the character and its accents.",
+  "encoding.invalid": "Invalid {codec} byte or missing base character at byte {offset}. Check the encoding before importing.",
   "ged.write": "Writing and verifying GEDCOM…",
   "ged.direct": "Preview is optional. Studio checks the current revision automatically. Review existing findings before sharing.",
   "ged.warning": "All records, including living people, notes and media paths, will be exported. Research privacy settings do not filter this file. Continue?",

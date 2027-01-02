@@ -6,7 +6,8 @@ from copy import deepcopy
 from datetime import datetime
 import re
 from .tree import Tree
-from .core import parse, decode, version
+from .core import parse, version
+from .ged_encoding import encoded
 from .check import check
 
 
@@ -370,10 +371,10 @@ class Plan:
         tree.roots.remove(other)
         self.text = tree.text()
         require(
-            version(self.text) == version(p.s)
-            and decode(p.bom + self.text.encode(p.codec))[0] == self.text,
+            version(self.text) == version(p.s),
             reference('merge.encoding_or_version_changed'),
         )
+        encoded(self.text, p.codec, p.bom)
         records = parse(self.text)
         require(
             len(records) == len(p.rs) - 1

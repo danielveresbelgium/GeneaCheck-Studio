@@ -1,29 +1,7 @@
 from .i18n import reference
-import codecs
+from .ged_encoding import decode as decode
 import re
 from dataclasses import dataclass
-
-
-def decode(data):
-    for bom, codec in [
-        (codecs.BOM_UTF8, "utf8"),
-        (codecs.BOM_UTF16_LE, "utf-16-le"),
-        (codecs.BOM_UTF16_BE, "utf-16-be"),
-    ]:
-        if data.startswith(bom):
-            return data[len(bom) :].decode(codec), codec, bom
-    m = re.search(rb"(?im)^1 CHAR ([\w-]+)", data[:8192])
-    charset = m[1].upper() if m else b"UTF-8"
-    codec = {
-        b"ASCII": "ascii",
-        b"ANSI": "cp1252",
-        b"WINDOWS-1252": "cp1252",
-        b"UTF-8": "utf8",
-    }.get(charset)
-    if not codec or b"\0" in data:
-        from .widgets import t
-        raise ValueError(t("project.invalid_encoding").format(charset=str(charset)))
-    return data.decode(codec), codec, b""
 
 
 @dataclass

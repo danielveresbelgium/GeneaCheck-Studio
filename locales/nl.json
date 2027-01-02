@@ -1,4 +1,10 @@
 {
+  "encoding.alias": "Een oude ANSEL-letter op halve hoogte zou haar bytewaarde verliezen. Behoud de volledige regel of vraag een nieuwe bronexport.",
+  "encoding.question": "Controleer het voorbeeld. Importeren met {codec} en CHAR in het project op {codec} zetten? De bron blijft ongewijzigd. Importeer de bron opnieuw om deze keuze te herzien.",
+  "encoding.select": "Importeren met codering…",
+  "encoding.conflict": "Controleer de GEDCOM-kop. Gebruik één CHAR-regel die overeenkomt met de bytevolgordemarkering.",
+  "encoding.edit": "Teken op positie {offset} kan niet in {codec} worden opgeslagen. Controleer het teken en de accenten.",
+  "encoding.invalid": "Ongeldige byte of ontbrekend basisteken voor {codec} op byte {offset}. Controleer de codering vóór import.",
   "ged.write": "GEDCOM schrijven en controleren…",
   "ged.direct": "Het voorbeeld is optioneel. Studio controleert automatisch de huidige revisie. Bekijk bestaande bevindingen vóór je het bestand deelt.",
   "ged.warning": "Alle records worden geëxporteerd, ook levende personen, notities en mediapaden. Privacyinstellingen voor onderzoek filteren dit bestand niet. Doorgaan?",

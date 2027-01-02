@@ -277,9 +277,42 @@ class Window(QMainWindow):
     def compute(self, work):
         return calculate(self, work)
 
-    def choose_project(self, path, source=None):
+    def choose_project(self, path, source=None, manual=False):
+        from .ged_encoding import EncodingChoice, imported, BOMS
+        from .local_files import local
+        from PySide6.QtWidgets import QInputDialog
         try:
-            project = Project(path, source, calculate=self.compute)
+            if not manual:
+                try:
+                    project = Project(path, source, calculate=self.compute)
+                except EncodingChoice as exc:
+                    if not source:
+                        raise
+                    prompt = str(exc)
+                else:
+                    self.select(project)
+                    return
+            else:
+                prompt = t("encoding.select")
+            data = local(source).read_bytes()
+            choices = ["WINDOWS-1252", "ANSEL", "UTF-8", "ASCII"]
+            for prefix, codec in BOMS:
+                if data.startswith(prefix):
+                    choices = ["UTF-8" if codec == "utf8" else "UNICODE"]
+                    break
+            choice, ok = QInputDialog.getItem(self, "GEDCOM", prompt, choices, 0, False)
+            if not ok:
+                return
+            text = self.compute(lambda: imported(data, choice)[0])
+            sample = next((i for i, c in enumerate(text) if not c.isascii()), 0)
+            box = QMessageBox(QMessageBox.Warning, "GEDCOM", "", QMessageBox.Yes | QMessageBox.No, self)
+            box.setTextFormat(Qt.PlainText)
+            box.setText(t("encoding.question").format(codec=choice) + "\n\n"
+                        + text[max(0, sample-80):sample+180])
+            box.setDefaultButton(QMessageBox.No)
+            if box.exec() != QMessageBox.Yes:
+                return
+            project = Project(path, source, calculate=self.compute, encoding=choice, expected=data)
         except CancelledError:
             self.statusBar().showMessage(t("message.cancelled"), 3000)
             return
@@ -398,6 +431,7 @@ class Window(QMainWindow):
             bar = row(box)
             primary(bar,'project.new',self.newProject)
             button(bar, openTree, self.importFile)
+            button(bar, "encoding.select", lambda: self.importFile(True))
             button(bar, openExisting, self.openFile)
             button(bar, example, self.tryExample)
             box.addSpacing(15)
@@ -1069,14 +1103,14 @@ class Window(QMainWindow):
             self.select(self.p.save_as(path))
             self.saveProject()
 
-    def importFile(self):
+    def importFile(self, manual=False):
         src = QFileDialog.getOpenFileName(self, "GEDCOM", "", "GEDCOM (*.ged);;*")[0]
         if src:
             path = QFileDialog.getSaveFileName(
                 self, t('ui.new_project'), src + ".gcs", "GeneaCheck (*.gcs)"
             )[0]
             if path:
-                self.choose_project(path if path.lower().endswith(".gcs") else path + ".gcs", src)
+                self.choose_project(path if path.lower().endswith(".gcs") else path + ".gcs", src, manual)
 
     def openFile(self):
         path = QFileDialog.getOpenFileName(

@@ -705,7 +705,8 @@ class Form(QDialog):
     def apply(self, save):
         try:
             s = self.draft()
-            s.encode(self.p.codec)
+            from .ged_encoding import encoded
+            encoded(s, self.p.codec, self.p.bom)
             results = check(parse(s), self.p.settings)
             if not save:
                 summary = "   ·   ".join(

@@ -18,7 +18,7 @@ from .contracts import Finding, Record, Relationship, Result, error
 from .project import Project
 from .relations import Families
 from .ordering import historical, fold, person
-from .core import parse, decode, version
+from .core import parse, version
 
 VERSION = 1
 DEFAULT = frozenset("project person family source research submit evidence".split())
@@ -835,8 +835,8 @@ class Core:
         from .check import check
 
         raw = local_files.local(path).read_bytes()
-        text, codec, bom = decode(raw)
-        require(bom + text.encode(codec) == raw)
+        from .ged_encoding import imported
+        text, codec, _ = imported(raw)
         records = parse(text)
         return dict(
             records=len(records),
