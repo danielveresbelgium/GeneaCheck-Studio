@@ -12,7 +12,7 @@ class FullExport(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve(strict=True)
         self.dest = self.root / "output.ged"
         self.src = self.root / "input.ged"
         self.raw = Path("examples/welcome.ged").read_bytes()
