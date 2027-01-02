@@ -425,6 +425,14 @@ class ExportDialog(QDialog):
         self.counter.clear()
         self.stack.setCurrentIndex(0)
         k = self.kind.currentData()
+        direct = k == "data" and self.fmt.currentText() == "GED"
+        self.tabs.setHidden(direct)
+        if direct:
+            self.writeButton.setEnabled(True)
+            self.msg.setPlainText(t("ged.direct"))
+            self.summary.setText(t("ged.warning"))
+            self.risk.setText(t("ged.info"))
+            return
         self.msg.setPlainText(
             t(
                 'export_ui.choose_content_layout_and_privacy_settings_select'
@@ -601,7 +609,14 @@ class ExportDialog(QDialog):
         self.counter.setText(f"{self.index + 1} / {len(self.doc)}")
 
     def write(self):
-        if not self.ready:
+        from concurrent.futures import CancelledError
+        from .gui_task import calculate
+        direct = self.kind.currentData() == "data" and self.fmt.currentText() == "GED"
+        if direct:
+            self.o = self.options()
+            self.format = "ged"
+            revision = self.p.head
+        elif not self.ready:
             return
         if (
             self.o.kind == "data"
@@ -613,7 +628,7 @@ class ExportDialog(QDialog):
                 QMessageBox.question(
                     self,
                     "GeneaCheck",
-                    t(
+                    t('ged.warning') if direct else t(
                         'export_ui.this_file_may_contain_private_information_create'
                     ),
                     QMessageBox.Yes | QMessageBox.No,
@@ -634,7 +649,15 @@ class ExportDialog(QDialog):
             if not path.lower().endswith(ext):
                 path += ext
             try:
-                save(self.p, path, self.format, self.data, self.o.nl)
+                if direct:
+                    if self.w.p is not self.p or self.p.head != revision:
+                        raise CancelledError()
+                    self.p.export(path, calculate=lambda job: calculate(self, job, "ged.write"))
+                else:
+                    save(self.p, path, self.format, self.data, self.o.nl)
+            except CancelledError:
+                self.msg.setPlainText(t("message.cancelled"))
+                return
             except FileExistsError:
                 QMessageBox.warning(self, "GeneaCheck", t(
                     'export_ui.file_already_exists_choose_a_new_export'

@@ -1,5 +1,7 @@
 # GeneaCheck Studio 1.0.7 · Duplicaten beoordelen en grote projecten
 
+**Volledige GEDCOM-export.** Kies de volledige stamboom en GED. Het voorbeeld is optioneel. Bekijk de bevindingen en bevestig elke export. Ook levende personen, notities, bronnen en mediapaden gaan mee, ongeacht de privacyinstellingen voor onderzoek. Mediabestanden worden niet gekopieerd. Kies een nieuw lokaal bestand. Annuleren stopt de export. De controle vergelijkt de reconstructie en bevindingen en garandeert geen volledige normconformiteit. Bewaar het oorspronkelijke project en de documentenmap voor de geschiedenis en projectspecifieke informatie.
+
 ## Wijzigingen in deze versie
 
 Annuleer een lopend verzoek om een familietak te verwijderen in de MCP-client of in Studio. Zodra de client de MCP-annulering doorgeeft, vervalt het verzoek, ook als het bevestigingsvenster al openstaat. Een time-out in de client garandeert geen ontvangst. Staat het venster nog open, annuleer dan ook in Studio. Er kan al een back-up bestaan. Controleer bij verbindingsverlies rond de bevestiging de projectgeschiedenis. Annuleren draait een opgeslagen revisie niet terug. Gebruik zo nodig Ongedaan maken in Studio. Herhaal een verwijdering nooit automatisch. Begin met een nieuwe analyse en voorvertoning.

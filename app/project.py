@@ -441,11 +441,14 @@ class Project:
             snapshot = (self.s, self.settings, self.rs, self.results)
         self.load(reuse=snapshot)
 
-    def export(self, path, lang=0):
+    def export(self, path, lang=0, *, calculate=None):
         p = local_files.local(path)
         ext = p.suffix.lower()
         if ":" in p.name or p.resolve() == Path(self.source):
             raise ValueError('project.protected')
+        if ext == ".ged":
+            from .ged_export import export
+            return export(self, p, calculate)
         from .report import translate
         tr = lambda s: translate(s, lang)
         rows = [
@@ -463,21 +466,7 @@ class Project:
         header = tr(
             'project.record_id_severity_finding_detail_status_note'
         ).split()
-        if ext == ".ged":
-            data = self.bom + self.s.encode(self.codec)
-
-            def verify(raw):
-                s = decode(raw)[0]
-                rs = parse(s)
-                if (
-                    raw != data
-                    or "".join(r.raw() for r in rs) != self.s
-                    or check(rs, self.settings) != self.results
-                ):
-                    raise ValueError(reference('message.round_trip'))
-
-            verify(data)
-        elif ext == ".json":
+        if ext == ".json":
             data = json.dumps(
                 dict(
                     records=[r.raw() for r in self.rs],
@@ -513,8 +502,6 @@ class Project:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
-        if ext == ".ged":
-            verify(p.read_bytes())
-        elif p.read_bytes() != data:
+        if p.read_bytes() != data:
             raise ValueError(reference('message.write_verification'))
         return len(rows)

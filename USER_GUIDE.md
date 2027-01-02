@@ -1,5 +1,7 @@
 # GeneaCheck Studio 1.0.7 · Duplicate review and large projects
 
+**Full GEDCOM export.** Choose Complete tree data → GED. Preview is optional. Review findings and confirm each time. This includes living people, notes, sources and media paths regardless of research privacy settings. No media files are copied. Choose a new local file. Cancellation stops publication. Verification checks reconstruction and findings, not complete standards compliance. Keep your original project and documents folder for history and project-specific information.
+
 ## Changes in this version
 
 Cancel a pending branch removal in the MCP client or in Studio. A client that sends the MCP cancellation notification withdraws the pending request, including an open confirmation. A timeout in the client alone does not guarantee delivery. If Studio still shows a prompt, cancel there too. A backup may already exist. Check project history if the connection failed around confirmation. Cancellation cannot reverse a committed revision. Use Undo in Studio if appropriate. Never retry a deletion automatically. Start with a new analysis and preview.

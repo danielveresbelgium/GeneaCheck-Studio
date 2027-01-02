@@ -1,4 +1,8 @@
 {
+  "ged.write": "Writing and verifying GEDCOM…",
+  "ged.direct": "Preview is optional. Studio checks the current revision automatically. Review existing findings before sharing.",
+  "ged.warning": "All records, including living people, notes and media paths, will be exported. Research privacy settings do not filter this file. Continue?",
+  "ged.info": "A GEDCOM file contains genealogical data but does not include the full project history or project-specific information. Keep your original project and documents folder as well.",
   "_meta": {
     "code": "en",
     "name": "English"

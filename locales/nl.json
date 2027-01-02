@@ -1,4 +1,8 @@
 {
+  "ged.write": "GEDCOM schrijven en controleren…",
+  "ged.direct": "Het voorbeeld is optioneel. Studio controleert automatisch de huidige revisie. Bekijk bestaande bevindingen vóór je het bestand deelt.",
+  "ged.warning": "Alle records worden geëxporteerd, ook levende personen, notities en mediapaden. Privacyinstellingen voor onderzoek filteren dit bestand niet. Doorgaan?",
+  "ged.info": "Een GEDCOM-bestand bevat genealogische gegevens, maar niet de volledige projectgeschiedenis of projectspecifieke informatie. Bewaar ook je oorspronkelijke project en documentenmap.",
   "_meta": {
     "code": "nl",
     "name": "Nederlands"
