@@ -102,3 +102,91 @@ class FullExport(unittest.TestCase):
             warn.assert_not_called()
         self.assertEqual(self.dest.read_bytes(), self.raw)
         app.processEvents()
+
+    def test_external_revision_and_changed_destination(self):
+        from app.local_files import UnsafePath
+
+        from app.local_files import local
+        published = False
+
+        def redirected(job):
+            nonlocal published
+            identity = job()
+            published = True
+            return identity
+
+        def recheck(path):
+            if published and path == self.dest:
+                raise UnsafePath()
+            return local(path)
+
+        with patch("app.local_files.local", side_effect=recheck):
+            with self.assertRaises(UnsafePath):
+                self.p.export(self.dest, calculate=redirected)
+        self.clean()
+
+        def external(job):
+            identity = job()
+            other = Project(self.p.path)
+            try:
+                other.change("other session", marks={"test": True})
+            finally:
+                other.db.close()
+            return identity
+
+        with self.assertRaises(ValueError):
+            self.p.export(self.dest, calculate=external)
+        self.assertFalse(self.dest.exists())
+        self.assertEqual(self.src.read_bytes(), self.raw)
+
+    def test_complete_copy_is_unfiltered(self):
+        from app import privacy
+        fixture = """0 HEAD
+1 GEDC
+2 VERS 5.5.1
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Synthetic /Example/
+1 BIRT
+2 DATE ABT 2020
+1 RESN confidential
+1 ADDR PrivateMarker
+1 NOTE @N@
+1 SOUR @S@
+1 FAMS @F@
+1 FAMS @G@
+1 _CUSTOM Marker
+0 @I2@ INDI
+1 FAMC @F@
+1 FAMC @G@
+1 SOUR @S@
+0 @I3@ INDI
+1 FAMS @G@
+0 @I4@ INDI
+1 NOTE @MISSING@
+0 @F@ FAM
+1 HUSB @I1@
+1 CHIL @I2@
+0 @G@ FAM
+1 HUSB @I1@
+1 WIFE @I3@
+1 CHIL @I2@
+0 @S@ SOUR
+1 TITL SharedMarker
+0 @N@ NOTE NoteMarker
+0 @M@ OBJE
+1 FILE https://example.invalid/private.jpg
+0 TRLR
+"""
+        source = self.root / "privacy.ged"
+        source.write_bytes(fixture.encode())
+        self.p = Project(self.root / "privacy.gcs", source)
+        self.addCleanup(self.p.db.close)
+        snapshot = self.p.path.read_bytes()
+        for mode in privacy.MODES:
+            with patch.object(privacy, "load", return_value=privacy.Policy(mode)), \
+                    patch("app.local_files.linked", side_effect=AssertionError("media access")):
+                target = self.root / (mode + ".ged")
+                self.p.export(target)
+                self.assertEqual(target.read_bytes(), fixture.encode())
+                self.assertEqual(self.p.path.read_bytes(), snapshot)
