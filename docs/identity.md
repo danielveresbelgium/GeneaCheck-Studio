@@ -1,4 +1,4 @@
-# Local identity checks (1.0.7)
+# Local identity checks (1.0.8)
 
 Open a disposable project copy and choose **File → Check project integrity**. Use Previous and Next to inspect results. Go to section selects the owning task, evidence or document when available, or opens the discoveries workspace. Historical IDs and broken pointers are shown for comparison only. Compare the indicated revision with a trusted backup. A suspicion is not proof of damage. Detached history preserves past decisions. No findings means only that these checks found none.
 

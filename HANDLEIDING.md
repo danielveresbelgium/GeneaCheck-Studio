@@ -1,8 +1,8 @@
-# GeneaCheck Studio 1.0.7 · Duplicaten beoordelen en grote projecten
+# GeneaCheck Studio 1.0.8 · GEDCOM-codering en gecontroleerde volledige export
 
 **Volledige GEDCOM-export.** Kies de volledige stamboom en GED. Het voorbeeld is optioneel. Bekijk de bevindingen en bevestig elke export. Ook levende personen, notities, bronnen en mediapaden gaan mee, ongeacht de privacyinstellingen voor onderzoek. Mediabestanden worden niet gekopieerd. Kies een nieuw lokaal bestand. Annuleren stopt de export. De controle vergelijkt de reconstructie en bevindingen en garandeert geen volledige normconformiteit. Bewaar het oorspronkelijke project en de documentenmap voor de geschiedenis en projectspecifieke informatie.
 
-## Wijzigingen in deze versie
+## Privacy en revisiegeschiedenis behouden
 
 Annuleer een lopend verzoek om een familietak te verwijderen in de MCP-client of in Studio. Zodra de client de MCP-annulering doorgeeft, vervalt het verzoek, ook als het bevestigingsvenster al openstaat. Een time-out in de client garandeert geen ontvangst. Staat het venster nog open, annuleer dan ook in Studio. Er kan al een back-up bestaan. Controleer bij verbindingsverlies rond de bevestiging de projectgeschiedenis. Annuleren draait een opgeslagen revisie niet terug. Gebruik zo nodig Ongedaan maken in Studio. Herhaal een verwijdering nooit automatisch. Begin met een nieuwe analyse en voorvertoning.
 
@@ -39,7 +39,7 @@ Vergelijk alle 64 tekens met de regel voor precies die bestandsnaam. Stop bij ee
 - **Vooraf** — Bewaar projecten, back-ups en media buiten de programmamap. Maak vóór een upgrade een afzonderlijke kopie, ook van gekoppelde documenten. Sluit Studio, CLI en MCP.
 - **Installatie** — Start het gecontroleerde installatieprogramma. Gebruik voor upgrades dezelfde map. De snelkoppeling in het startmenu is inbegrepen, de bureaubladsnelkoppeling en **Openen met** voor `.gcs` zijn optioneel. Kies uw standaardapp in Windows.
 - **Portable** — Pak de volledige ZIP uit in een nieuwe map. Houd `_internal`, talen en documentatie bij `GeneaCheck.exe` en start dat bestand. Bewaar de vorige map tot u een projectkopie hebt gecontroleerd.
-- **Na een wijziging** — Controleer het MCP-pad, herstart de client en vraag `project_info` op. Bij 1.0.7 is geen schemamigratie nodig.
+- **Na een wijziging** — Controleer het MCP-pad, herstart de client en vraag `project_info` op. Bij 1.0.8 is geen schemamigratie nodig.
 - **Verwijderen** — Koppel eerst de MCP-client los. Kies **Instellingen → Apps → Geïnstalleerde apps → GeneaCheck Studio → Verwijderen** of verwijder bij portable gebruik uitsluitend de uitgepakte programmamap. Controleer apart welke instellingen, sleutels en gegevens u wilt bewaren.
 
 ### Updatecontrole
@@ -225,4 +225,4 @@ Een overlijden vóór de eigen geboorte bewijst geen gescheiden levensperioden. 
 
 ## Oudere GEDCOM-bestanden
 
-Kies op het beginscherm **Importeren met codering…** als een naam verkeerd verschijnt. Vergelijk het voorbeeld met een bekende spelling. Bevestig alleen als de voorgestelde CHAR-regel bij de bronbytes past. Importeer het origineel opnieuw in een nieuw project om de keuze te herzien. ANSI, CP1252 en WINDOWS-1252 staan hier voor Windows-1252. Zonder declaratie probeert Studio eerst strikt UTF-8. Ook ASCII, GEDCOM ANSEL en UTF-8 of UTF-16 met een bytevolgordemarkering (BOM) zijn mogelijk. De BOM heeft voorrang. Losse accenten en wijzigingen die de codering niet kan weergeven worden geweigerd. Laat oude ANSEL-letters op halve hoogte op hun oorspronkelijke regel staan. Er is geen automatische omzetting naar UTF-8.
+Kies op het beginscherm **Importeren met codering…** als een naam verkeerd verschijnt. Vergelijk het voorbeeld met een bekende spelling. Bevestig alleen als de voorgestelde CHAR-regel bij de bronbytes past. Importeer het origineel opnieuw in een nieuw project om de keuze te herzien. ANSI, CP1252 en WINDOWS-1252 staan hier voor Windows-1252. Zonder declaratie probeert Studio eerst strikt UTF-8. Ook ASCII, GEDCOM ANSEL en UTF-8 of UTF-16 met een bytevolgordemarkering (BOM) zijn mogelijk. De BOM heeft voorrang. Losse accenten en wijzigingen die de codering niet kan weergeven worden geweigerd. Laat oude ANSEL-letters op halve hoogte op hun oorspronkelijke regel staan. Er is geen automatische omzetting naar UTF-8. Kies voor IBMPC alleen Windows-1252 als de bronbytes dat bevestigen. Exports uit The Master Genealogist kunnen verschillen. Controleer namen en plaatsen voordat u gaat bewerken.

@@ -1,5 +1,15 @@
 # Release roadmap
 
+## 1.0.9 · Planning target
+
+- #20 · Evaluate separate masked and exclusion-based GEDCOM copies with privacy and integrity checks.
+
+## 1.0.8 · GEDCOM encoding and verified full export
+
+- #18 adds GEDCOM ANSEL and CP1252. Review an encoding sample before correcting CHAR. Original source bytes remain available. No blanket compatibility claim is made for The Master Genealogist. IBMPC is not a Windows-1252 alias.
+- #19 makes preview optional for full GEDCOM export. Confirm each export and choose a new local file. Studio checks the written data and revision before publishing the file. Cancel during preparation or verification.
+- Full GEDCOM files include living people, notes and media paths regardless of research privacy settings. Keep the project and document folder. Filtered copies are tracked separately in #20.
+
 ## 1.0.7 · Duplicate review and large projects
 
 - #15 · Studio and MCP score namesakes using dates and family evidence. MCP uses visible records. Existing review decisions are retained.

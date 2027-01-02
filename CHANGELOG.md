@@ -1,3 +1,9 @@
+# 1.0.8 · GEDCOM encoding and verified full export
+
+- #18 adds GEDCOM ANSEL and CP1252. Review an encoding sample before correcting CHAR. Original source bytes remain available. No blanket compatibility claim is made for The Master Genealogist. IBMPC is not a Windows-1252 alias.
+- #19 makes preview optional for full GEDCOM export. Confirm each export and choose a new local file. Studio checks the written data and revision before publishing the file. Cancel during preparation or verification.
+- Full GEDCOM files include living people, notes and media paths regardless of research privacy settings. Keep the project and document folder. Filtered copies are tracked separately in #20.
+
 # 1.0.7 · Duplicate review and large projects
 
 - #15 · Studio and MCP score namesakes using dates and family evidence. MCP uses visible records. Existing review decisions are retained.
@@ -170,8 +176,3 @@ Initial local Windows release with GEDCOM line storage, SQLite revisions, checks
 
 
 Additional 1.0.2 QA: configurable baptism delay, coverage reasons, visible ancestry across mixed families, lifespan comparison, name components and event citation scope.
-
-## Unreleased · GEDCOM interchange
-
-- #18 adds strict GEDCOM ANSEL, CP1252, an explicit import preview for encoding corrections and checks across edits and reopening.
-- #19 phase A makes preview optional for full GED files. Each export requires confirmation in Studio. Verification and cancellation precede publication. Filtered GED copies remain unavailable.

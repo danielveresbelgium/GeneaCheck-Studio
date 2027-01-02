@@ -1,4 +1,4 @@
-# Aan de slag met GeneaCheck Studio 1.0.7
+# Aan de slag met GeneaCheck Studio 1.0.8
 
 ## Installeren
 

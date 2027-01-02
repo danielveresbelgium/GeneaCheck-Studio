@@ -1,3 +1,7 @@
+# 1.0.8 source review
+
+Full GEDCOM export retains all personal details. Research filters do not apply. Studio asks for consent on each export. A local temporary file contains the full data during verification. Use a private destination directory. Cancellation is cooperative. A system crash may leave temporary data. No linked media is retrieved by the export. Access controls for CLI and MCP are unchanged. Only import files whose origin you trust.
+
 # 1.0.7 source review
 
 The duplicate scan uses visible individuals and eligible families. Restricted projections omit occupation scoring and use visible source evidence. GUI workers return results to the owner thread for project and database checks. Existing MCP permissions and approval checks remain in force. No dependencies were added. Distribution checks remain pending.

@@ -1,4 +1,4 @@
-# First family in GeneaCheck Studio 1.0.7
+# First family in GeneaCheck Studio 1.0.8
 
 ## Installation
 

@@ -5,11 +5,15 @@
   <a href="https://danielveresbelgium.github.io/Software-Documentation/nl/"><img src="https://img.shields.io/badge/Nederlandstalige-Handleiding-147561?style=for-the-badge" alt="Nederlandstalige Handleiding"></a>
 </p>
 
-Studio 1.0.7 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
+Studio 1.0.8 requires the [Microsoft VC++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) installed separately. See [build instructions](SOURCE-ACCESS.md) and [security limits](Security-assessment.md).
 
 # GeneaCheck Studio
 
-## 1.0.7 · Duplicate review and large projects
+## 1.0.8 · GEDCOM encoding and verified full export
+
+- #18 adds GEDCOM ANSEL and CP1252. Review an encoding sample before correcting CHAR. Original source bytes remain available. No blanket compatibility claim is made for The Master Genealogist. IBMPC is not a Windows-1252 alias.
+- #19 makes preview optional for full GEDCOM export. Confirm each export and choose a new local file. Studio checks the written data and revision before publishing the file. Cancel during preparation or verification.
+- Full GEDCOM files include living people, notes and media paths regardless of research privacy settings. Keep the project and document folder. Filtered copies are tracked separately in #20.
 
 See the [release notes](RELEASE_NOTES.md) for the Windows files and verification instructions.
 
@@ -20,7 +24,7 @@ See the [release notes](RELEASE_NOTES.md) for the Windows files and verification
 
 [Download the latest stable version](https://github.com/danielveresbelgium/GeneaCheck-Studio/releases/latest) · [Versie installeren](HANDLEIDING.md#installeren-en-bijwerken). Per-user setup or portable ZIP. See [installation and opt-in updates](USER_GUIDE.md#installation-and-updates). [Roadmap](ROADMAP.md) · [Integrity checks](docs/identity.md)
 
-**1.0.7 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
+**1.0.8 · Core API v1 · Windows 11 x64 · GPL-3.0-only**
 
 [Quick start](QUICKSTART.md) · [Snel aan de slag](QUICKSTART-NL.md) · [English guide](USER_GUIDE.md) · [Nederlandse handleiding](HANDLEIDING.md) · [Release notes](RELEASE_NOTES.md)
 
@@ -153,6 +157,6 @@ In this task the QA build used 15.2% less context than 1.0.1 and produced a more
 
 Copyright © 2026 GeneaCheck Studio contributors. The application code, original artwork and project documentation are licensed under [GNU GPL version 3 only](LICENSE) (GPL-3.0-only), without warranty. Dependencies retain their respective licences. See [Third-party notices](THIRD_PARTY_NOTICES.md) and [licence texts](notices/).
 
-## Development branch · GEDCOM files
+## GEDCOM files
 
 Studio reads GEDCOM ANSEL and treats ANSI, CP1252 and WINDOWS-1252 as Windows-1252. Review mislabeled files in Studio before using them with other clients. Full GED export includes living people and media paths whatever your research privacy profile. Review the [encoding and verification rules](ARCHITECTURE.md#gedcom-interchange) before sharing.

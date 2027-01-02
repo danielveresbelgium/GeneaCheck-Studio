@@ -1,8 +1,8 @@
-# GeneaCheck Studio 1.0.7 · Duplicate review and large projects
+# GeneaCheck Studio 1.0.8 · GEDCOM encoding and verified full export
 
 **Full GEDCOM export.** Choose Complete tree data → GED. Preview is optional. Review findings and confirm each time. This includes living people, notes, sources and media paths regardless of research privacy settings. No media files are copied. Choose a new local file. Cancellation stops publication. Verification checks reconstruction and findings, not complete standards compliance. Keep your original project and documents folder for history and project-specific information.
 
-## Changes in this version
+## Preserving privacy and revision history
 
 Cancel a pending branch removal in the MCP client or in Studio. A client that sends the MCP cancellation notification withdraws the pending request, including an open confirmation. A timeout in the client alone does not guarantee delivery. If Studio still shows a prompt, cancel there too. A backup may already exist. Check project history if the connection failed around confirmation. Cancellation cannot reverse a committed revision. Use Undo in Studio if appropriate. Never retry a deletion automatically. Start with a new analysis and preview.
 
@@ -39,7 +39,7 @@ Compare all 64 characters with the entry for that exact filename. Stop if missin
 - **Before starting** — Keep projects, backups and media outside program folders. Before upgrading make an independent copy including linked documents. Close Studio, CLI and MCP.
 - **Setup** — Run the verified installer. Upgrade in the same directory. The Start menu shortcut is included. Desktop shortcut and **Open with** for `.gcs` are optional. Choose the default app in Windows.
 - **Portable** — Extract the complete ZIP into a fresh directory. Keep `_internal`, locales and docs beside `GeneaCheck.exe` and launch it. Retain the previous folder until you verify a project copy.
-- **After changes** — Check the MCP path, restart the client and inspect `project_info`. No schema migration is required for 1.0.7.
+- **After changes** — Check the MCP path, restart the client and inspect `project_info`. No schema migration is required for 1.0.8.
 - **Removal** — Disconnect the MCP client first. Use **Settings → Apps → Installed apps → GeneaCheck Studio → Uninstall** or remove only the extracted program folder for portable use. Review retained preferences, keys and data separately.
 
 ### Update checks
@@ -263,4 +263,4 @@ An impossible death before the same person’s birth cannot establish separate l
 
 ## Legacy GEDCOM files
 
-On the start screen choose **Import with encoding…** if a name looks wrong. Compare the sample with a known spelling. Confirm only if the proposed CHAR declaration matches the source bytes. To undo the choice import the original again into a new project. ANSI, CP1252 and WINDOWS-1252 mean Windows-1252 here. With no declaration Studio tries strict UTF-8 first. It also reads ASCII, GEDCOM ANSEL and BOM-marked UTF-8 or UTF-16. A BOM takes precedence. Orphan accents and unrepresentable edits are rejected. Keep obsolete ANSEL mid-line letters on their original lines. No automatic conversion to UTF-8 occurs.
+On the start screen choose **Import with encoding…** if a name looks wrong. Compare the sample with a known spelling. Confirm only if the proposed CHAR declaration matches the source bytes. To undo the choice import the original again into a new project. ANSI, CP1252 and WINDOWS-1252 mean Windows-1252 here. With no declaration Studio tries strict UTF-8 first. It also reads ASCII, GEDCOM ANSEL and BOM-marked UTF-8 or UTF-16. A BOM takes precedence. Orphan accents and unrepresentable edits are rejected. Keep obsolete ANSEL mid-line letters on their original lines. No automatic conversion to UTF-8 occurs. Do not select Windows-1252 for IBMPC without verifying the bytes. The Master Genealogist exports vary. Check names and places before editing.

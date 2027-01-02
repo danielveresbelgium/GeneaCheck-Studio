@@ -1,3 +1,15 @@
+# GeneaCheck Studio 1.0.8 · GEDCOM encoding and verified full export
+
+- #18 adds GEDCOM ANSEL and CP1252. Review an encoding sample before correcting CHAR. Original source bytes remain available. No blanket compatibility claim is made for The Master Genealogist. IBMPC is not a Windows-1252 alias.
+- #19 makes preview optional for full GEDCOM export. Confirm each export and choose a new local file. Studio checks the written data and revision before publishing the file. Cancel during preparation or verification.
+- Full GEDCOM files include living people, notes and media paths regardless of research privacy settings. Keep the project and document folder. Filtered copies are tracked separately in #20.
+
+See the [official online user guide](https://danielveresbelgium.github.io/Software-Documentation/) and the included English and Dutch guides. Windows 11 x64 requires the Microsoft VC++ x64 runtime. The Windows files are unsigned. Read the SmartScreen guidance and verify SHA256SUMS.txt before use.
+
+- GeneaCheck-Studio-1.0.8-Windows-x64-Setup.exe
+- GeneaCheck-Studio-1.0.8-Windows-x64.zip
+- GeneaCheck-Studio-1.0.8-Source.zip
+
 # GeneaCheck Studio 1.0.7 · Duplicate review and large projects
 
 - #15 · Studio and MCP score namesakes using dates and family evidence. MCP uses visible records. Existing review decisions are retained.
